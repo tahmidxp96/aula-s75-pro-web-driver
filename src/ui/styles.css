@@ -163,6 +163,8 @@ a.ver-tag:hover { color: var(--accent); border-color: var(--accent); }
 .sample-row, .library > * { min-width: 0; }
 .sample-row-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
 .sample-group { margin: 0; font-size: 13px; color: var(--ink); text-transform: lowercase; }
+/* Animation names are titles with acronyms (RGB, GB, Esc); keep their own capitals. */
+button.sample { text-transform: none; }
 .legal { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--secondary); text-transform: none; }
 .foot { margin: 4px 6px; font-size: 12px; color: var(--secondary); text-align: center; }
 

@@ -122,10 +122,10 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
     <div class="library">
       <div class="row wrap library-head">
         <h3>GIF library</h3>
-        <Tip label="About the animation library">Puns and roasts are drawn by this page, so they work offline. GIPHY needs a free key, and From link loads an image from any web address.</Tip>
+        <Tip label="About the animation library">Built-in animations are drawn by this page, so they work offline. GIPHY needs a free key, and From link loads an image from any web address.</Tip>
         <span class="spacer" />
         <div class="seg" role="tablist" aria-label="GIF source">
-          {([['puns', 'Puns and Roasts'], ['giphy', 'GIPHY'], ['url', 'From Link']] as [Source, string][]).map(([id, l]) => (
+          {([['puns', 'Built-in'], ['giphy', 'GIPHY'], ['url', 'From link']] as [Source, string][]).map(([id, l]) => (
             <button key={id} role="tab" aria-selected={src === id} onClick={() => { setSrc(id); setErr(''); }}>{l}</button>
           ))}
         </div>

@@ -10,7 +10,7 @@ export type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (g: G, t: number) => void; // t: 0 → 1 over one loop
 
 export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'calm' | 'trippy' | 'noir';
-export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Puns and memes'], ['brands', 'Roasting big keyboard brands'], ['membrane', 'Roasting membrane keyboards'], ['calm', 'Calm and cozy'], ['trippy', 'Psychedelic'], ['noir', 'Abstract on black']];
+export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Keyboard puns'], ['brands', 'Big-brand roasts'], ['membrane', 'Membrane roasts'], ['calm', 'Calm scenes'], ['trippy', 'Psychedelic loops'], ['noir', 'Abstract on black']];
 export interface Sample { id: string; name: string; frames: number; delayMs: number; draw: Draw; group?: SampleGroup }
 
 const TAU = Math.PI * 2;
@@ -328,7 +328,7 @@ export const SAMPLES: Sample[] = [
     cap(g, '3 HOURS. 87 SWITCHES.', 200, 13, '#fff'); cap(g, 'WORTH IT', 224, 22);
   } },
 
-  // ── Roasting big keyboard brands (generic, no names) ──
+  // ── Big-brand roasts (generic, no names) ──
   { id: 'rgb-tax', name: 'The RGB Tax', group: 'brands', frames: 30, delayMs: 50, draw: (g, t) => {
     bg(g, '#0a0a0a', '#262626');
     key(g, W / 2, 120, 84, 50, 'RGB', `#${[0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7][Math.floor(t * 10) % 5].toString(16).padStart(6, '0')}`, 0, 18);
@@ -393,7 +393,7 @@ export const SAMPLES: Sample[] = [
     cap(g, 'ONE KEYBOARD', 40, 18); cap(g, 'SEVEN', 182, 22, '#fde047'); cap(g, 'TRAY APPS', 206, 18);
   } },
 
-  // ── Roasting membrane keyboards ──
+  // ── Membrane roasts ──
   { id: 'sponge-cake', name: 'Typing on Sponge Cake', group: 'membrane', frames: 30, delayMs: 60, draw: (g, t) => {
     bg(g, '#fff7ed', '#fdba74');
     const sink = bounce(t * 2);
@@ -452,7 +452,7 @@ export const SAMPLES: Sample[] = [
     cap(g, ok ? 'FINALLY' : 'PRESS HARDER', 28, 17, ok ? '#4ade80' : '#fff');
     cap(g, 'DID IT REGISTER?', 210, 15, '#fde047');
   } },
-  // ── Calm and cozy (slow, seamless loops) ──
+  // ── Calm scenes (slow, seamless loops) ──
   { id: 'sunrise', name: 'Sunrise', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
     const k = (1 - Math.cos(t * TAU)) / 2; // 0 → 1 → 0: rise and set back
     sky(g, mix('#1e1b4b', '#7dd3fc', k), mix('#9d174d', '#fde68a', k));
