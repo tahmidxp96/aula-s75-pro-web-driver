@@ -1,5 +1,7 @@
 # Keyboard Web Driver
 
+**Open it in your browser: [tahmidxp96.github.io/kb-webdriver](https://tahmidxp96.github.io/kb-webdriver/)** (desktop Chrome, Edge or Opera). Nothing to install.
+
 Unofficial, browser-based configurator for keyboards, built on WebHID. First target: **AULA S75 Pro** (USB cable and 2.4 GHz receiver). Not affiliated with AULA.
 
 Works in desktop Chrome, Edge and Opera on **macOS, Windows and Linux**. Firefox and Safari don't support WebHID. Everything runs in the browser. The only network use is opt-in: GIPHY search (with your own free API key) and loading an image from a link you paste.
