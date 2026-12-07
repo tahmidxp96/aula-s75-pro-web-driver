@@ -55,7 +55,7 @@ describe('side lights (experimental)', () => {
     for (const p of pk) expect(checkUsbPacket(p.bytes, !!p.data)).toBeNull();
     const d = pk[2].bytes;
     expect(d[0]).toBe(0x24);
-    expect([...d.slice(1, 62)].every((b) => b === 0)).toBe(true);
+    expect(d.slice(1, 62).every((b) => b === 0)).toBe(true);
     expect([d[62], d[63]]).toEqual([0xaa, 0x55]);
   });
   it('dongle: cmd 05, len 01, aa55 at data[14]', () => {

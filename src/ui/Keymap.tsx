@@ -55,8 +55,8 @@ export function Keymap({ transport }: { transport: Transport }) {
       if (MOD_CODES.test(e.code) && !e.repeat) return; // wait for the main key; modifiers alone via keyup
       const kc = byCode.get(e.code);
       if (!kc) { setMsg(`That key (${e.code}) can't be assigned here.`); return; }
-      const mods = (e.ctrlKey ? 1 : 0) | (e.shiftKey ? 2 : 0) | (e.altKey ? 4 : 0) | (e.metaKey ? 8 : 0);
-      assign({ t: 'key', hid: kc.hid, mods });
+      const held = (e.ctrlKey ? 1 : 0) | (e.shiftKey ? 2 : 0) | (e.altKey ? 4 : 0) | (e.metaKey ? 8 : 0);
+      assign({ t: 'key', hid: kc.hid, mods: held });
       setCapturing(false);
     };
     const onUp = (e: KeyboardEvent) => {

@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#ffffff" />
-    <script src="./theme.js"></script>
+    <!-- Plain blocking script on purpose: sets light/dark before first paint. vite-ignore leaves it unbundled. -->
+    <script src="./theme.js" vite-ignore></script>
     <meta name="description" content="Set up the AULA S75 Pro from your browser: lighting, keys, macros, settings and the screen. Nothing to install." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png" />

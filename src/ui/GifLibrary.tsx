@@ -142,7 +142,7 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
 
       {src === 'giphy' && (!apiKey ? (
         <div class="giphy-setup">
-          <p class="small">Search millions of popular GIFs and memes. GIPHY needs a free API key, which stays in this browser and is only sent to GIPHY.</p>
+          <p class="small">Search millions of popular GIFs and memes. GIPHY needs a free API key. It's saved as plain text in this browser's storage and only sent to GIPHY, so use a free key you don't use elsewhere, and click Remove key when you're done on a shared computer.</p>
           <ol class="small muted">
             <li>Open the <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener noreferrer">GIPHY developer dashboard</a> and sign in.</li>
             <li>Choose <b>Create an App</b> → <b>API</b>, then copy the key.</li>
@@ -151,7 +151,7 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
           <form class="row" onSubmit={(e) => { e.preventDefault(); if (draftKey.trim()) saveKey(draftKey.trim()); }}>
             <input class="text" type="password" autocomplete="off" placeholder="GIPHY API key" aria-label="GIPHY API key"
               value={draftKey} onInput={(e) => setDraftKey((e.target as HTMLInputElement).value)} />
-            <button class="primary" disabled={!draftKey.trim()}>Save Key</button>
+            <button class="primary" disabled={!draftKey.trim()}>Save key</button>
           </form>
         </div>
       ) : <>
@@ -175,7 +175,7 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
         <div class="row small muted">
           <a class="giphy-mark" href="https://giphy.com" target="_blank" rel="noopener noreferrer">Powered By GIPHY</a>
           <span class="spacer" />
-          <button class="x" onClick={() => { saveKey(''); setGifs([]); }}>Remove Key</button>
+          <button class="x" onClick={() => { saveKey(''); setGifs([]); }}>Remove key</button>
         </div>
       </>)}
 

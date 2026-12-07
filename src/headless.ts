@@ -4,6 +4,9 @@
 //   await kbwd.upload(frames);   // needs a USB-connected keyboard in this tab
 //   kbwd.samples.map(s => s.id); const f = kbwd.sampleFile(kbwd.samples[0]);
 import { DEFAULT_OPTIONS, SAMPLES, encodeGif, prepareInWorker, sampleFile, screenImage, type RgbaFrame } from './media';
+import { upload } from './uploader';
+
+// Loaded a moment after the page starts (see main.tsx), so window.kbwd appears shortly after load.
 
 export interface Kbwd {
   prepare: typeof prepareInWorker;
@@ -16,8 +19,6 @@ export interface Kbwd {
   upload(frames: RgbaFrame[], onProgress?: (done: number, total: number) => void): Promise<void>;
 }
 
-const notConnected = async () => { throw new Error('Connect the keyboard over USB in this tab first'); };
-
 export const kbwd: Kbwd = {
   prepare: prepareInWorker, encodeGif, screenImage, defaults: DEFAULT_OPTIONS, samples: SAMPLES, sampleFile,
   download(data, name) {
@@ -25,8 +26,7 @@ export const kbwd: Kbwd = {
     Object.assign(document.createElement('a'), { href: url, download: name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   },
-  upload: notConnected,
+  upload,
 };
 
-export const setUploader = (fn: Kbwd['upload'] | null) => { kbwd.upload = fn ?? notConnected; };
 (globalThis as unknown as { kbwd: Kbwd }).kbwd = kbwd;

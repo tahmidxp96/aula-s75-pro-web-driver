@@ -351,6 +351,11 @@ button.key:hover:not(:disabled) { border-color: var(--ink); }
 .tips-toggle.on .tips-dot { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; }
 
 /* Page how-to, shown under the title while tips are on. */
+/* Raw-mode warning in the console: must type "raw" to continue. */
+.raw-warn { display: grid; gap: 10px; margin-top: 12px; padding: 16px 18px; border-radius: var(--r); border: 2px solid var(--accent); background: var(--accent-soft); }
+.raw-warn h3 { margin: 0; color: var(--accent); font-size: 15px; }
+.raw-warn p { margin: 0; font-size: 13px; line-height: 1.5; }
+
 .page-tips { display: flex; gap: 16px; align-items: flex-start; margin: 0; padding: 14px 18px; border-radius: var(--r); background: var(--card); border: 1.5px dashed var(--accent); animation: fade var(--t) var(--ease); }
 .page-tips ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 13.5px; line-height: 1.45; }
 .page-tips li::marker { color: var(--accent); font-weight: 700; }

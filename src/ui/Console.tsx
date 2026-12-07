@@ -8,6 +8,8 @@ export function Console({ transport }: { transport: Transport }) {
   const [text, setText] = useState(transport.kind === 'usb' ? '04 18' : '20 01 00');
   const [autoSum, setAutoSum] = useState(true);
   const [unsafe, setUnsafe] = useState(false);
+  const [asking, setAsking] = useState(false); // raw-mode warning open
+  const [typed, setTyped] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -21,10 +23,11 @@ export function Console({ transport }: { transport: Transport }) {
     preview = 'Invalid hex';
   }
 
+  // Turning raw mode on needs the word "raw" typed into a warning, not a one-click dialog.
   const toggleUnsafe = (on: boolean) => {
-    if (on && !confirm('Raw mode sends bytes that are not on the safety allowlist. Unknown commands can corrupt settings or brick the keyboard. Only continue if you know exactly what the bytes do.')) return;
-    setUnsafe(on);
+    if (on) { setTyped(''); setAsking(true); } else setUnsafe(false);
   };
+  const confirmRaw = () => { if (typed.trim().toLowerCase() === 'raw') { setUnsafe(true); setAsking(false); } };
 
   const send = async () => {
     if (!bytes) return;
@@ -51,11 +54,25 @@ export function Console({ transport }: { transport: Transport }) {
           <label><input type="checkbox" checked={autoSum} onChange={(e) => setAutoSum((e.target as HTMLInputElement).checked)} /> Auto checksum</label>
         )}
         <label class={unsafe ? 'danger' : ''}>
-          <input type="checkbox" checked={unsafe} onChange={(e) => toggleUnsafe((e.target as HTMLInputElement).checked)} /> Raw mode (skip allowlist)
+          <input type="checkbox" checked={unsafe || asking} onChange={(e) => toggleUnsafe((e.target as HTMLInputElement).checked)} /> Raw mode (skip allowlist)
         </label>
         <span class="spacer" />
         <button class="primary" onClick={send} disabled={!bytes || busy}>Send</button>
       </div>
+      {asking && (
+        <div class="raw-warn" role="alertdialog" aria-labelledby="raw-warn-h" aria-describedby="raw-warn-p">
+          <h3 id="raw-warn-h">Turn on raw mode?</h3>
+          <p id="raw-warn-p">Raw mode sends bytes that aren't on the safety allowlist. An unknown command can corrupt settings or brick the keyboard, and the firmware can't be reflashed from here. Only continue if you know exactly what the bytes do.</p>
+          <label class="field"><span>Type <b>raw</b> to continue</span>
+            <input class="text" value={typed} autoFocus autoComplete="off" spellcheck={false}
+              onInput={(e) => setTyped((e.target as HTMLInputElement).value)}
+              onKeyDown={(e) => { if (e.key === 'Enter') confirmRaw(); if (e.key === 'Escape') setAsking(false); }} /></label>
+          <div class="row"><span class="spacer" />
+            <button onClick={() => setAsking(false)}>Cancel</button>
+            <button class="primary" disabled={typed.trim().toLowerCase() !== 'raw'} onClick={confirmRaw}>Turn on raw mode</button>
+          </div>
+        </div>
+      )}
       {err && <p class="error">{err}</p>}
     </section>
   );

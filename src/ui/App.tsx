@@ -1,7 +1,7 @@
 import { Fragment } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { onWakeWait } from '../core/wake';
-import { setUploader } from '../headless';
+import { setUploader } from '../uploader';
 import { uploadScreen } from '../core/screen';
 import { screenImage } from '../protocol/s75pro/screen';
 import { StatusPills } from './StatusPills';
@@ -19,7 +19,6 @@ import { LightBar, Lighting, SideLight } from './Lighting';
 import { Keymap } from './Keymap';
 import { Macros } from './Macros';
 import { Settings } from './Settings';
-import { Screen } from './Screen';
 import { Platform, PlatformHelp } from './Platform';
 import { getOS } from '../core/platform';
 import { Diagnostics } from './Diagnostics';
@@ -28,6 +27,10 @@ import { Icon } from './icons';
 import { REPO } from './BuildInfo';
 import { PageTips, Tip, TipsToggle } from './tips';
 import { useInstall, useUpdate } from './install';
+import { lazyPage } from './lazy';
+
+// The Screen page carries the GIF pipeline and 64 animations; load it only when opened.
+const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
 import { getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
@@ -161,7 +164,7 @@ export function App() {
     const onConn = (e: HIDConnectionEvent) => {
       if (connRef.current) return;
       const c = toConnected(e.device);
-      if (c) withScreen(c).then((x) => fromHid(x, true)).catch((err) => info(`Auto-connect failed: ${(err as Error).message}`, 'error'));
+      if (c) withScreen(c).then((x) => fromHid(x, true)).catch((e2) => info(`Auto-connect failed: ${(e2 as Error).message}`, 'error'));
     };
     const offWake = onWakeWait(setWaking);
     navigator.hid.addEventListener('disconnect', onDisc);

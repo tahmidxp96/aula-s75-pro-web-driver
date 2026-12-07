@@ -131,7 +131,7 @@ export const SAMPLES: Sample[] = [
   { id: 'shift-happens', name: 'Shift Happens', frames: 24, delayMs: 50, draw: (g, t) => {
     bg(g, '#1e3a8a', '#7c3aed');
     const dx = Math.sin(t * TAU) * 28;
-    for (let i = 0; i < 3; i++) key(g, W / 2 + dx * (1 - i * .3) - i * 0, 120, 100, 50, '⇧ Shift', '#e0e7ff', 0, 15);
+    for (let i = 0; i < 3; i++) key(g, W / 2 + dx * (1 - i * .3), 120, 100, 50, '⇧ Shift', '#e0e7ff', 0, 15);
     key(g, W / 2 + dx, 120, 100, 50, '⇧ Shift', '#fbbf24', 0, 15);
     cap(g, 'SHIFT', 40, 30); cap(g, 'HAPPENS', 200, 26, '#fde047');
   } },
@@ -414,7 +414,7 @@ export const SAMPLES: Sample[] = [
     txt(g, 'MECHANICAL', W / 2, 136, 11, '#9ca3af', 800);
     const sh = tap ? Math.sin(t * TAU * 16) * 3 : 0;
     key(g, W / 2 + sh, 176, 40, 32, 'K', '#f472b6', tap ? 1 : 0, 13);
-    if (tap) cap(g, 'CLACK!', W / 2 + 8, 22, '#fde047', -.2, 100), cap(g, 'THOCK!', 214, 18, '#fde047', .15, 36);
+    if (tap) { cap(g, 'CLACK!', W / 2 + 8, 22, '#fde047', -.2, 100); cap(g, 'THOCK!', 214, 18, '#fde047', .15, 36); }
   } },
   { id: 'ghosted', name: 'Ghosted', group: 'membrane', frames: 32, delayMs: 60, draw: (g, t) => {
     bg(g, '#1e1b4b', '#0f172a');
@@ -488,7 +488,7 @@ export const SAMPLES: Sample[] = [
   } },
   { id: 'misty-forest', name: 'Misty Forest', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
     sky(g, '#d1fae5', '#a7f3d0');
-    pines(g, 120, '#6ee7b7', 22, t * 0); fog(g, 128, t, .35);
+    pines(g, 120, '#6ee7b7', 22, 0); fog(g, 128, t, .35);
     pines(g, 160, '#10b981', 28, 0); fog(g, 170, t + .3, .3);
     pines(g, 204, '#065f46', 34, 0); fog(g, 214, t + .6, .25);
     for (let i = 0; i < 6; i++) { const y = ((t + rnd(i)) % 1) * H; g.fillStyle = `rgba(254,249,195,${.6 * Math.sin(Math.PI * ((t + rnd(i)) % 1))})`; g.beginPath(); g.arc(rnd(i + 5) * W + Math.sin(t * TAU + i) * 6, y, 1.6, 0, TAU); g.fill(); }

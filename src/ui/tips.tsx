@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 // Tips mode: a header switch that shows a short how-to at the top of each page and
 // small "?" bubbles next to the main controls. On by default for new visitors; the
@@ -46,7 +46,7 @@ export function Tip({ children, label }: { children: ComponentChildren; /** Name
   const visible = useTips();
   const [open, setOpen] = useState(false);
   const bubble = useRef<HTMLSpanElement>(null);
-  const id = useRef(`tip-${Math.random().toString(36).slice(2, 8)}`).current;
+  const id = useId();
 
   // Keep the bubble inside the window.
   useLayoutEffect(() => {

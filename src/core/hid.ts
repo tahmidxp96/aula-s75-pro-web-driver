@@ -17,7 +17,6 @@ export function toConnected(device: HIDDevice): Connected | null {
   return { model, device, transport };
 }
 
-/** Prompts the user to pick a supported keyboard. */
 /** Attaches the screen interface (if authorised) to a connection. */
 export async function withScreen(c: Connected | null, picked: HIDDevice[] = []): Promise<Connected | null> {
   if (!c) return c;
@@ -26,6 +25,7 @@ export async function withScreen(c: Connected | null, picked: HIDDevice[] = []):
   return c;
 }
 
+/** Prompts the user to pick a supported keyboard. */
 export async function requestKeyboard(): Promise<{ conn: Connected | null; devices: HIDDevice[] }> {
   const devices = await navigator.hid.requestDevice({ filters: HID_FILTERS });
   return { conn: await withScreen(devices.map(toConnected).find(Boolean) ?? null, devices), devices };

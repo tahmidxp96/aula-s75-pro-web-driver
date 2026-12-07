@@ -107,7 +107,7 @@ Use it at your own risk. Writing settings to a keyboard always carries some risk
 
 ## Versions
 
-The live site's version is `major.minor.build`. Major and minor come from `package.json`, and the build number goes up with every push to `main`, which tests, builds and deploys the site automatically. The app shows its version under the logo and in **Advanced → About this build**, with a link to the commit it was built from. The deployed version is also published as [`version.json`](https://tahmidxp96.github.io/kb-webdriver/version.json), which the badge at the top reads.
+The live site's version is `major.minor.build`. Major and minor come from `package.json`, and the last number is how many commits `main` has. Every push to `main` lints, tests, builds and deploys the site automatically; pull requests get the same checks without deploying. The app shows its version under the logo and in **Advanced → About this build**, with a link to the commit it was built from. The deployed version is also published as [`version.json`](https://tahmidxp96.github.io/kb-webdriver/version.json), which the badge at the top reads.
 
 To start a new minor version, change `version` in `package.json` (for example to `0.2.0`) and push.
 
@@ -116,11 +116,12 @@ To start a new minor version, change `version` in `package.json` (for example to
 ```bash
 npm install
 npm run dev        # http://localhost:5173
+npm run lint       # oxlint
 npm test           # unit tests (Vitest)
 npm run build      # type-check and build static files into dist/
 ```
 
-Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs, tests, builds and publishes `dist/` to GitHub Pages. In a fork, turn it on under **Settings → Pages → Source: GitHub Actions**.
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs, lints, tests, builds and publishes `dist/` to GitHub Pages. Pull requests run the same checks in [`check.yml`](.github/workflows/check.yml) without deploying. In a fork, turn it on under **Settings → Pages → Source: GitHub Actions**.
 
 <details>
 <summary>Project layout</summary>
@@ -142,7 +143,7 @@ tests/                Vitest unit tests
 <details>
 <summary>Headless media API</summary>
 
-The GIF pipeline doesn't depend on the UI. In the app it's available as `window.kbwd`:
+The GIF pipeline doesn't depend on the UI. In the app it's available as `window.kbwd`, which loads a moment after the page does:
 
 ```js
 const { frames, stats } = await kbwd.prepare(file, { fit: 'cover', maxFrames: 60, dither: true });
@@ -169,6 +170,8 @@ The live site includes it at `public/factory/aula-s75pro-0.gif`. A copy of the a
 ## Contributing
 
 Bug reports and pull requests are welcome. Captures from other S75 Pro firmware versions help most, because the protocol was worked out from community notes and some commands may differ between versions. The console and log on the **Advanced** tab show exactly what the app sent and received.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the mock keyboard, [docs/HARDWARE-CHECKLIST.md](docs/HARDWARE-CHECKLIST.md) for features that still need testing on a real keyboard, and [SECURITY.md](SECURITY.md) to report a problem with what the app sends.
 
 ## Credits and license
 

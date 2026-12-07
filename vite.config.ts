@@ -1,7 +1,7 @@
 /// <reference types="vitest/config" />
 import { defineConfig, type Plugin } from 'vite';
 import preact from '@preact/preset-vite';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 // Production-only Content Security Policy. No third-party scripts. The only network
 // use is opt-in: GIPHY search, and loading an image from a link the user pastes.
@@ -16,12 +16,13 @@ const csp = (): Plugin => ({
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CSP }, injectTo: 'head-prepend' }],
 });
 
-// Version: major.minor come from package.json; the patch is the GitHub Actions run
-// number, so every push to main deploys a new version (0.1.4, 0.1.5, ...). Local
-// builds are marked "-dev". The deploy also publishes version.json for badges.
+// Version: major.minor come from package.json; the patch is the number of commits on
+// main (BUILD_NUMBER, set by the deploy workflow), so it only goes up with new commits
+// and re-running or cancelling a deploy doesn't skip numbers. Local builds are marked
+// "-dev". The deploy also publishes version.json for badges.
 const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
 const [major, minor] = pkg.version.split('.');
-const VERSION = env.GITHUB_RUN_NUMBER ? `${major}.${minor}.${env.GITHUB_RUN_NUMBER}` : `${pkg.version}-dev`;
+const VERSION = env.BUILD_NUMBER ? `${major}.${minor}.${env.BUILD_NUMBER}` : `${pkg.version}-dev`;
 const COMMIT = (env.GITHUB_SHA ?? '').slice(0, 7);
 const BUILT = new Date().toISOString();
 const versionFile = (): Plugin => ({
