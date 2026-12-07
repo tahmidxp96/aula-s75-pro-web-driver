@@ -307,7 +307,7 @@ function InstallCard({ state, onInstall }: { state: 'installed' | 'ready' | 'una
         ? <p class="muted small">You're using the installed app. It opens in its own window and works offline, except GIPHY search and links you paste.</p>
         : <p class="muted small">Installing adds Keyboard Web Driver to your dock, taskbar or app list, opens it in its own window and lets it start without a connection.
           {state === 'ready' ? ' Click Install app.' : ' In Chrome or Edge, click the install icon at the right end of the address bar, or look for Install in the browser menu.'}
-          {' '}Updates arrive automatically the next time you open it online.</p>}
+          {' '}When a new version is out, a Reload button appears. Nothing changes until you click it.</p>}
     </section>
   );
 }
