@@ -1,4 +1,4 @@
-const REPO = 'https://github.com/tahmidxp96/kb-webdriver';
+export const REPO = 'https://github.com/tahmidxp96/kb-webdriver';
 const VERSION = __APP_VERSION__, COMMIT = __APP_COMMIT__, BUILT = __APP_BUILT__;
 const commitUrl = COMMIT ? `${REPO}/commit/${COMMIT}` : REPO;
 const built = new Date(BUILT);

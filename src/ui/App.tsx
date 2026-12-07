@@ -25,6 +25,7 @@ import { getOS } from '../core/platform';
 import { Diagnostics } from './Diagnostics';
 import { Guide } from './Guide';
 import { Icon } from './icons';
+import { REPO } from './BuildInfo';
 import { getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
@@ -204,6 +205,8 @@ export function App() {
         <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>kb web driver</span>
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
+        <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
+          <Icon name="github" size={18} /><span class="long">github</span></a>
         <ThemeToggle />
         {conn
           ? <button onClick={disconnect}>Disconnect</button>
@@ -266,7 +269,7 @@ export function App() {
           </>}
         </div>
         <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.<br />
-          unofficial and not affiliated with AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. unofficial and not affiliated with AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {waking && <p class="toast" role="status"><span class="spinner" />The keyboard seems to be asleep. Press any key on it to continue.</p>}
