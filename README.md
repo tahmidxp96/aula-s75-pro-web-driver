@@ -41,6 +41,12 @@ No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
 
 The header always shows the connection, the battery (over the receiver, with an estimate of the hours left) and the layout. A switch next to it picks Auto, Light or Dark appearance.
 
+New visitors see **tips**: a few numbered steps at the top of each page and small **?** bubbles next to the main controls. The **? tips** button in the header turns them on and off.
+
+### Install it as an app
+
+Chrome and Edge offer to install the site as an app: use **install app** in the header, the install icon in the address bar, or **Advanced → Install as an app**. It then opens in its own window and works offline, since everything runs in the browser anyway. When a new version is published, the app downloads it in the background and shows a **Reload** button. Nothing changes until you click it, so an upload or a settings write in progress is never cut off. Your saved lighting, macros and preferences carry over.
+
 ## Browser and OS support
 
 WebHID, the browser feature this app needs, exists only in Chromium-based desktop browsers. Firefox, Safari and mobile browsers can't talk to the keyboard.

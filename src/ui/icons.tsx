@@ -13,6 +13,7 @@ const P: Record<string, string> = {
   contrast: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 3v18M12 7h5.5M12 11h8.5M12 15h8M12 19h4',
   // GitHub mark outline, from Feather Icons (MIT, see third-party-licenses.txt).
   github: 'M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22',
+  download: 'M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14',
   keyboard: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8',
 };
 export const Icon = ({ name, size = 18 }: { name: string; size?: number }) => (

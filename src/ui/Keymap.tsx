@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { Status } from './Status';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
@@ -108,6 +109,7 @@ export function Keymap({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row wrap">
         <h2>Keymap</h2>
+        <Tip>The Fn layer is what keys do while you hold Fn. Each layer is written separately.</Tip>
         {transport.kind === 'dongle' && <span class="badge" title="Implemented from the reverse-engineered protocol, not yet confirmed over 2.4 GHz">experimental over 2.4 GHz</span>}
         <span class="spacer" />
         <nav class="seg" role="tablist">
@@ -119,8 +121,8 @@ export function Keymap({ transport }: { transport: Transport }) {
         </nav>
       </header>
       <p class="muted small">
-        Click a key, choose what it should do, then write the layer. Each write replaces the whole layer; blank keys keep their
-        factory function. The keyboard can't report its keymap, so this shows what you last wrote from this browser.
+        Click a key, choose what it should do, then write the layer. Writing replaces the whole layer, and keys you leave blank keep
+        their factory function. The keyboard can't report its keymap, so this starts from what you last wrote in this browser.
       </p>
 
       <KeyboardView layout={S75PRO}
@@ -205,6 +207,7 @@ export function Keymap({ transport }: { transport: Transport }) {
         <button onClick={resetLayer} disabled={busy}>Reset layer to factory</button>
         <span class="spacer" />
         <Status msg={msg} fallback={dirty ? 'Unsaved changes' : ''} />
+        <Tip>Reset layer to factory puts every key on this layer back the way it shipped. Export and Import save and load your layout as a file.</Tip>
         <button class="primary big" onClick={() => write(map)} disabled={busy || !dirty}>Write {layer === 'base' ? 'base' : 'Fn'} layer</button>
       </div>
     </section>

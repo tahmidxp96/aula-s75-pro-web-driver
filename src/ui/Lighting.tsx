@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { S75PRO } from '../devices/layouts/s75pro';
@@ -76,8 +77,9 @@ export function Lighting({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Lighting</h2>
+        <Tip>The keyboard can't tell the page what lighting it has now, so this starts from whatever you last applied in this browser.</Tip>
       </header>
-      <p class="muted small">The keyboard can't report its current lighting, so this shows what you last applied from this browser.</p>
+      <p class="muted small">Starts from what you last applied in this browser; the keyboard can't report its current lighting.</p>
       <div class="deck-pin">
         <Preview l={l} />
         <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}{l.rainbow ? ' · rainbow' : ''}</span><span>Approximate; nothing is sent until you apply.</span></p>
@@ -97,7 +99,7 @@ export function Lighting({ transport }: { transport: Transport }) {
             <ColorField label="Colour" value={hexColor(l.color)} disabled={off} onChange={(h) => set({ color: parseColor(h), rainbow: false })} />
           </span>
         </div>
-        <div class="field"><span>Keyboard colours</span>
+        <div class="field"><span>Keyboard colours <Tip>The same eight colours you get with Fn + Tab on the keyboard. The first swatch is rainbow, which cycles through every colour.</Tip></span>
           <span class="swatches">
             <button class={`swatch rgb${l.rainbow ? ' on' : ''}`} aria-label="RGB (rainbow)" title="RGB (rainbow)" aria-pressed={l.rainbow}
               disabled={off} onClick={() => set({ rainbow: true })} />
@@ -116,12 +118,13 @@ export function Lighting({ transport }: { transport: Transport }) {
           </select>
         </label>
       </div>
-      <p class="muted small">Not every effect uses every setting (for example, Static ignores speed and direction).</p>
+      <p class="muted small">Some effects ignore some settings. Static, for example, has no speed or direction.</p>
 
       <div class="row">
         <button onClick={() => setL(DEFAULT_LIGHTING)}>Reset form</button>
         <span class="spacer" />
         <Status msg={msg} />
+        <Tip>Sends the effect and every setting above in one go. Over the receiver it can take a second to show.</Tip>
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
     </section>

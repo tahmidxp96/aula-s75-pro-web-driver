@@ -5,7 +5,7 @@
 <title>Keyboard Web Driver — social card</title>
 <style>
   /* Social card in the app's own style: monospace, white, brick red, periodic tiles.
-     Open with #wide (1200×630) or #square (1080×1080); add ?v=0.1 to change the version. */
+     Open with #wide (1200×630) or #square (1080×1080); add ?v=0.1 to show a version in the circle (the README banner shows none, since it changes on every deploy). */
   :root {
     --red: #c9211e; --ink: #1a1a1a; --sec: #5f5f5f; --line: #cfcfcf; --slab: #eeeeee;
     font-family: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
@@ -69,7 +69,7 @@
 <div class="card">
   <div class="main">
     <div class="head">
-      <div class="ver">v0.1.0</div>
+      <div class="ver"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 10h.01M10 10h.01M13 10h.01M16 10h.01M8 14h8"/></svg></div>
       <div>
         <p class="kicker">free · open source · no install</p>
         <h1>keyboard web<br />driver</h1>
@@ -110,7 +110,7 @@
 <script>
   // #square swaps the layout; the tiles move above the text.
   const sq = location.hash === '#square';
-  // ?v=0.1 overrides the version shown in the circle (the README banner uses major.minor).
+  // ?v=0.1 puts a version in the circle instead of the keyboard icon.
   const v = new URLSearchParams(location.search).get('v');
   if (v) document.querySelector('.ver').textContent = 'v' + v;
   document.body.className = sq ? 'square' : 'wide';

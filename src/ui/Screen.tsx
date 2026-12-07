@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
@@ -115,8 +116,8 @@ export function Screen({ transport, screen, onGrant }: Props) {
 
   return (
     <section class="card">
-      <header class="row"><h2>Screen</h2><span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span></header>
-      <p class="muted small">Drop any picture or GIF. It's resized, cropped and trimmed to fit the 135×240 screen, entirely in your browser.</p>
+      <header class="row"><h2>Screen</h2><Tip>The screen is 135 × 240 pixels with 16-bit colour. Long GIFs take more packets and longer to upload; the stats under the preview show the count.</Tip><span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span></header>
+      <p class="muted small">Drop in any picture or GIF and the page fits it to the 135 × 240 screen. Everything happens in your browser.</p>
 
       {transport.kind !== 'usb' && <p class="banner">Uploading needs the USB cable. You can still prepare and download a keyboard-ready GIF here.</p>}
       {transport.kind === 'usb' && !screen && !transport.mock && (
@@ -223,7 +224,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
           <button onClick={clear} disabled={!file}>Clear Image &amp; Options</button>
         </div>
         <div class="factory">
-          <h3>Restore AULA's factory animation</h3>
+          <h3>Restore AULA's factory animation <Tip>Lighter versions drop frames you'd barely notice and keep the timing, so they upload faster.</Tip></h3>
           {factory === 'checking' && <p class="muted small">Looking for it…</p>}
           {(factory === 'saved' || factory === 'bundled') && <>
             <p class="muted small">Loads the animation the keyboard shipped with ({factory === 'saved' ? 'saved in this browser' : 'included with this copy of the app'}),

@@ -26,17 +26,27 @@ import { Diagnostics } from './Diagnostics';
 import { Guide } from './Guide';
 import { Icon } from './icons';
 import { REPO } from './BuildInfo';
+import { PageTips, Tip, TipsToggle } from './tips';
+import { useInstall, useUpdate } from './install';
 import { getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
-  { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, colour, brightness and speed, previewed live.' },
-  { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Remap any key on the base and Fn layers.' },
-  { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record key sequences and bind them to keys.' },
-  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Layout, system keys, sleep and clock.' },
-  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: true, sub: 'Put any GIF or picture on the 135 × 240 display.' },
-  { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'Every shortcut from the manual, plus pairing steps.' },
-  { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Test every switch, rollover and chatter.' },
-  { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help, device details, raw console and log.' },
+  { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Pick an effect and colour, watch the preview, then send it to the keyboard.',
+    steps: ['Pick an effect. The keyboard picture shows roughly how it will look.', 'Choose a colour or the rainbow swatch, then set brightness, speed and direction.', 'Click Apply to keyboard. Nothing changes on the keyboard until you do.'] },
+  { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Change what any key does, on the normal layer and while holding Fn.',
+    steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
+  { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record a key sequence once, then run it from any key.',
+    steps: ['Click + New macro, then Record, and type the sequence.', 'Adjust the timing in the delay boxes, or add a pause after any key with +⏱.', 'Write the macros over the USB cable, then bind each one to a key in Keymap.'] },
+  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
+    steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
+  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: true, sub: 'Put a GIF or picture on the 135 × 240 screen.',
+    steps: ['Pick an animation from the library, drop in your own picture or GIF, or search GIPHY.', 'Adjust fit, zoom and crop until the preview looks right.', 'Connect the USB cable and click Upload to keyboard.'] },
+  { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
+    steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
+  { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',
+    steps: ['Press every key. Each one turns green once it registers.', 'Roll your fingers across many keys at once to estimate the polling rate.', 'A red outline means a key fired twice; that switch may be dirty or worn.'] },
+  { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help for your system, device details, and a log of everything sent.',
+    steps: ['If the keyboard won\'t open on Linux, copy the permission rule from the setup card.', 'When reporting a bug, copy the log and include the version from About this build.'] },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 const TAB_KEY = 'kbwd.tab';
@@ -48,6 +58,8 @@ const loadTab = (): Tab => {
 const MAX_LOG = 500;
 
 export function App() {
+  const install = useInstall();
+  const update = useUpdate();
   const supported = hidSupported();
   const [conn, setConn] = useState<{ transport: Transport; device?: HIDDevice; label: string; screen?: HIDDevice } | null>(null);
   const [inspect, setInspect] = useState<HIDDevice | null>(null);
@@ -205,6 +217,8 @@ export function App() {
         <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>kb web driver</span>
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
+        {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
+        <TipsToggle />
         <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
           <Icon name="github" size={18} /><span class="long">github</span></a>
         <ThemeToggle />
@@ -222,15 +236,18 @@ export function App() {
             <span class="el-big" aria-hidden="true"><span class="el-n">{TABS.indexOf(cur) + 1}</span>{cur.sym}</span>
             <div><h2 class="page-title">{cur.label}</h2><p class="muted">{cur.sub}</p></div>
           </div>
+          <PageTips steps={cur.steps} />
           {cur.needsKeyboard && !conn ? (
             <section class="card empty">
               <div class="hero-kb" aria-hidden="true"><Icon name="keyboard" size={56} /></div>
               <h3>Connect your keyboard</h3>
-              <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard to change its {cur.label.toLowerCase()}. Bluetooth can't be configured from a browser.</p>
+              <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can't change settings over it.</p>
               <div class="row wrap" style="justify-content:center">
                 <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
+                <Tip>Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
                 <button onClick={mock('usb')}>Try Mock USB</button>
                 <button onClick={mock('dongle')}>Try Mock 2.4 GHz</button>
+                <Tip>The mock keyboards let you try every page without a real keyboard. Nothing is sent anywhere.</Tip>
               </div>
             </section>
           ) : conn && (
@@ -260,19 +277,37 @@ export function App() {
                 <span class="spacer" />
                 <button onClick={inspectAny} disabled={!supported}>Choose Device…</button>
               </header>
-              <p class="muted small">Lists every HID device on this computer (trackpad, built-in keyboard, each interface of the receiver…),
-                shows its collections and logs input reports. Read-only; it doesn't connect or send anything.</p>
+              <p class="muted small">Pick any HID device on this computer, such as the trackpad or one interface of the receiver, to see its
+                collections and watch its input reports. It only reads; nothing is sent to the device.</p>
               {inspect && <DeviceInfo device={inspect} />}
             </section>
+            <InstallCard state={install.state} onInstall={install.install} />
             <Log entries={log} onClear={() => setLog([])} />
             <BuildInfo />
           </>}
         </div>
-        <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. unofficial and not affiliated with AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+        <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. an unofficial project, not made or endorsed by AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
+      {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then
+        <button class="primary" onClick={update.apply}>Reload</button></p>}
       {waking && <p class="toast" role="status"><span class="spinner" />The keyboard seems to be asleep. Press any key on it to continue.</p>}
     </div>
+  );
+}
+
+/** Advanced tab: install the site as an app, or say how. */
+function InstallCard({ state, onInstall }: { state: 'installed' | 'ready' | 'unavailable'; onInstall: () => void }) {
+  return (
+    <section class="card">
+      <header class="row"><h2>Install as an app</h2><span class="spacer" />
+        {state === 'ready' && <button class="primary" onClick={onInstall}><Icon name="download" size={16} /> Install app</button>}</header>
+      {state === 'installed'
+        ? <p class="muted small">You're using the installed app. It opens in its own window and works offline, except GIPHY search and links you paste.</p>
+        : <p class="muted small">Installing adds Keyboard Web Driver to your dock, taskbar or app list, opens it in its own window and lets it start without a connection.
+          {state === 'ready' ? ' Click Install app.' : ' In Chrome or Edge, click the install icon at the right end of the address bar, or look for Install in the browser menu.'}
+          {' '}Updates arrive automatically the next time you open it online.</p>}
+    </section>
   );
 }

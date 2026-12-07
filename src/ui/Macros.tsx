@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
@@ -85,11 +86,12 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
     <section class="card">
       <header class="row wrap">
         <h2>Macros</h2>
+        <Tip>A macro replays key presses with the pauses between them. The keyboard stores up to 100, and the byte counter shows how much space they use.</Tip>
         <span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span>
         <span class="spacer" />
         <span class={`small ${over ? 'err-text' : 'muted'}`}>{used.toLocaleString()} / {MACRO_CAPACITY.toLocaleString()} bytes · {macros.length}/{MAX_MACROS} macros</span>
       </header>
-      {dongle && <p class="banner">Writing macros needs the USB cable for now. You can still build them here; the 2.4 GHz macro command isn't reliable enough to use yet.</p>}
+      {dongle && <p class="banner">Writing macros needs the USB cable for now, because the 2.4 GHz macro command isn't reliable yet. You can still build them here.</p>}
 
       <div class="macro-grid">
         <div class="macro-list">

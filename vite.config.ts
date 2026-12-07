@@ -9,7 +9,7 @@ import pkg from './package.json';
 const CSP = [
   "default-src 'self'", "script-src 'self'", "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'", "img-src 'self' blob: data: https://*.giphy.com",
-  "connect-src 'self' https:", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+  "connect-src 'self' https:", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
 ].join('; ');
 const csp = (): Plugin => ({
   name: 'csp', apply: 'build',
@@ -31,6 +31,47 @@ const versionFile = (): Plugin => ({
   },
 });
 
+// Service worker for the installable app. It precaches every file this build emits
+// plus the public files, so the app opens offline. Each deploy gets its own cache.
+// A new version installs in the background and then waits: open tabs keep running the
+// old version from the old cache (so a write in progress, or a lazily loaded worker,
+// is never cut off) until the user clicks Reload or closes every tab. Only then does
+// the new worker take over and delete the old cache.
+const PUBLIC_FILES = ['./', './index.html', './theme.js', './manifest.webmanifest', './third-party-licenses.txt',
+  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png',
+  './factory/aula-s75pro-0.gif'];
+const serviceWorker = (): Plugin => ({
+  name: 'service-worker', apply: 'build',
+  generateBundle(_, bundle) {
+    const files = [...PUBLIC_FILES, ...Object.keys(bundle).filter((f) => f !== 'version.json').map((f) => './' + f)];
+    const source = `// Generated at build time. Version ${VERSION}.
+const CACHE = 'kbwd-${VERSION}';
+const PRECACHE = ${JSON.stringify(files)};
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
+});
+self.addEventListener('message', (e) => { if (e.data === 'activate-update') self.skipWaiting(); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('kbwd-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', (e) => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== location.origin) return; // GIPHY and pasted links go straight to the network
+  if (req.mode === 'navigate' || url.pathname.endsWith('/version.json')) {
+    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return r; })
+      .catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {
+    if (r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
+    return r;
+  })));
+});
+`;
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source });
+  },
+});
+
 // Relative base: works on GitHub Pages under any repo path.
 export default defineConfig({
   base: './',
@@ -39,6 +80,6 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(COMMIT),
     __APP_BUILT__: JSON.stringify(BUILT),
   },
-  plugins: [preact(), csp(), versionFile()],
+  plugins: [preact(), csp(), versionFile(), serviceWorker()],
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

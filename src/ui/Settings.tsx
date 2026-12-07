@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { Status } from './Status';
 import { useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
@@ -34,9 +35,10 @@ export function Settings({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Settings</h2>
+        <Tip>Labelled experimental because these fields come from the vendor driver and haven't all been checked on a real keyboard.</Tip>
         <span class="badge" title="Fields come from the reverse-engineered vendor driver and haven't been confirmed on hardware">experimental</span>
       </header>
-      <p class="muted small">The keyboard can't report its settings, so this shows what you last applied from this browser. All of them are sent together.</p>
+      <p class="muted small">Starts from what you last applied in this browser, since the keyboard can't report its settings. Apply sends all of them together.</p>
       <div class="controls">
         {toggle('winLock', 'Lock Win/⌘ key', 'Stops accidental presses while gaming')}
         {toggle('altF4', 'Block Alt+F4', '')}

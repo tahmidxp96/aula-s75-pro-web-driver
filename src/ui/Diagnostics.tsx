@@ -1,3 +1,4 @@
+import { Tip } from './tips';
 import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
 import { DiagEngine, estimatePollingHz } from '../diag/engine';
 import { ANSI75, EXTRA_LABELS, layoutCodes } from '../devices/layouts/ansi75';
@@ -71,6 +72,7 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
       <section class="card">
         <header class="row wrap">
           <h2>Key tester</h2>
+          <Tip>This reads key presses through the browser, so it tests any keyboard, connected to this page or not.</Tip>
           <span class="spacer" />
           <label><input type="checkbox" checked={capture} onChange={(e) => setCapture((e.target as HTMLInputElement).checked)} /> Capture keys</label>
           <label class="small">Chatter under{' '}
@@ -79,7 +81,7 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
           </label>
           <button onClick={() => { engine.reset(); rerender(0); }}>Reset</button>
         </header>
-        <p class="muted small">Works with any keyboard; no connection needed. Press every key. Green = tested, blue = held, red outline = chatter.</p>
+        <p class="muted small">Works with any keyboard, and you don't need to connect it. Press every key: green means tested, blue means held, and a red outline means chatter.</p>
 
         <KeyboardView layout={layout} classFor={keyClass}
           titleFor={(d) => (d.silent ? 'Handled inside the keyboard; browsers never see it' : d.code)} />

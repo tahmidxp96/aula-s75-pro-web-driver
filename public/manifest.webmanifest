@@ -1,0 +1,17 @@
+{
+  "name": "Keyboard Web Driver",
+  "short_name": "KB Driver",
+  "description": "Set up the AULA S75 Pro from your browser: lighting, keys, macros, settings and the screen.",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#101010",
+  "theme_color": "#c9211e",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
