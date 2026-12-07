@@ -106,6 +106,10 @@ export function Screen({ transport, screen, onGrant }: Props) {
 
   const s = result?.stats;
   const cropping = o.fit === 'cover' || o.zoom > 1;
+  // Why Upload is unavailable, shown beside the button instead of a silent disabled state.
+  const blocked = transport.kind !== 'usb' ? 'Uploading needs the USB cable.'
+    : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).')
+    : !result ? (working ? 'Preparing…' : 'Pick an animation or drop an image first.') : null;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
 
   return (
@@ -156,6 +160,8 @@ export function Screen({ transport, screen, onGrant }: Props) {
               <ColorField label="Background" value={o.background} onChange={(h) => set({ background: h })} /></div>
           </fieldset>
 
+          <details class="more-opts">
+          <summary>Animation and colour options</summary>
           <fieldset>
             <legend>Animation</legend>
             <label class="field"><span>Max frames <b>{o.maxFrames}</b> <span class="muted">· up to {chunkCount(o.maxFrames).toLocaleString()} packets</span></span>
@@ -182,8 +188,9 @@ export function Screen({ transport, screen, onGrant }: Props) {
             <legend>Colour</legend>
             <label class="check"><input type="checkbox" checked={o.dither} onChange={(e) => set({ dither: (e.target as HTMLInputElement).checked })} />
               <span>Dither <span class="muted small">(smoother gradients on the 16-bit screen)</span></span></label>
-            <button onClick={() => { setO(DEFAULT_OPTIONS); saveJson(OPTS_KEY, DEFAULT_OPTIONS); }}>Reset Options</button>
           </fieldset>
+          </details>
+          <button onClick={() => { setO(DEFAULT_OPTIONS); saveJson(OPTS_KEY, DEFAULT_OPTIONS); }}>Reset Options</button>
         </div>
       </div>
 
@@ -204,7 +211,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
       <div class="row wrap" style="margin-top:12px">
         <button onClick={download} disabled={!result}>Download keyboard-ready GIF</button>
         <span class="spacer" />
-        <span class="muted small">{progress ? `Sending ${progress[0]} / ${progress[1]}…` : 'Uploading replaces the current screen image.'}</span>
+        <span class="muted small">{progress ? `Sending ${progress[0]} / ${progress[1]}…` : blocked ?? 'Uploading replaces the current screen image.'}</span>
         <button class="primary big" onClick={upload} disabled={!result || !screen || transport.kind !== 'usb' || !!progress || !!working}>Upload to keyboard</button>
       </div>
       {msg && <p>{msg}</p>}

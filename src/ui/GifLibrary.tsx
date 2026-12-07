@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SAMPLES, type Sample } from '../media';
+import { SAMPLE_GROUPS } from '../media/samples';
 import { SCREEN_H, SCREEN_W } from '../protocol/s75pro/screen';
 
 type Source = 'puns' | 'giphy' | 'url';
@@ -95,20 +96,27 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
         <h3>GIF library</h3>
         <span class="spacer" />
         <div class="seg" role="tablist" aria-label="GIF source">
-          {([['puns', 'Keyboard Puns'], ['giphy', 'GIPHY'], ['url', 'From Link']] as [Source, string][]).map(([id, l]) => (
+          {([['puns', 'Puns and Roasts'], ['giphy', 'GIPHY'], ['url', 'From Link']] as [Source, string][]).map(([id, l]) => (
             <button key={id} role="tab" aria-selected={src === id} onClick={() => { setSrc(id); setErr(''); }}>{l}</button>
           ))}
         </div>
       </div>
 
       {src === 'puns' && <>
-        <p class="muted small">20 original keyboard-pun animations, drawn in your browser. Hover to play.</p>
-        <div class="samples">
-          {SAMPLES.map((s) => (
-            <button key={s.id} class={`sample${sample === s.id ? ' on' : ''}`} aria-pressed={sample === s.id} onClick={() => onSample(s.id)}>
-              <Thumb s={s} /><span>{s.name}</span>
-            </button>
-          ))}
+        <p class="muted small">{SAMPLES.length} original animations, drawn in your browser. Hover to play.</p>
+        <div class="sample-lib">
+        {SAMPLE_GROUPS.map(([gid, label]) => (
+          <div key={gid}>
+            <h4 class="sample-group">{label}</h4>
+            <div class="samples">
+              {SAMPLES.filter((s) => (s.group ?? 'puns') === gid).map((s) => (
+                <button key={s.id} class={`sample${sample === s.id ? ' on' : ''}`} aria-pressed={sample === s.id} onClick={() => onSample(s.id)}>
+                  <Thumb s={s} /><span>{s.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
         </div>
       </>}
 

@@ -40,7 +40,8 @@ const TABS = [
 type Tab = (typeof TABS)[number]['id'];
 const TAB_KEY = 'kbwd.tab';
 const loadTab = (): Tab => {
-  try { const t = localStorage.getItem(TAB_KEY); return TABS.some((x) => x.id === t) ? (t as Tab) : 'lighting'; } catch { return 'lighting'; }
+  // Remembered per browser tab only: a reload keeps your place, a new visit opens on Lighting.
+  try { localStorage.removeItem(TAB_KEY); const t = sessionStorage.getItem(TAB_KEY); return TABS.some((x) => x.id === t) ? (t as Tab) : 'lighting'; } catch { return 'lighting'; }
 };
 
 const MAX_LOG = 500;
@@ -52,7 +53,7 @@ export function App() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [err, setErr] = useState('');
   const [tab, setTabState] = useState<Tab>(loadTab);
-  const setTab = (t: Tab) => { setTabState(t); try { localStorage.setItem(TAB_KEY, t); } catch {} };
+  const setTab = (t: Tab) => { if (t !== tab) window.scrollTo({ top: 0 }); setTabState(t); try { sessionStorage.setItem(TAB_KEY, t); } catch {} };
 
   const push = (e: LogEntry) => setLog((l) => [...l.slice(-MAX_LOG + 1), e]);
   const info = (text: string, dir: LogEntry['dir'] = 'info') => push({ t: Date.now(), dir, text });
