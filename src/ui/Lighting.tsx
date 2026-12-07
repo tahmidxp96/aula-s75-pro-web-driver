@@ -7,7 +7,7 @@ import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
 import {
-  DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, DEFAULT_SIDE_EXTRAS, dongleSideLightFrame, hexColor, parseColor, usbLightingPackets, usbSideLightPackets, type Lighting as L, type SideExtras,
+  DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, dongleSideLightFrame, hexColor, parseColor, usbLightingPackets, usbSideLightPackets, type Lighting as L,
 } from '../protocol/s75pro/lighting';
 
 const KEY = 'kbwd.lighting';
@@ -131,44 +131,31 @@ export function Lighting({ transport }: { transport: Transport }) {
   );
 }
 
-const SIDE_KEY = 'kbwd.side';
-const loadSide = (): SideExtras => { try { return { ...DEFAULT_SIDE_EXTRAS, ...JSON.parse(localStorage.getItem(SIDE_KEY) ?? '{}') }; } catch { return DEFAULT_SIDE_EXTRAS; } };
+const NOT_READY = 'Control of the side and bottom lights and the top light bar doesn\'t work correctly yet. It might in a future update; until then, use the shortcuts on the keyboard.';
 
 /**
- * Experimental side and bottom light control. On and Off are confirmed on a real S75 Pro.
- * Colour, brightness and speed are an untested guess (see SideExtras), so the card asks
- * the user to check the keyboard and offers the Fn shortcuts if nothing changes.
+ * Side and bottom lights. Only On and Off are confirmed on a real S75 Pro, and On always
+ * restarts at effect 1. Colour, brightness and speed sent with the side code were tried
+ * and the keyboard ignored them, so they were removed.
  */
 export function SideLight({ transport }: { transport: Transport }) {
   const [state, setState] = useState<'on' | 'off' | null>(null);
-  const [x, setX] = useState<SideExtras>(loadSide);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const dongle = transport.kind === 'dongle';
-  const setx = (p: Partial<SideExtras>) => setX((v) => ({ ...v, ...p }));
 
-  const send = async (code: number, extras?: SideExtras, done = 'Sent.') => {
+  const send = async (code: number) => {
     setBusy(true); setMsg('Sending…');
     try {
-      if (dongle) await transport.request(dongleSideLightFrame(code, 0, extras));
-      else await runUsb(transport, usbSideLightPackets(code, extras));
+      if (dongle) await transport.request(dongleSideLightFrame(code));
+      else await runUsb(transport, usbSideLightPackets(code));
       setState(code === 0x24 ? 'off' : 'on');
-      setMsg(done);
+      setMsg('Sent.');
     } catch (e) {
       const m = (e as Error).message;
       setMsg(dongle && m.startsWith('No reply') ? 'Sent, but the receiver didn\'t confirm. Check the side and bottom lights.' : 'Failed: ' + m);
     } finally { setBusy(false); }
   };
-  const sendLook = () => {
-    try { localStorage.setItem(SIDE_KEY, JSON.stringify(x)); } catch {}
-    send(0x20, x, 'Sent. If the lights only restarted their effect, the keyboard ignores these settings; use the Fn shortcuts below.');
-  };
-  const slider = (label: string, k: 'brightness' | 'speed') => (
-    <label class="field">
-      <span>{label} <b>{x[k]}</b>/{LIGHT_MAX}</span>
-      <input type="range" min={0} max={LIGHT_MAX} value={x[k]} onInput={(e) => setx({ [k]: Number((e.target as HTMLInputElement).value) })} />
-    </label>
-  );
 
   return (
     <section class="card">
@@ -177,6 +164,7 @@ export function SideLight({ transport }: { transport: Transport }) {
         <Tip>The lights along the sides and bottom of the case. AULA's own app hides them for the S75 Pro, so this uses a command found by reverse engineering.</Tip>
         <span class="badge" title="Command comes from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
+      <p class="notice small" role="note">{NOT_READY}</p>
 
       <div class="row wrap">
         <div class="seg" role="radiogroup" aria-label="Side and bottom lights">
@@ -187,39 +175,19 @@ export function SideLight({ transport }: { transport: Transport }) {
         <Status msg={msg} />
       </div>
 
-      <div class="side-look">
-        <h3>Colour, brightness and speed <span class="badge" title="Not yet confirmed on a real keyboard">test</span>
-          <Tip>Nobody has confirmed the keyboard reads these for the side lights. Send once and look: if the colour or brightness changes, it works.</Tip></h3>
-        <div class="controls">
-          <div class="field"><span>Colour</span>
-            <span class="swatches">
-              <button class={`swatch rgb${x.rainbow ? ' on' : ''}`} aria-label="RGB (rainbow)" title="RGB (rainbow)" aria-pressed={x.rainbow} onClick={() => setx({ rainbow: true })} />
-              {PRESETS.map(([h, name]) => (
-                <button key={h} class={`swatch${hexColor(x.color) === h && !x.rainbow ? ' on' : ''}`} style={`--sw:${h}`} aria-label={name} title={name}
-                  aria-pressed={hexColor(x.color) === h && !x.rainbow} onClick={() => setx({ color: parseColor(h), rainbow: false })} />
-              ))}
-              <ColorField label="Custom side light colour" value={hexColor(x.color)} onChange={(h) => setx({ color: parseColor(h), rainbow: false })} />
-            </span>
-          </div>
-          {slider('Brightness', 'brightness')}
-          {slider('Speed', 'speed')}
-        </div>
-        <div class="row"><span class="spacer" /><button class="primary" disabled={busy} onClick={sendLook}>Send to side lights</button></div>
-      </div>
-
-      <p class="muted small">The lights have 5 effects, and On always starts at effect 1. On the keyboard: <kbd>Fn</kbd> + <kbd>Right Shift</kbd> next effect,
+      <p class="muted small">On always starts at effect 1 of 5. On the keyboard: <kbd>Fn</kbd> + <kbd>Right Shift</kbd> next effect,
         <kbd>Fn</kbd> + <kbd>/</kbd> colour (only in effect 3), <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
     </section>
   );
 }
 
-/** The light bar has no known command, so this card only explains its shortcut. */
+/** The top light bar has no known command, so this card only explains its shortcut. */
 export function LightBar() {
   return (
     <section class="card">
-      <header class="row"><h2>Light bar</h2>
-        <Tip>AULA's driver has no command for the light bar, and none has been found, so the page can't change it.</Tip></header>
-      <p class="muted small">Press <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard to step through the light bar modes. No command for it is known, so it can't be set from here.</p>
+      <header class="row"><h2>Top light bar</h2></header>
+      <p class="notice small" role="note">{NOT_READY}</p>
+      <p class="muted small">Press <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard to step through the light bar modes.</p>
     </section>
   );
 }

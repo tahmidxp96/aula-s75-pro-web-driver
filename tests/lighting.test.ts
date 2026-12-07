@@ -69,14 +69,6 @@ describe('side lights (experimental)', () => {
     expect(() => usbSideLightPackets(0x22)).toThrow(); // colour codes only restart the cycle
     expect(() => dongleSideLightFrame(0x25)).toThrow(); // driver code that does nothing on the S75 Pro
   });
-  it('extras go where the main lighting keeps colour, rainbow, brightness and speed', () => {
-    const x = { color: [1, 2, 3] as [number, number, number], rainbow: true, brightness: 9, speed: 2 };
-    const d = usbSideLightPackets(0x20, x)[2].bytes;
-    expect([...d.slice(0, 12)]).toEqual([0x20, 1, 2, 3, 0, 0, 0, 0, 1, 5, 2, 0]);
-    const f = dongleSideLightFrame(0x20, 0, x);
-    expect([f[0], f[1], f[3], f[4], f[12], f[13]]).toEqual([0x05, 0x10, 0x20, 1, 5, 2]);
-    expect(checkDongleFrame(f)).toBeNull();
-  });
   it('sends over the mock USB keyboard', async () => {
     await expect(runUsb(new MockTransport('usb'), usbSideLightPackets(0x20))).resolves.toBeUndefined();
   });

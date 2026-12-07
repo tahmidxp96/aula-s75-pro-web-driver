@@ -55,7 +55,8 @@ export const parseColor = (h: string): [number, number, number] =>
 // (github.com/paulcoding810/open-aula, web/protocols/aula04.js setBarLight).
 // AULA's driver names codes 0x20-0x29 as colours, but tested on a real S75 Pro
 // (2026-12), 0x24 turns the side lights off and 0x20-0x23 all just turn them back on,
-// restarting their current effect. 0x25-0x29 do
+// restarting at effect 1. Colour, brightness and speed placed in the main lighting
+// slots were tried too (2026-12) and ignored. 0x25-0x29 do
 // nothing (open-aula's test). So the only real choices are on and off.
 export interface SideMode { code: number; name: string }
 export const SIDE_MODES: SideMode[] = [
@@ -67,27 +68,12 @@ const sideCode = (code: number) => {
   return code;
 };
 
-/**
- * Untested extra fields: colour, rainbow, brightness and speed, placed where the main
- * lighting payload keeps them. AULA's driver leaves them zero for the side lights, so
- * the firmware may ignore them.
- */
-export interface SideExtras { color: [number, number, number]; rainbow: boolean; brightness: number; speed: number }
-export const DEFAULT_SIDE_EXTRAS: SideExtras = { color: [255, 255, 255], rainbow: true, brightness: 5, speed: 3 };
+/** Wired: begin → 04 13 (1 packet) → [mode, 0…, aa 55] → save → apply. */
+export const usbSideLightPackets = (code: number): Packet[] => usbWrite(0x13, [usbData([sideCode(code)])]);
 
-function sidePayload(code: number, x?: SideExtras): number[] {
-  if (!x) return [sideCode(code)];
-  const [r, g, b] = x.color.map((c) => clamp(c, 0, 255));
-  return [sideCode(code), r, g, b, 0, 0, 0, 0, x.rainbow ? 1 : 0, clamp(x.brightness, 0, LIGHT_MAX), clamp(x.speed, 0, LIGHT_MAX), 0];
-}
-
-/** Wired: begin → 04 13 (1 packet) → [mode, (extras), 0…, aa 55] → save → apply. */
-export const usbSideLightPackets = (code: number, x?: SideExtras): Packet[] => usbWrite(0x13, [usbData(sidePayload(code, x))]);
-
-/** Receiver: cmd 05, data[0] = mode, aa 55 at data[14]. len 01 as the driver sends it; 0x10 with extras. */
-export function dongleSideLightFrame(code: number, seq = 0, x?: SideExtras): Uint8Array {
+/** Receiver: cmd 05, len 01, data[0] = mode, aa 55 at data[14]. */
+export function dongleSideLightFrame(code: number, seq = 0): Uint8Array {
   const data = new Array(16).fill(0);
-  sidePayload(code, x).forEach((v, i) => { data[i] = v; });
-  data[14] = 0xaa; data[15] = 0x55;
-  return buildDongleFrame(0x05, data, seq, x ? 0x10 : 1);
+  data[0] = sideCode(code); data[14] = 0xaa; data[15] = 0x55;
+  return buildDongleFrame(0x05, data, seq, 1);
 }
