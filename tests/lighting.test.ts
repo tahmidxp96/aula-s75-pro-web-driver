@@ -66,7 +66,7 @@ describe('side lights (experimental)', () => {
   });
   it('refuses codes outside the driver list', () => {
     expect(() => usbSideLightPackets(0x13)).toThrow();
-    expect(() => dongleSideLightFrame(0x2a)).toThrow();
+    expect(() => dongleSideLightFrame(0x25)).toThrow(); // driver code that does nothing on the S75 Pro
   });
   it('sends over the mock USB keyboard', async () => {
     await expect(runUsb(new MockTransport('usb'), usbSideLightPackets(0x20))).resolves.toBeUndefined();

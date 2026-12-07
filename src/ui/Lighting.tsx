@@ -132,9 +132,8 @@ export function Lighting({ transport }: { transport: Transport }) {
 }
 
 /**
- * Experimental side light control. AULA's own driver hides this for the S75 Pro, and the
- * codes come from reverse engineering, so every button says what the driver calls the
- * code and what one test on a real S75 Pro actually showed.
+ * Experimental side light control. AULA's own driver hides this for the S75 Pro; the
+ * codes come from reverse engineering and are labelled by what the keyboard shows.
  */
 export function SideLight({ transport }: { transport: Transport }) {
   const [sent, setSent] = useState<number | null>(null);
@@ -147,7 +146,7 @@ export function SideLight({ transport }: { transport: Transport }) {
     try {
       if (dongle) await transport.request(dongleSideLightFrame(code));
       else await runUsb(transport, usbSideLightPackets(code));
-      setMsg('Sent. Did the side lights change?');
+      setMsg('Sent.');
     } catch (e) {
       const m = (e as Error).message;
       setMsg(dongle && m.startsWith('No reply') ? 'Sent, but the receiver didn\'t confirm. Check the side lights.' : 'Failed: ' + m);
@@ -158,17 +157,14 @@ export function SideLight({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Side lights</h2>
-        <Tip>AULA's own app hides this setting for the S75 Pro, so the keyboard may ignore it. Each button shows what AULA's app calls the code, and below it what one person saw on their own S75 Pro.</Tip>
+        <Tip>AULA's own app hides this setting for the S75 Pro. The names are what an S75 Pro actually showed in testing, which differ from the names inside AULA's app.</Tip>
         <span class="badge" title="Codes come from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
-      <p class="muted small">Sends a side light code to the keyboard. The labels may not match what you see: in one test, Yellow showed blue and Ice blue turned the lights off.
-        The light bar effects on <kbd>Fn</kbd> + <kbd>Z</kbd> and the other bar shortcuts in the Guide always work, whatever happens here.</p>
-      <div class="side-modes" role="group" aria-label="Side light codes">
+      <p class="muted small">Sets the side lights directly. To cycle the ambient light bar modes from the manual, use <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard; the other bar shortcuts are in the Guide.</p>
+      <div class="side-modes" role="radiogroup" aria-label="Side lights">
         {SIDE_MODES.map((m) => (
-          <button key={m.code} class={sent === m.code ? 'sel' : ''} disabled={busy} onClick={() => send(m.code)}
-            aria-label={`${m.driver}${m.seen ? `, seen as ${m.seen}` : ''}`}>
-            <b>{m.driver}</b>
-            <small>{m.seen ? `seen: ${m.seen}` : 'untested'}</small>
+          <button key={m.code} role="radio" aria-checked={sent === m.code} class={sent === m.code ? 'sel' : ''} disabled={busy} onClick={() => send(m.code)}>
+            <b>{m.name}</b>
           </button>
         ))}
       </div>

@@ -44,23 +44,19 @@ export const parseColor = (h: string): [number, number, number] =>
   [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0) as [number, number, number];
 
 // ── Side lights (experimental) ──
-// AULA's driver can set the side lights with the same lighting command, mode in byte 0
-// and the rest zero, but its S75 Pro layout turns the feature off (sidelight="0").
-// Source: open-aula's PROTOCOL.md (github.com/paulcoding810/open-aula). One test on an
-// S75 Pro over 2.4 GHz found the firmware doesn't follow the driver's names, so each
-// code lists both the driver's name and what that test saw.
-export interface SideMode { code: number; driver: string; seen?: string }
+// Same lighting command as the main backlight, with the side light code in byte 0 and
+// the rest zero. Bytes match open-aula's working implementation
+// (github.com/paulcoding810/open-aula, web/protocols/aula04.js setBarLight).
+// AULA's driver names codes 0x20-0x29, but the S75 Pro firmware doesn't follow those
+// names, and 0x25-0x29 do nothing. Labels here are what the keyboard actually shows,
+// matching open-aula's relabelled S75 Pro list.
+export interface SideMode { code: number; name: string }
 export const SIDE_MODES: SideMode[] = [
-  { code: 0x20, driver: 'Flowing', seen: 'flowing' },
-  { code: 0x21, driver: 'Red' },
-  { code: 0x22, driver: 'Yellow', seen: 'blue' },
-  { code: 0x23, driver: 'Green', seen: 'pink / neon' },
-  { code: 0x24, driver: 'Ice blue', seen: 'off' },
-  { code: 0x25, driver: 'Blue', seen: 'nothing' },
-  { code: 0x26, driver: 'Pink', seen: 'nothing' },
-  { code: 0x27, driver: 'White', seen: 'nothing' },
-  { code: 0x28, driver: 'Neon', seen: 'nothing' },
-  { code: 0x29, driver: 'Off', seen: 'nothing' },
+  { code: 0x20, name: 'Flowing' },
+  { code: 0x21, name: 'Red' },
+  { code: 0x22, name: 'Blue' },
+  { code: 0x23, name: 'Neon' },
+  { code: 0x24, name: 'Off' },
 ];
 const sideCode = (code: number) => {
   if (!SIDE_MODES.some((m) => m.code === code)) throw new Error(`Unknown side light mode 0x${code.toString(16)}`);
