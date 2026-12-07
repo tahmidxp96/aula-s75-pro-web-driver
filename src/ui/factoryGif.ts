@@ -1,7 +1,7 @@
 // AULA's factory screen animation (app/gif/S75Pro/0.gif in their Windows driver).
-// It isn't ours to redistribute, so it's never committed: a local build may ship it in
-// public/factory/, and anyone else picks 0.gif from their own driver once; it's then
-// kept in this browser's IndexedDB.
+// It ships with the app in public/factory/ so the keyboard's original animation can be
+// restored. Builds without it fall back to picking 0.gif from the driver once; that copy
+// is kept in this browser's IndexedDB.
 
 const LOCAL_URL = './factory/aula-s75pro-0.gif';
 const DB = 'kbwd', STORE = 'files', KEY = 'factory-gif';

@@ -2,8 +2,6 @@ node_modules
 dist
 dist-lib
 
-# AULA's factory screen animation (extracted from their driver). Not ours to redistribute.
-public/factory/
 
 # Local editor/agent settings
 .claude/

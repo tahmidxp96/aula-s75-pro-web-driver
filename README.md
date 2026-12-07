@@ -42,8 +42,9 @@ keyboard-ready GIF, or upload it over USB.
 **Factory animation:** AULA's original screen GIF is `app/gif/S75Pro/0.gif` inside their Windows driver (an Inno Setup
 installer): 135×240, 139 frames, 40 ms each. To get it without running the installer:
 `innoextract -I app/gif AULA_S75_Pro_Driver.exe`. Put it at `public/factory/aula-s75pro-0.gif` and **Load Factory Animation**
-on the Screen tab loads it frame for frame, ready to upload. That folder is git-ignored because the file is AULA's to distribute,
-not ours. On the hosted site, each visitor picks `0.gif` from their own driver once, and it's kept in their browser (IndexedDB).
+on the Screen tab loads it frame for frame, ready to upload. The live site includes it, so restoring the original animation
+needs no download. If a copy of the app doesn't have the file, it asks for `0.gif` once and keeps it in the browser (IndexedDB).
+The animation is AULA's work, included only so owners can restore their keyboard; AULA can ask for it to be removed.
 
 ### Headless API
 The same pipeline has no UI dependency. In the app, it's on `window.kbwd`:
