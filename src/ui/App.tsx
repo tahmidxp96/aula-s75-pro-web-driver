@@ -15,7 +15,7 @@ import { Actions } from './Actions';
 import { Console } from './Console';
 import { DeviceInfo } from './DeviceInfo';
 import { Log } from './Log';
-import { Lighting } from './Lighting';
+import { Lighting, SideLight } from './Lighting';
 import { Keymap } from './Keymap';
 import { Macros } from './Macros';
 import { Settings } from './Settings';
@@ -253,6 +253,7 @@ export function App() {
           ) : conn && (
             <>
               {tab === 'lighting' && <Lighting key={conn.label} transport={conn.transport} />}
+              {tab === 'lighting' && <SideLight key={`side-${conn.label}`} transport={conn.transport} />}
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
               {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} onBind={() => setTab('keymap')} />}
               {tab === 'screen' && <Screen key={conn.label} transport={conn.transport} screen={conn.screen} onGrant={connect} />}

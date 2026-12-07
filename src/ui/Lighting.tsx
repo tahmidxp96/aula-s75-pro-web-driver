@@ -7,7 +7,7 @@ import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
 import {
-  DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, hexColor, parseColor, usbLightingPackets, type Lighting as L,
+  DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, dongleSideLightFrame, hexColor, parseColor, SIDE_MODES, usbLightingPackets, usbSideLightPackets, type Lighting as L,
 } from '../protocol/s75pro/lighting';
 
 const KEY = 'kbwd.lighting';
@@ -127,6 +127,52 @@ export function Lighting({ transport }: { transport: Transport }) {
         <Tip>Sends the effect and every setting above in one go. Over the receiver it can take a second to show.</Tip>
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
+    </section>
+  );
+}
+
+/**
+ * Experimental side light control. AULA's own driver hides this for the S75 Pro, and the
+ * codes come from reverse engineering, so every button says what the driver calls the
+ * code and what one test on a real S75 Pro actually showed.
+ */
+export function SideLight({ transport }: { transport: Transport }) {
+  const [sent, setSent] = useState<number | null>(null);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const dongle = transport.kind === 'dongle';
+
+  const send = async (code: number) => {
+    setBusy(true); setSent(code); setMsg('Sending…');
+    try {
+      if (dongle) await transport.request(dongleSideLightFrame(code));
+      else await runUsb(transport, usbSideLightPackets(code));
+      setMsg('Sent. Did the side lights change?');
+    } catch (e) {
+      const m = (e as Error).message;
+      setMsg(dongle && m.startsWith('No reply') ? 'Sent, but the receiver didn\'t confirm. Check the side lights.' : 'Failed: ' + m);
+    } finally { setBusy(false); }
+  };
+
+  return (
+    <section class="card">
+      <header class="row">
+        <h2>Side lights</h2>
+        <Tip>AULA's own app hides this setting for the S75 Pro, so the keyboard may ignore it. Each button shows what AULA's app calls the code, and below it what one person saw on their own S75 Pro.</Tip>
+        <span class="badge" title="Codes come from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
+      </header>
+      <p class="muted small">Sends a side light code to the keyboard. The labels may not match what you see: in one test, Yellow showed blue and Ice blue turned the lights off.
+        The light bar effects on <kbd>Fn</kbd> + <kbd>Z</kbd> and the other bar shortcuts in the Guide always work, whatever happens here.</p>
+      <div class="side-modes" role="group" aria-label="Side light codes">
+        {SIDE_MODES.map((m) => (
+          <button key={m.code} class={sent === m.code ? 'sel' : ''} disabled={busy} onClick={() => send(m.code)}
+            aria-label={`${m.driver}${m.seen ? `, seen as ${m.seen}` : ''}`}>
+            <b>{m.driver}</b>
+            <small>{m.seen ? `seen: ${m.seen}` : 'untested'}</small>
+          </button>
+        ))}
+      </div>
+      <div class="row"><span class="spacer" /><Status msg={msg} /></div>
     </section>
   );
 }

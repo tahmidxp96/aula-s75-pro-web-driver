@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_LIGHTING, dongleLightingFrame, lightingPayload, usbLightingPackets, parseColor, hexColor } from '../src/protocol/s75pro/lighting';
+import { DEFAULT_LIGHTING, dongleLightingFrame, dongleSideLightFrame, lightingPayload, usbLightingPackets, usbSideLightPackets, parseColor, hexColor } from '../src/protocol/s75pro/lighting';
 import { checkDongleFrame, checkUsbPacket } from '../src/protocol/s75pro/safety';
 import { runUsb } from '../src/protocol/s75pro/session';
 import { MockTransport } from '../src/transport/mock';
@@ -46,4 +46,29 @@ describe('dongle lighting frame', () => {
 
 describe('colour helpers', () => {
   it('round-trips hex', () => expect(hexColor(parseColor('#a1b2c3'))).toBe('#a1b2c3'));
+});
+
+describe('side lights (experimental)', () => {
+  it('USB: lighting write with the mode alone in byte 0', () => {
+    const pk = usbSideLightPackets(0x22);
+    expect(pk.filter((p) => !p.data).map((p) => p.bytes[1])).toEqual([0x18, 0x13, 0x02, 0xf0]);
+    for (const p of pk) expect(checkUsbPacket(p.bytes, !!p.data)).toBeNull();
+    const d = pk[2].bytes;
+    expect(d[0]).toBe(0x22);
+    expect([...d.slice(1, 62)].every((b) => b === 0)).toBe(true);
+    expect([d[62], d[63]]).toEqual([0xaa, 0x55]);
+  });
+  it('dongle: cmd 05, len 01, aa55 at data[14]', () => {
+    const f = dongleSideLightFrame(0x20, 3);
+    expect([f[0], f[1], f[2], f[3]]).toEqual([0x05, 0x01, 3, 0x20]);
+    expect([f[3 + 14], f[3 + 15]]).toEqual([0xaa, 0x55]);
+    expect(checkDongleFrame(f)).toBeNull();
+  });
+  it('refuses codes outside the driver list', () => {
+    expect(() => usbSideLightPackets(0x13)).toThrow();
+    expect(() => dongleSideLightFrame(0x2a)).toThrow();
+  });
+  it('sends over the mock USB keyboard', async () => {
+    await expect(runUsb(new MockTransport('usb'), usbSideLightPackets(0x20))).resolves.toBeUndefined();
+  });
 });

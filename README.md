@@ -29,7 +29,7 @@ No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
 
 | Section | What it does |
 |---|---|
-| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. |
+| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. An experimental **Side lights** card sends the side light codes from AULA's driver, which AULA itself turns off for this model, so the keyboard may ignore them. The light bar shortcuts (<kbd>Fn</kbd> + <kbd>Z</kbd> and others) are listed in the Guide. |
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |
