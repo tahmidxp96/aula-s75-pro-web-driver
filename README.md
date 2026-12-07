@@ -177,7 +177,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the mock keyboard, [docs/HA
 
 The protocol is based on community reverse engineering in [open-aula](https://github.com/paulcoding810/open-aula) and [aula-s75-macos](https://github.com/euriconicacio/aula-s75-macos). This is an independent implementation written from their notes; no code is copied.
 
-The project's source code is released under the [MIT license](LICENSE). The site also ships Preact (MIT) and AULA's factory animation; both notices are in [`public/third-party-licenses.txt`](public/third-party-licenses.txt), which the live site serves at `third-party-licenses.txt`.
+**Built with AI assistance.** Most of the code and text was written with Claude, an AI assistant, working from the maintainer's direction. The maintainer chose what to build, decided what to keep or change, and tested it on a real keyboard; several protocol findings, like how the side lights behave, come from that testing. Commits made with the assistant say so in a `Co-Authored-By` line.
+
+The project's source code is released under the [MIT license](LICENSE). How much of AI-assisted code can be copyrighted is unsettled and differs between countries. The license covers whatever parts are copyrightable; any part that isn't can be used freely anyway, so you get the same freedom either way. The site also ships Preact (MIT) and AULA's factory animation; both notices are in [`public/third-party-licenses.txt`](public/third-party-licenses.txt), which the live site serves at `third-party-licenses.txt`.
 
 ## Disclaimer
 
