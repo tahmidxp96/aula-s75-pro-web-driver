@@ -8,6 +8,9 @@ import type { RequestOpts, TransportKind } from './types';
 export class MockTransport extends BaseTransport {
   readonly mock = true;
   readonly name: string;
+  /** Test hook: throw on this request number (1-based), to simulate an unplug mid-write. */
+  failOn?: number;
+  private count = 0;
   constructor(readonly kind: TransportKind, public battery = 77) {
     super();
     this.name = `Mock S75 Pro (${kind === 'usb' ? 'USB' : '2.4 GHz'})`;
@@ -18,6 +21,7 @@ export class MockTransport extends BaseTransport {
 
   protected async exchange(p: Uint8Array) {
     const f = pad(p, this.kind === 'usb' ? 64 : 32);
+    if (++this.count === this.failOn) throw new Error('Mock keyboard unplugged');
     this.log({ dir: 'out', bytes: f });
     await sleep(20);
     let r: Uint8Array;

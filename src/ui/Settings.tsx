@@ -35,7 +35,7 @@ export function Settings({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Settings</h2>
-        <Tip>Labelled experimental because these fields come from the vendor driver and haven't all been checked on a real keyboard.</Tip>
+        <Tip label="About these settings">Labelled experimental because these fields come from the vendor driver and haven't all been checked on a real keyboard.</Tip>
         <span class="badge" title="Fields come from the reverse-engineered vendor driver and haven't been confirmed on hardware">experimental</span>
       </header>
       <p class="muted small">Starts from what you last applied in this browser, since the keyboard can't report its settings. Apply sends all of them together.</p>

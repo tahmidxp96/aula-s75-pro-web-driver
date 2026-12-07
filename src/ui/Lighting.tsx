@@ -77,7 +77,7 @@ export function Lighting({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Lighting</h2>
-        <Tip>The keyboard can't tell the page what lighting it has now, so this starts from whatever you last applied in this browser.</Tip>
+        <Tip label="About the lighting form">The keyboard can't tell the page what lighting it has now, so this starts from whatever you last applied in this browser.</Tip>
       </header>
       <p class="muted small">Starts from what you last applied in this browser; the keyboard can't report its current lighting.</p>
       <div class="deck-pin">
@@ -99,7 +99,7 @@ export function Lighting({ transport }: { transport: Transport }) {
             <ColorField label="Colour" value={hexColor(l.color)} disabled={off} onChange={(h) => set({ color: parseColor(h), rainbow: false })} />
           </span>
         </div>
-        <div class="field"><span>Keyboard colours <Tip>The same eight colours you get with Fn + Tab on the keyboard. The first swatch is rainbow, which cycles through every colour.</Tip></span>
+        <div class="field"><span>Keyboard colours <Tip label="About keyboard colours">The same eight colours you get with Fn + Tab on the keyboard. The first swatch is rainbow, which cycles through every colour.</Tip></span>
           <span class="swatches">
             <button class={`swatch rgb${l.rainbow ? ' on' : ''}`} aria-label="RGB (rainbow)" title="RGB (rainbow)" aria-pressed={l.rainbow}
               disabled={off} onClick={() => set({ rainbow: true })} />
@@ -124,7 +124,7 @@ export function Lighting({ transport }: { transport: Transport }) {
         <button onClick={() => setL(DEFAULT_LIGHTING)}>Reset form</button>
         <span class="spacer" />
         <Status msg={msg} />
-        <Tip>Sends the effect and every setting above in one go. Over the receiver it can take a second to show.</Tip>
+        <Tip label="About Apply to keyboard">Sends the effect and every setting above in one go. Over the receiver it can take a second to show.</Tip>
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
     </section>
@@ -161,7 +161,7 @@ export function SideLight({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Side and bottom lights</h2>
-        <Tip>The lights along the sides and bottom of the case. AULA's own app hides them for the S75 Pro, so this uses a command found by reverse engineering.</Tip>
+        <Tip label="About the side and bottom lights">The lights along the sides and bottom of the case. AULA's own app hides them for the S75 Pro, so this uses a command found by reverse engineering.</Tip>
         <span class="badge" title="Command comes from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
       <p class="notice small" role="note">{NOT_READY}</p>

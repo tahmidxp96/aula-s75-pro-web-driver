@@ -109,7 +109,7 @@ export function Keymap({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row wrap">
         <h2>Keymap</h2>
-        <Tip>The Fn layer is what keys do while you hold Fn. Each layer is written separately.</Tip>
+        <Tip label="About layers">The Fn layer is what keys do while you hold Fn. Each layer is written separately.</Tip>
         {transport.kind === 'dongle' && <span class="badge" title="Implemented from the reverse-engineered protocol, not yet confirmed over 2.4 GHz">experimental over 2.4 GHz</span>}
         <span class="spacer" />
         <nav class="seg" role="tablist">
@@ -207,7 +207,7 @@ export function Keymap({ transport }: { transport: Transport }) {
         <button onClick={resetLayer} disabled={busy}>Reset layer to factory</button>
         <span class="spacer" />
         <Status msg={msg} fallback={dirty ? 'Unsaved changes' : ''} />
-        <Tip>Reset layer to factory puts every key on this layer back the way it shipped. Export and Import save and load your layout as a file.</Tip>
+        <Tip label="About reset and export">Reset layer to factory puts every key on this layer back the way it shipped. Export and Import save and load your layout as a file.</Tip>
         <button class="primary big" onClick={() => write(map)} disabled={busy || !dirty}>Write {layer === 'base' ? 'base' : 'Fn'} layer</button>
       </div>
     </section>

@@ -244,10 +244,10 @@ export function App() {
               <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can't change settings over it.</p>
               <div class="row wrap" style="justify-content:center">
                 <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
-                <Tip>Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
+                <Tip label="About connecting">Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
                 <button onClick={mock('usb')}>Try Mock USB</button>
                 <button onClick={mock('dongle')}>Try Mock 2.4 GHz</button>
-                <Tip>The mock keyboards let you try every page without a real keyboard. Nothing is sent anywhere.</Tip>
+                <Tip label="About the mock keyboards">The mock keyboards let you try every page without a real keyboard. Nothing is sent anywhere.</Tip>
               </div>
             </section>
           ) : conn && (

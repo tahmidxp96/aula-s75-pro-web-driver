@@ -26,12 +26,32 @@ export const usbWrite = (op: number, data: Uint8Array[], apply = true, b2 = 0): 
   ...(apply ? [{ bytes: usbCmd(0xf0) }] : []),
 ];
 
+/**
+ * Thrown when a write stops after "begin" but before "save". What the firmware does with
+ * a half-finished session is unknown, so no closing command is sent (a save could store
+ * half the data); the user is told to unplug and reconnect instead.
+ */
+export class PartialWriteError extends Error {
+  constructor(readonly cause: unknown) {
+    super(`Stopped partway through the update (${(cause as Error)?.message ?? cause}). Unplug the keyboard, plug it back in, then try again.`);
+    this.name = 'PartialWriteError';
+  }
+}
+
 /** Sends a USB write sequence, checking each command ack (byte 3 = 01). */
 export async function runUsb(t: Transport, packets: Packet[]) {
+  let open = false; // between begin (04 18) and save (04 02)
   for (const p of packets) {
-    const r = await t.request(p.bytes, { data: p.data });
-    const op = p.bytes[1];
-    const needsAck = !p.data && op !== 0x02 && op !== 0xf0;
-    if (needsAck && r[3] !== 0x01) throw new Error(`Keyboard didn't acknowledge 04 ${op.toString(16).padStart(2, '0')}`);
+    const op = p.data ? -1 : p.bytes[1];
+    try {
+      const r = await t.request(p.bytes, { data: p.data });
+      const needsAck = !p.data && op !== 0x02 && op !== 0xf0;
+      if (needsAck && r[3] !== 0x01) throw new Error(`Keyboard didn't acknowledge 04 ${op.toString(16).padStart(2, '0')}`);
+    } catch (e) {
+      if (open && !(e instanceof PartialWriteError)) throw new PartialWriteError(e);
+      throw e;
+    }
+    if (op === 0x18) open = true;
+    if (op === 0x02) open = false;
   }
 }

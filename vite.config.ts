@@ -38,8 +38,10 @@ const versionFile = (): Plugin => ({
 // is never cut off) until the user clicks Reload or closes every tab. Only then does
 // the new worker take over and delete the old cache.
 const PUBLIC_FILES = ['./', './index.html', './theme.js', './manifest.webmanifest', './third-party-licenses.txt',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png',
-  './factory/aula-s75pro-0.gif'];
+  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'];
+// Large files cached only once someone uses them (the 2.1 MB factory GIF), then carried
+// over from the old cache when a new version activates, so they download once.
+const ON_DEMAND = '/factory/';
 const serviceWorker = (): Plugin => ({
   name: 'service-worker', apply: 'build',
   generateBundle(_, bundle) {
@@ -51,8 +53,21 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
 });
 self.addEventListener('message', (e) => { if (e.data === 'activate-update') self.skipWaiting(); });
+// Copy on-demand files (already downloaded by an older version) into the new cache.
+async function carryOver(old) {
+  const [from, to] = await Promise.all([caches.open(old), caches.open(CACHE)]);
+  for (const req of await from.keys()) {
+    if (!new URL(req.url).pathname.includes('${ON_DEMAND}') || await to.match(req)) continue;
+    const r = await from.match(req);
+    if (r) await to.put(req, r);
+  }
+}
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('kbwd-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const old = (await caches.keys()).filter((k) => k.startsWith('kbwd-') && k !== CACHE);
+    for (const k of old) { await carryOver(k).catch(() => {}); await caches.delete(k); }
+    await self.clients.claim();
+  })());
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIGHTING, dongleLightingFrame, dongleSideLightFrame, lightingPayload, usbLightingPackets, usbSideLightPackets, parseColor, hexColor } from '../src/protocol/s75pro/lighting';
 import { checkDongleFrame, checkUsbPacket } from '../src/protocol/s75pro/safety';
-import { runUsb } from '../src/protocol/s75pro/session';
+import { PartialWriteError, runUsb } from '../src/protocol/s75pro/session';
 import { MockTransport } from '../src/transport/mock';
 import { toHex } from '../src/util/hex';
 
@@ -71,5 +71,24 @@ describe('side lights (experimental)', () => {
   });
   it('sends over the mock USB keyboard', async () => {
     await expect(runUsb(new MockTransport('usb'), usbSideLightPackets(0x20))).resolves.toBeUndefined();
+  });
+});
+
+describe('interrupted writes', () => {
+  it('a failure after begin says the update stopped partway', async () => {
+    const t = new MockTransport('usb'); t.failOn = 3; // begin, header, then the data packet fails
+    const err = await runUsb(t, usbLightingPackets(DEFAULT_LIGHTING)).catch((e) => e);
+    expect(err).toBeInstanceOf(PartialWriteError);
+    expect(err.message).toMatch(/Unplug the keyboard/);
+  });
+  it('a failure on begin itself is a plain error', async () => {
+    const t = new MockTransport('usb'); t.failOn = 1;
+    const err = await runUsb(t, usbLightingPackets(DEFAULT_LIGHTING)).catch((e) => e);
+    expect(err).not.toBeInstanceOf(PartialWriteError);
+  });
+  it('a failure after save is a plain error', async () => {
+    const t = new MockTransport('usb'); t.failOn = 5; // apply (04 f0), after save
+    const err = await runUsb(t, usbLightingPackets(DEFAULT_LIGHTING)).catch((e) => e);
+    expect(err).not.toBeInstanceOf(PartialWriteError);
   });
 });

@@ -86,7 +86,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
     <section class="card">
       <header class="row wrap">
         <h2>Macros</h2>
-        <Tip>A macro replays key presses with the pauses between them. The keyboard stores up to 100, and the byte counter shows how much space they use.</Tip>
+        <Tip label="About macros">A macro replays key presses with the pauses between them. The keyboard stores up to 100, and the byte counter shows how much space they use.</Tip>
         <span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span>
         <span class="spacer" />
         <span class={`small ${over ? 'err-text' : 'muted'}`}>{used.toLocaleString()} / {MACRO_CAPACITY.toLocaleString()} bytes · {macros.length}/{MAX_MACROS} macros</span>

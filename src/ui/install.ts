@@ -17,9 +17,11 @@ export function startInstall() {
   addEventListener('appinstalled', () => { deferred = null; notify(); });
   // Register the offline cache in production builds only; the dev server serves no sw.js.
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('./sw.js').then((reg) => {
-    const found = (w: ServiceWorker | null) => { if (w && hadController) { waiting = w; notify(); } };
+    // A worker that is waiting while this page is already controlled is an update. (On a
+    // first visit the page gains a controller only after the first worker activates, so
+    // checking here, not once at load, also catches updates in a tab left open since then.)
+    const found = (w: ServiceWorker | null) => { if (w && navigator.serviceWorker.controller) { waiting = w; notify(); } };
     found(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const w = reg.installing;

@@ -72,7 +72,7 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
       <section class="card">
         <header class="row wrap">
           <h2>Key tester</h2>
-          <Tip>This reads key presses through the browser, so it tests any keyboard, connected to this page or not.</Tip>
+          <Tip label="About the key tester">This reads key presses through the browser, so it tests any keyboard, connected to this page or not.</Tip>
           <span class="spacer" />
           <label><input type="checkbox" checked={capture} onChange={(e) => setCapture((e.target as HTMLInputElement).checked)} /> Capture keys</label>
           <label class="small">Chatter under{' '}

@@ -42,7 +42,7 @@ export function PageTips({ steps }: { steps: readonly string[] }) {
 }
 
 /** A small "?" that explains the control next to it. Hover, focus or tap to open; Esc closes. */
-export function Tip({ children, label = 'What is this?' }: { children: ComponentChildren; label?: string }) {
+export function Tip({ children, label }: { children: ComponentChildren; /** Names what the bubble explains, e.g. "About macros". */ label: string }) {
   const visible = useTips();
   const [open, setOpen] = useState(false);
   const bubble = useRef<HTMLSpanElement>(null);
