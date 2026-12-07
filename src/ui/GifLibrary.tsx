@@ -15,20 +15,47 @@ const TOPICS: [string, string][] = [
 
 interface GiphyGif { id: string; title: string; images: { fixed_width_small: { url: string }; downsized: { url: string }; original: { url: string } } }
 
-/** Animated thumbnail: one still frame, plays while hovered or focused. */
+/** Animated thumbnail: one still frame, plays while the pointer moves over it. Uses
+ *  pointermove rather than mouseenter, so thumbnails that slide under a still pointer
+ *  while the page scrolls don't start and stop. */
 function Thumb({ s }: { s: Sample }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const raf = useRef(0);
+  const playing = useRef(false);
   const draw = (t: number) => { const g = ref.current?.getContext('2d'); if (g) { g.clearRect(0, 0, SCREEN_W, SCREEN_H); s.draw(g, t); } };
   useEffect(() => { draw(.35); return () => cancelAnimationFrame(raf.current); }, []);
   const play = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (playing.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    playing.current = true;
     const t0 = performance.now(), loop = s.frames * s.delayMs;
     const step = (now: number) => { draw(((now - t0) % loop) / loop); raf.current = requestAnimationFrame(step); };
     raf.current = requestAnimationFrame(step);
   };
-  const stop = () => { cancelAnimationFrame(raf.current); draw(.35); };
-  return <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} onMouseEnter={play} onMouseLeave={stop} aria-hidden="true" />;
+  const stop = () => { playing.current = false; cancelAnimationFrame(raf.current); draw(.35); };
+  return <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} onPointerMove={play} onPointerLeave={stop} aria-hidden="true" />;
+}
+
+/** One group as a horizontal row: the page wheel keeps scrolling the page. */
+function SampleRow({ label, items, sample, onSample }: { label: string; items: Sample[]; sample: string | null; onSample: (id: string) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  const page = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth * .85, behavior: 'smooth' });
+  return (
+    <div class="sample-row">
+      <div class="sample-row-head">
+        <h4 class="sample-group">{label} <span class="muted">· {items.length}</span></h4>
+        <span class="spacer" />
+        <button class="x" aria-label={`Scroll ${label} left`} onClick={() => page(-1)}>‹</button>
+        <button class="x" aria-label={`Scroll ${label} right`} onClick={() => page(1)}>›</button>
+      </div>
+      <div class="samples" ref={row}>
+        {items.map((s) => (
+          <button key={s.id} class={`sample${sample === s.id ? ' on' : ''}`} aria-pressed={sample === s.id} onClick={() => onSample(s.id)}>
+            <Thumb s={s} /><span>{s.name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 async function fetchGif(url: string, name: string): Promise<File> {
@@ -103,20 +130,11 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
       </div>
 
       {src === 'puns' && <>
-        <p class="muted small">{SAMPLES.length} original animations, drawn in your browser. Hover to play.</p>
+        <p class="muted small">{SAMPLES.length} original animations, drawn in your browser. Move the pointer over one to play it; scroll each row sideways.</p>
         <div class="sample-lib">
-        {SAMPLE_GROUPS.map(([gid, label]) => (
-          <div key={gid}>
-            <h4 class="sample-group">{label}</h4>
-            <div class="samples">
-              {SAMPLES.filter((s) => (s.group ?? 'puns') === gid).map((s) => (
-                <button key={s.id} class={`sample${sample === s.id ? ' on' : ''}`} aria-pressed={sample === s.id} onClick={() => onSample(s.id)}>
-                  <Thumb s={s} /><span>{s.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+          {SAMPLE_GROUPS.map(([gid, label]) => (
+            <SampleRow key={gid} label={label} items={SAMPLES.filter((s) => (s.group ?? 'puns') === gid)} sample={sample} onSample={onSample} />
+          ))}
         </div>
       </>}
 

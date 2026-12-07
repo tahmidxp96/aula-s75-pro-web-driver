@@ -9,8 +9,8 @@ import type { RgbaFrame } from './types';
 export type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (g: G, t: number) => void; // t: 0 → 1 over one loop
 
-export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'calm';
-export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Puns and memes'], ['brands', 'Roasting big keyboard brands'], ['membrane', 'Roasting membrane keyboards'], ['calm', 'Calm and cozy']];
+export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'calm' | 'trippy' | 'noir';
+export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Puns and memes'], ['brands', 'Roasting big keyboard brands'], ['membrane', 'Roasting membrane keyboards'], ['calm', 'Calm and cozy'], ['trippy', 'Psychedelic'], ['noir', 'Abstract on black']];
 export interface Sample { id: string; name: string; frames: number; delayMs: number; draw: Draw; group?: SampleGroup }
 
 const TAU = Math.PI * 2;
@@ -601,6 +601,147 @@ export const SAMPLES: Sample[] = [
     g.restore();
     g.fillStyle = '#94a3b8'; g.beginPath(); g.moveTo(52, 14); g.lineTo(83, 14); g.lineTo(87, 30); g.lineTo(48, 30); g.fill();
     g.beginPath(); g.moveTo(31, 196); g.lineTo(104, 196); g.lineTo(92, 226); g.lineTo(43, 226); g.fill();
+  } },
+  // ── Psychedelic (seamless: every motion completes whole cycles per loop) ──
+  { id: 'hypno-spiral', name: 'Hypno Spiral', group: 'trippy', frames: 48, delayMs: 50, draw: (g, t) => {
+    g.save(); g.translate(W / 2, H / 2);
+    for (let i = 0; i < 24; i++) {
+      g.rotate(TAU / 24);
+      g.fillStyle = `hsl(${i * 15 + t * 360} 95% 58%)`;
+      g.beginPath(); g.moveTo(0, 0);
+      for (let r = 0; r <= 160; r += 8) { const a = r / 30 + t * TAU; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      for (let r = 160; r >= 0; r -= 8) { const a = r / 30 + t * TAU + TAU / 48; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.fill();
+    }
+    g.restore();
+    g.fillStyle = '#000'; g.beginPath(); g.arc(W / 2, H / 2, 6 + Math.sin(t * TAU * 2) * 2, 0, TAU); g.fill();
+  } },
+  { id: 'kaleidoscope', name: 'Kaleidoscope', group: 'trippy', frames: 48, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = `hsl(${t * 360 + 260} 60% 10%)`; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H / 2);
+    // 12 mirrored arms; rotating by two arms per loop lands each arm on a same-handed one.
+    for (let k = 0; k < 12; k++) {
+      g.save(); g.rotate(k * TAU / 12 + t * TAU / 6); if (k % 2) g.scale(-1, 1);
+      for (let i = 0; i < 10; i++) {
+        const r = 8 + i * 13 + Math.sin(t * TAU + i) * 5, a = .22 + Math.sin(t * TAU * 2 + i * .7) * .12;
+        g.fillStyle = `hsla(${i * 36 + t * 360} 95% ${55 + (i % 3) * 8}% / .8)`;
+        g.beginPath(); g.ellipse(Math.sin(a) * r, -Math.cos(a) * r, 5 + i * .7, 3 + i * .4, a, 0, TAU); g.fill();
+      }
+      g.restore();
+    }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 4, 0, TAU); g.fill();
+    g.restore();
+  } },
+  { id: 'rainbow-tunnel', name: 'Rainbow Tunnel', group: 'trippy', frames: 40, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const cx = W / 2 + Math.sin(t * TAU) * 10, cy = H / 2 + Math.cos(t * TAU) * 16;
+    // Rings move two steps per loop so colour and shade both line up at the seam.
+    for (let i = 16; i >= -2; i--) {
+      const d = Math.max(0, (i + (1 - t) * 2) / 14), r = d * d * 190;
+      g.fillStyle = `hsl(${(i - 2 + (1 - t) * 2) * 26 + 720} 95% ${45 + (((i % 2) + 2) % 2) * 15}%)`;
+      g.beginPath(); g.ellipse(W / 2 + (cx - W / 2) * (1 - Math.min(1, d)), H / 2 + (cy - H / 2) * (1 - Math.min(1, d)), r * .7, r, 0, 0, TAU); g.fill();
+    }
+  } },
+  { id: 'plasma', name: 'Plasma', group: 'trippy', frames: 40, delayMs: 60, draw: (g, t) => {
+    const img = g.createImageData(W, H), d = img.data, a = t * TAU;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const v = Math.sin(x / 11 + a) + Math.sin(y / 17 - a) + Math.sin((x + y) / 19 + a) + Math.sin(Math.hypot(x - W / 2, y - H / 2) / 9 - a * 2);
+      const i = (y * W + x) * 4;
+      d[i] = 128 + 127 * Math.sin(v * Math.PI); d[i + 1] = 128 + 127 * Math.sin(v * Math.PI + 2.1); d[i + 2] = 128 + 127 * Math.sin(v * Math.PI + 4.2); d[i + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+  } },
+  { id: 'op-art', name: 'Melting Stripes', group: 'trippy', frames: 40, delayMs: 60, draw: (g, t) => {
+    for (let y = 0; y < H; y += 2) {
+      const off = Math.sin(y / 18 + t * TAU) * 14 + Math.sin(y / 7 - t * TAU * 2) * 4;
+      for (let x = -20; x < W + 20; x += 16) {
+        g.fillStyle = `hsl(${(x + y) * 1.2 + t * 360} 90% 55%)`;
+        g.fillRect(x + off, y, 8, 2);
+      }
+    }
+  } },
+  { id: 'mandala', name: 'Mandala Bloom', group: 'trippy', frames: 48, delayMs: 60, draw: (g, t) => {
+    bg(g, '#1e1b4b', '#4c1d95');
+    g.save(); g.translate(W / 2, H / 2);
+    for (let ring = 5; ring >= 1; ring--) {
+      const n = ring * 6, len = ring * 13 + Math.sin(t * TAU + ring) * 5;
+      for (let i = 0; i < n; i++) {
+        g.save(); g.rotate(i * TAU / n + (ring % 2 ? 1 : -1) * t * TAU / n);
+        g.fillStyle = `hsla(${ring * 55 + t * 360} 90% 62% / .85)`;
+        g.beginPath(); g.ellipse(0, -len, 4 + ring, len * .32, 0, 0, TAU); g.fill(); g.restore();
+      }
+    }
+    g.fillStyle = '#fde047'; g.beginPath(); g.arc(0, 0, 8 + Math.sin(t * TAU * 2) * 2, 0, TAU); g.fill();
+    g.restore();
+  } },
+
+  // ── Abstract on black ──
+  { id: 'warp-stars', name: 'Warp Speed', group: 'noir', frames: 40, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 70; i++) {
+      const a = rnd(i) * TAU, p = (t + rnd(i + 200)) % 1, z = p * p;
+      const r0 = 4 + z * 170, r1 = 4 + Math.max(0, z - .04) * 170;
+      g.strokeStyle = `rgba(255,255,255,${.2 + p * .8})`; g.lineWidth = .5 + p * 1.6;
+      g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r1, H / 2 + Math.sin(a) * r1); g.lineTo(W / 2 + Math.cos(a) * r0, H / 2 + Math.sin(a) * r0); g.stroke();
+    }
+  } },
+  { id: 'orbits', name: 'Orbits', group: 'noir', frames: 60, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.save(); g.translate(W / 2, H / 2);
+    glow(g, 0, 0, 30, 'rgba(250,204,21,.5)'); g.fillStyle = '#fde047'; g.beginPath(); g.arc(0, 0, 6, 0, TAU); g.fill();
+    [[30, 1, '#38bdf8'], [50, -2, '#f472b6'], [74, 1, '#a3e635'], [98, -1, '#c084fc']].forEach(([r, sp, c], i) => {
+      g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; g.beginPath(); g.ellipse(0, 0, r as number * .62, r as number, i * .4, 0, TAU); g.stroke();
+      const a = t * TAU * (sp as number) + i * 1.3, x = Math.cos(a) * (r as number) * .62, y = Math.sin(a) * (r as number);
+      const rx = x * Math.cos(i * .4) - y * Math.sin(i * .4), ry = x * Math.sin(i * .4) + y * Math.cos(i * .4);
+      glow(g, rx, ry, 10, (c as string) + '88'); g.fillStyle = c as string; g.beginPath(); g.arc(rx, ry, 3.2, 0, TAU); g.fill();
+    });
+    g.restore();
+  } },
+  { id: 'lissajous', name: 'Neon Lissajous', group: 'noir', frames: 60, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const ph = t * TAU;
+    for (let k = 0; k < 2; k++) {
+      g.strokeStyle = k ? 'rgba(34,211,238,.9)' : 'rgba(34,211,238,.25)'; g.lineWidth = k ? 1.4 : 5;
+      g.beginPath();
+      for (let i = 0; i <= 400; i++) { const u = i / 400 * TAU; g.lineTo(W / 2 + Math.sin(3 * u + ph) * 54, H / 2 + Math.sin(4 * u) * 96); }
+      g.stroke();
+    }
+    const u = t * TAU * 2; glow(g, W / 2 + Math.sin(3 * u + ph) * 54, H / 2 + Math.sin(4 * u) * 96, 12, 'rgba(255,255,255,.9)');
+  } },
+  { id: 'digital-rain', name: 'Digital Rain', group: 'noir', frames: 40, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.font = '700 10px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.textBaseline = 'top';
+    const glyphs = '01アイウエオカキクケコ<>/{}=+*', cols = 13;
+    for (let c = 0; c < cols; c++) {
+      const speed = 1 + Math.floor(rnd(c) * 2), head = ((t * speed + rnd(c + 50)) % 1) * 34 - 6;
+      for (let j = 0; j < 12; j++) {
+        const row = Math.floor(head) - j; if (row < 0 || row > 24) continue;
+        const ch = glyphs[Math.floor(rnd(c * 31 + row * 7 + Math.floor(t * 8)) * glyphs.length)];
+        g.fillStyle = j === 0 ? '#dcfce7' : `rgba(34,197,94,${1 - j / 12})`;
+        g.fillText(ch, 6 + c * 10, row * 10);
+      }
+    }
+  } },
+  { id: 'wire-cube', name: 'Wireframe Cube', group: 'noir', frames: 60, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const a = t * TAU, b = t * TAU * 2, s3 = 34;
+    const pts = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z) => [x, y, z])));
+    const pr = pts.map(([x, y, z]) => {
+      let X = x * Math.cos(a) - z * Math.sin(a), Z = x * Math.sin(a) + z * Math.cos(a);
+      const Y = y * Math.cos(b) - Z * Math.sin(b); Z = y * Math.sin(b) + Z * Math.cos(b);
+      const k = 3 / (4 + Z); return [W / 2 + X * s3 * k, H / 2 + Y * s3 * k];
+    });
+    g.strokeStyle = '#f472b6'; g.lineWidth = 1.6; g.shadowColor = '#f472b6'; g.shadowBlur = 8;
+    pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && p.filter((v, k) => v !== q[k]).length === 1) { g.beginPath(); g.moveTo(pr[i][0], pr[i][1]); g.lineTo(pr[j][0], pr[j][1]); g.stroke(); } }));
+    g.shadowBlur = 0;
+  } },
+  { id: 'dot-wave', name: 'Dot Wave', group: 'noir', frames: 48, delayMs: 50, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < 18; y++) for (let x = 0; x < 10; x++) {
+      const px = 12 + x * 12.4, py = 16 + y * 12.4, d = Math.hypot(px - W / 2, py - H / 2);
+      const k = (Math.sin(d / 12 - t * TAU) + 1) / 2;
+      g.fillStyle = `rgba(255,255,255,${.15 + k * .85})`; g.beginPath(); g.arc(px, py, .8 + k * 2.6, 0, TAU); g.fill();
+    }
   } },
 ];
 
