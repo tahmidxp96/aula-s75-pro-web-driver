@@ -134,6 +134,13 @@ code { font-size: 12.5px; overflow-wrap: anywhere; background: var(--fill); padd
 .dot.off { background: var(--tertiary); }
 @media (max-width: 1180px) { .pill.hide-s { display: none; } }
 
+/* Version tag under the brand, linking to the deployed commit. */
+.ver-tag { font-size: 10.5px; color: var(--secondary); text-decoration: none; border: 1px dashed var(--line-2); border-radius: 5px; padding: 0 5px; }
+a.ver-tag:hover { color: var(--accent); border-color: var(--accent); }
+.build dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 10px 0 0; font-size: 13px; }
+.build dt { color: var(--secondary); }
+.build dd { margin: 0; overflow-wrap: anywhere; }
+
 /* Appearance switch: three icon cells in one bordered strip. The chosen cell
    fills red; the icon swaps with a quick turn. */
 .theme { display: inline-flex; flex: none; padding: 3px; gap: 2px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--card); }
@@ -422,7 +429,8 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   .el { width: 58px; height: 58px; padding: 4px; }
   .el-s { font-size: 18px; padding-top: 4px; }
   .el-l { font-size: 8.5px; }
-  .bar { padding: 10px 12px; }
+  .bar { padding: 10px 12px; flex-wrap: wrap; row-gap: 8px; }
+  .bar .pills { order: 3; flex: 1 0 100%; }
   .bar .long { display: none; }
   .pill { min-width: 0; padding: 5px 10px; }
   .content { padding: 4px 10px 20px; }

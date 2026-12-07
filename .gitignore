@@ -6,3 +6,6 @@ dist-lib
 # Local editor/agent settings
 .claude/
 .DS_Store
+
+# Local social-media images (the README banner lives in .github/assets)
+social/

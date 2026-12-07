@@ -1,88 +1,171 @@
-# Keyboard Web Driver
+<p align="center">
+  <a href="https://tahmidxp96.github.io/kb-webdriver/">
+    <img src=".github/assets/banner.png" alt="Keyboard Web Driver: configure your AULA S75 Pro in the browser. Lighting, key remapping, macros, settings and clock, screen GIFs, factory animation restore, manual guide, switch tester." width="100%">
+  </a>
+</p>
 
-**Open it in your browser: [tahmidxp96.github.io/kb-webdriver](https://tahmidxp96.github.io/kb-webdriver/)** (desktop Chrome, Edge or Opera). Nothing to install.
+<p align="center">
+  <a href="https://tahmidxp96.github.io/kb-webdriver/"><img alt="Live version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftahmidxp96.github.io%2Fkb-webdriver%2Fversion.json&query=%24.version&label=live&color=c9211e"></a>
+  <a href="https://github.com/tahmidxp96/kb-webdriver/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/tahmidxp96/kb-webdriver/actions/workflows/deploy.yml/badge.svg"></a>
+  <img alt="Works in Chrome, Edge and Opera" src="https://img.shields.io/badge/browser-Chrome%20%7C%20Edge%20%7C%20Opera-1a1a1a">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1a1a1a"></a>
+</p>
 
-Unofficial, browser-based configurator for keyboards, built on WebHID. First target: **AULA S75 Pro** (USB cable and 2.4 GHz receiver). Not affiliated with AULA.
+<h3 align="center"><a href="https://tahmidxp96.github.io/kb-webdriver/">Open the app</a></h3>
 
-Works in desktop Chrome, Edge and Opera on **macOS, Windows and Linux**. Firefox and Safari don't support WebHID. Everything runs in the browser. The only network use is opt-in: GIPHY search (with your own free API key) and loading an image from a link you paste.
+Keyboard Web Driver configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
+
+It's an unofficial project and isn't affiliated with AULA. Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
+
+## Quick start
+
+1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth can't be configured from a browser.
+2. Open [the app](https://tahmidxp96.github.io/kb-webdriver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
+3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
+
+No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
+
+## What you can do
+
+| Section | What it does |
+|---|---|
+| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. |
+| Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
+| Macros | Record key sequences with delays and assign them to keys (USB only). |
+| Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |
+| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes 20 keyboard-pun animations, GIPHY search, and loading from a link. |
+| Factory animation | Puts AULA's original boot animation back on the screen in one click. |
+| Guide | Every Fn shortcut from the manual on a clickable keyboard, for the Windows, macOS, iOS and Android modes, plus pairing steps. Works without a keyboard. |
+| Diagnostics | Switch tester for dead keys and chatter, rollover test, and polling rate compared with the spec. Works with any keyboard. |
+| Advanced | Setup help for your OS, device details, a raw HID console, a log, and the build version. |
+
+The header always shows the connection, the battery (over the receiver, with an estimate of the hours left) and the layout. A switch next to it picks Auto, Light or Dark appearance.
+
+## Browser and OS support
+
+WebHID, the browser feature this app needs, exists only in Chromium-based desktop browsers. Firefox, Safari and mobile browsers can't talk to the keyboard.
 
 | OS | Setup |
 |---|---|
-| macOS | None |
-| Windows | None. Quit AULA's own app if the keyboard won't open. |
-| Linux | One-time udev rule: download it from **Settings → Operating system** (or Advanced → Setup), copy to `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules && sudo udevadm trigger`, replug. Avoid Snap/Flatpak browsers. |
+| macOS | None. |
+| Windows | None. If the keyboard won't open, quit AULA's own app first. |
+| Linux | A one-time udev rule. Download it from **Settings → Operating system** (or **Advanced → Setup**), copy it to `/etc/udev/rules.d/`, run `sudo udevadm control --reload-rules && sudo udevadm trigger`, then replug. Snap and Flatpak browsers usually can't reach USB devices, so use a native package. |
 
-## Status
-- [x] M0 – scaffold, tests, GitHub Pages deploy
-- [x] M1 – USB and 2.4 GHz transports, mock device, raw HID console, device inspector, clock/battery smoke tests
-- [x] M2 – generic diagnostics (key tester, chatter, rollover, polling rate)
-- [x] M3 – lighting · [x] M4 – keymap (2.4 GHz experimental) · [x] M5 – macros (USB only) & settings, experimental · [x] M6 – screen image/GIF (USB, experimental) · [x] M7 – 2.4 GHz polish (battery, wake retry, auto-connect)
+| Connection | Lighting | Keymap | Macros | Settings | Screen | Battery |
+|---|---|---|---|---|---|---|
+| USB cable | yes | yes | yes | yes | yes | no (wired) |
+| 2.4 GHz receiver | yes | experimental | no | yes | no | yes |
+| Bluetooth | no | no | no | no | no | no |
 
-## From the manual
-- **Guide tab:** an interactive map of every Fn shortcut and the F-row media keys for the keyboard's Windows, macOS, iOS and Android modes, plus pairing steps for Bluetooth, 2.4 GHz and USB. Works without a keyboard.
-- **Clock:** set automatically on connect, because turning the power switch off resets it. You can turn this off in Settings.
-- **Battery:** the header shows the percentage and an estimated time left, based on the manual's 30 h (lit) to 80 h (dark).
-- **OS mode:** the keyboard's own System Switch (knob menu) is recommended. The app's Mac remap asks first, to avoid swapping the keys twice.
-- **Diagnostics:** compares the measured polling rate with the spec (1000 Hz wired or 2.4 GHz, 125 Hz Bluetooth).
+## Putting a GIF on the screen
 
-## Screen GIF tools
-Drop any image or GIF on the **Screen** tab. In your browser (Web Worker), it is:
-auto-trimmed (solid borders), resized and cropped to 135×240 (fill / fit / stretch, zoom, crop position, rotation),
-dithered for the 16-bit panel, and compressed to the keyboard's limits: near-duplicate frames merged, long GIFs
-resampled to ≤141 frames with the same duration, frames > 510 ms repeated or shortened. Download the result as a
-keyboard-ready GIF, or upload it over USB.
+Drop any image or GIF on the **Screen** tab, or pick one from the library. The page prepares it in a background worker: it trims solid borders, crops or fits it to 135×240, dithers it for the 16-bit panel, and fits it to the keyboard's limits of 141 frames and 510 ms per frame.
 
-**GIF library:** three sources.
-- **Keyboard Puns:** 20 original animations (`src/media/samples.ts`), such as *Shift Happens*, *Space Bar* and *Where's the Any Key?*, drawn in the browser at 135×240. Nothing is downloaded and there's nothing to license.
-- **GIPHY:** search trending and classic GIFs and memes. Each visitor pastes their own free key from the [GIPHY dashboard](https://developers.giphy.com/dashboard/). It's stored only in their browser, and requests go straight to GIPHY, as GIPHY's terms require. GIFs aren't cached or bundled.
-- **From Link:** any https image whose site allows cross-origin reads.
+The keyboard takes raw pixels with no compression, so every frame costs about 16 USB packets and a long GIF can need over 2,000. To keep uploads short, the page drops the frames that change least and gives their time to the frames it keeps, so the animation runs at the same speed. The **Max frames** slider shows the packet count as you move it.
 
-**Clear Image & Options** resets the editor only.
+For AULA's factory animation (139 frames) there are three presets:
 
-**Factory animation:** AULA's original screen GIF is `app/gif/S75Pro/0.gif` inside their Windows driver (an Inno Setup
-installer): 135×240, 139 frames, 40 ms each. To get it without running the installer:
-`innoextract -I app/gif AULA_S75_Pro_Driver.exe`. Put it at `public/factory/aula-s75pro-0.gif` and **Load Factory Animation**
-on the Screen tab loads it frame for frame, ready to upload. The live site includes it, so restoring the original animation
-needs no download. If a copy of the app doesn't have the file, it asks for `0.gif` once and keeps it in the browser (IndexedDB).
-The animation is AULA's work, included only so owners can restore their keyboard; AULA can ask for it to be removed.
+| Preset | Frames | Packets | Result |
+|---|---|---|---|
+| Full | 139 | 2,200 | Frame for frame |
+| Balanced (default) | 70 | 1,108 | Almost identical |
+| Light | 40 | 633 | Slightly choppier |
 
-### Headless API
-The same pipeline has no UI dependency. In the app, it's on `window.kbwd`:
+You can also download the result as a keyboard-ready GIF instead of uploading it.
+
+### GIPHY search
+
+Search needs a free GIPHY API key, which each visitor pastes once. Get one from the [GIPHY dashboard](https://developers.giphy.com/dashboard/). The key stays in your browser, requests go straight to GIPHY, and nothing is cached or bundled, as GIPHY's terms require. Free beta keys allow 100 searches an hour.
+
+## Troubleshooting
+
+**No device appears in the picker.** Use desktop Chrome, Edge or Opera, not an in-app browser. On Linux, install the udev rule above.
+
+**The keyboard won't open on Windows.** AULA's own driver app is holding it. Quit the app, including its tray icon, and connect again.
+
+**Nothing happens over the receiver.** On battery, the keyboard sleeps after a minute. The page tells you when it's waiting; press any key to wake it.
+
+**The screen upload is unavailable.** Screen uploads need the USB cable and access to the keyboard's screen interface. If the Screen tab says it can't reach the screen, click **Grant screen access** and pick the keyboard again.
+
+**The clock is wrong after turning the keyboard off.** The power switch resets the clock. With auto-sync on (the default), reconnecting sets it again.
+
+When you report a bug, include the version from **Advanced → About this build**.
+
+## Privacy and safety
+
+- The app is static files on GitHub Pages with a strict content security policy: no trackers, no analytics, no third-party scripts.
+- Your settings, GIPHY key and saved layouts stay in your browser's local storage.
+- Every packet the app sends passes an allowlist of known commands. Anything unknown, including all firmware commands, is refused unless you turn on raw mode in the console on the **Advanced** tab.
+
+Use it at your own risk. Writing settings to a keyboard always carries some risk, though the app never touches firmware.
+
+## Versions
+
+The live site's version is `major.minor.build`. Major and minor come from `package.json`, and the build number goes up with every push to `main`, which tests, builds and deploys the site automatically. The app shows its version under the logo and in **Advanced → About this build**, with a link to the commit it was built from. The deployed version is also published as [`version.json`](https://tahmidxp96.github.io/kb-webdriver/version.json), which the badge at the top reads.
+
+To start a new minor version, change `version` in `package.json` (for example to `0.2.0`) and push.
+
+## Development
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm test           # unit tests (Vitest)
+npm run build      # type-check and build static files into dist/
+```
+
+Every push to `main` runs [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which installs, tests, builds and publishes `dist/` to GitHub Pages. In a fork, turn it on under **Settings → Pages → Source: GitHub Actions**.
+
+<details>
+<summary>Project layout</summary>
+
+```
+src/transport/        USB (64-byte feature reports), 2.4 GHz receiver (32-byte frames with checksum), mock
+src/protocol/         command encoders per model (s75pro/)
+src/devices/          model registry, layouts, data from the manual
+src/core/             WebHID connect, reconnect, clock, screen upload
+src/media/            image and GIF pipeline (decode, trim, fit, frame reduction, dither, GIF encoder) in a Web Worker
+src/diag/             keyboard diagnostics engine (works with any keyboard)
+src/ui/               Preact components and styles
+public/               theme pre-loader and the factory animation
+tests/                Vitest unit tests
+.github/assets/       README banner and its HTML source
+```
+</details>
+
+<details>
+<summary>Headless media API</summary>
+
+The GIF pipeline doesn't depend on the UI. In the app it's available as `window.kbwd`:
+
 ```js
 const { frames, stats } = await kbwd.prepare(file, { fit: 'cover', maxFrames: 60, dither: true });
 kbwd.download(kbwd.encodeGif(frames), 'screen.gif');   // keyboard-ready GIF
 await kbwd.upload(frames);                              // needs a USB-connected keyboard in this tab
-const sample = kbwd.sampleFile(kbwd.samples[0]);       // any built-in sample as a GIF File
+const sample = kbwd.sampleFile(kbwd.samples[0]);       // any built-in animation as a GIF file
 ```
-Or build it as a standalone ES module for your own page: `npm run build:lib` → `dist-lib/kbwd-media.js`
-(exports `prepare`, `prepareInWorker`, `encodeGif`, `screenImage`, `DEFAULT_OPTIONS`). Requires a Chromium browser
-(ImageDecoder, OffscreenCanvas); it works in headless Chrome too.
 
-## Develop
+`npm run build:lib` builds it as a standalone ES module, `dist-lib/kbwd-media.js`, exporting `prepare`, `prepareInWorker`, `encodeGif`, `screenImage` and `DEFAULT_OPTIONS`. It needs a Chromium browser (ImageDecoder and OffscreenCanvas) and also works in headless Chrome.
+</details>
+
+<details>
+<summary>Where the factory animation comes from</summary>
+
+AULA's original screen animation is `app/gif/S75Pro/0.gif` inside their Windows driver, an Inno Setup installer: 135×240, 139 frames, 40 ms each. You can extract it without running the installer:
+
 ```bash
-npm install
-npm run dev     # http://localhost:5173
-npm test
-npm run build   # static output in dist/
+innoextract -I app/gif AULA_S75_Pro_Driver.exe
 ```
 
-## Deploy (GitHub Pages)
-Push to `main`, then in the repo: **Settings → Pages → Source: GitHub Actions**. The workflow in `.github/workflows/deploy.yml` tests, builds and publishes `dist/`.
+The live site includes it at `public/factory/aula-s75pro-0.gif`. A copy of the app without the file asks for `0.gif` once and keeps it in the browser. The animation is AULA's work, included only so owners can restore their keyboard, and AULA can ask for it to be removed.
+</details>
 
-## Layout
-```
-src/transport/   USB (64-byte feature reports), dongle (32-byte frames + checksum), mock; serialized queue + allowlist
-src/protocol/    pure encoders per model (s75pro/)
-src/devices/     model registry (VID/PID, HID collection, transport)
-src/core/        WebHID connect / restore / inspect
-src/media/       image/GIF pipeline (decode, trim, fit, dedupe, resample, dither, GIF encode), Web Worker
-src/diag/        keyboard diagnostics engine (works with any keyboard)
-src/devices/layouts/  layout data (ANSI 75%)
-src/ui/          Preact components
-```
+## Contributing
 
-## Safety
-Every packet passes an allowlist of documented opcodes; unknown commands (including anything firmware-related) are refused unless you explicitly enable raw mode. Use at your own risk.
+Bug reports and pull requests are welcome. Captures from other S75 Pro firmware versions help most, because the protocol was worked out from community notes and some commands may differ between versions. The console and log on the **Advanced** tab show exactly what the app sent and received.
 
-## Credits
-Protocol knowledge from community reverse engineering: [open-aula](https://github.com/paulcoding810/open-aula) and [aula-s75-macos](https://github.com/euriconicacio/aula-s75-macos). This project is an independent implementation written from their protocol notes; no code is copied.
+## Credits and license
+
+The protocol is based on community reverse engineering in [open-aula](https://github.com/paulcoding810/open-aula) and [aula-s75-macos](https://github.com/euriconicacio/aula-s75-macos). This is an independent implementation written from their notes; no code is copied. AULA and S75 Pro are AULA's trademarks.
+
+Released under the [MIT license](LICENSE), except the factory animation, which belongs to AULA.

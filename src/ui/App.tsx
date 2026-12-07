@@ -6,6 +6,7 @@ import { uploadScreen } from '../core/screen';
 import { screenImage } from '../protocol/s75pro/screen';
 import { StatusPills } from './StatusPills';
 import { ThemeToggle } from './ThemeToggle';
+import { BuildInfo, VersionTag } from './BuildInfo';
 import { hidSupported, toConnected, withScreen, requestAnyDevice, requestKeyboard, restoreKeyboard, type Connected } from '../core/hid';
 import { MockTransport } from '../transport/mock';
 import type { LogEntry, Transport, TransportKind } from '../transport/types';
@@ -180,6 +181,7 @@ export function App() {
         <div class="brand">
           <span class="logo" aria-hidden="true"><Icon name="keyboard" size={20} /></span>
           <h1>kb<br />web<br />driver</h1>
+          <VersionTag />
         </div>
         <nav role="tablist" aria-label="Sections" aria-orientation="vertical" onKeyDown={onTabKey}>
           {TABS.map((t, i) => (
@@ -258,6 +260,7 @@ export function App() {
               {inspect && <DeviceInfo device={inspect} />}
             </section>
             <Log entries={log} onClear={() => setLog([])} />
+            <BuildInfo />
           </>}
         </div>
         <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.</p>

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Keyboard Web Driver — social card</title>
+<style>
+  /* Social card in the app's own style: monospace, white, brick red, periodic tiles.
+     Open with #wide (1200×630) or #square (1080×1080); add ?v=0.1 to change the version. */
+  :root {
+    --red: #c9211e; --ink: #1a1a1a; --sec: #5f5f5f; --line: #cfcfcf; --slab: #eeeeee;
+    font-family: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { background: #fff; color: var(--ink); }
+  .card { position: relative; overflow: hidden; background: #fff; display: grid; }
+  .wide .card { width: 1200px; height: 630px; grid-template-columns: 1fr 380px; grid-template-rows: 1fr 92px; }
+  .square .card { width: 1080px; height: 1080px; grid-template-rows: auto 1fr 150px; }
+
+  .main { padding: 52px 0 0 56px; display: grid; align-content: start; gap: 22px; }
+  .square .main { padding: 0 64px; gap: 24px; }
+
+  .head { display: flex; align-items: center; gap: 22px; }
+  .ver {
+    flex: none; width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--red); color: #fff; font-weight: 700; font-size: 20px;
+    border: 6px solid #fff; box-shadow: 0 0 0 2px var(--line);
+  }
+  h1 { font-size: 58px; line-height: 1; letter-spacing: -.03em; color: var(--red); }
+  .square h1 { font-size: 66px; }
+  .kicker { font-size: 17px; color: var(--sec); margin-bottom: 10px; letter-spacing: .02em; }
+  .lead { font-size: 25px; line-height: 1.4; max-width: 30ch; }
+  .square .lead { font-size: 30px; max-width: 32ch; }
+  .lead b { color: var(--red); }
+
+  .feats { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 9px; max-width: 700px; }
+  .square .feats { max-width: none; gap: 11px; }
+  .feats li { font-size: 17px; padding: 5px 13px; border: 2px solid var(--ink); border-radius: 9px; white-space: nowrap; }
+  .square .feats li { font-size: 21px; padding: 7px 15px; }
+  .feats li.new { border-color: var(--red); color: var(--red); border-style: dashed; }
+
+  /* Periodic table of sections, as in the app's sidebar. */
+  .table { display: grid; grid-template-columns: repeat(2, 132px); gap: 12px; align-content: center; justify-content: center; padding: 24px 40px 0 0; }
+  .square .table { grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 60px 64px 30px; }
+  .square .el { aspect-ratio: auto; height: 150px; }
+  .el {
+    position: relative; aspect-ratio: 1; border: 3px solid var(--red); border-radius: 8px; color: var(--red);
+    display: grid; grid-template-rows: 1fr auto; place-items: center; padding: 10px 6px 12px; font-weight: 700;
+  }
+  .wide .el { height: 104px; width: 132px; aspect-ratio: auto; }
+  .el.on { background: var(--red); color: #fff; }
+  .el i { position: absolute; top: 8px; left: 10px; font-style: normal; font-size: 13px; font-weight: 400; opacity: .8; }
+  .el b { font-size: 40px; letter-spacing: -.02em; padding-top: 8px; }
+  .square .el b { font-size: 52px; }
+  .el span { font-size: 13px; font-weight: 400; }
+  .square .el span { font-size: 16px; }
+
+  .strip {
+    grid-column: 1 / -1; background: var(--red); color: #fff; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 56px; font-size: 22px; gap: 24px;
+  }
+  .square .strip { flex-direction: column; justify-content: center; align-items: flex-start; gap: 8px; padding: 0 64px; font-size: 24px; }
+  .strip div { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+  .strip .play { width: 34px; height: 34px; border: 3px solid #fff; border-radius: 50%; display: grid; place-items: center; font-size: 13px; }
+  .strip b { font-weight: 700; }
+  .strip .gh { opacity: .95; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="main">
+    <div class="head">
+      <div class="ver">v0.1.0</div>
+      <div>
+        <p class="kicker">free · open source · no install</p>
+        <h1>keyboard web<br />driver</h1>
+      </div>
+    </div>
+    <p class="lead">Configure your <b>AULA S75 Pro</b> right in the browser. Mac, Windows &amp; Linux.</p>
+    <ul class="feats">
+      <li>lighting + live preview</li>
+      <li>key remapping</li>
+      <li>macros</li>
+      <li>settings &amp; clock</li>
+      <li>screen GIFs</li>
+      <li class="new">factory animation restore</li>
+      <li>manual guide</li>
+      <li>switch tester</li>
+    </ul>
+  </div>
+
+  <div class="table" aria-hidden="true">
+    <div class="el"><i>1</i><b>Li</b><span>lighting</span></div>
+    <div class="el"><i>2</i><b>Km</b><span>keymap</span></div>
+    <div class="el"><i>3</i><b>Mc</b><span>macros</span></div>
+    <div class="el"><i>4</i><b>St</b><span>settings</span></div>
+    <div class="el on"><i>5</i><b>Sc</b><span>screen</span></div>
+    <div class="el"><i>6</i><b>Gd</b><span>guide</span></div>
+    <div class="el"><i>7</i><b>Dx</b><span>diagnostics</span></div>
+    <div class="el"><i>8</i><b>Ad</b><span>advanced</span></div>
+  </div>
+
+  <div class="strip">
+    <div><span class="play">▶</span><b>tahmidxp96.github.io/kb-webdriver</b></div>
+    <div class="gh">
+      <svg width="26" height="26" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      github.com/tahmidxp96/kb-webdriver
+    </div>
+  </div>
+</div>
+<script>
+  // #square swaps the layout; the tiles move above the text.
+  const sq = location.hash === '#square';
+  // ?v=0.1 overrides the version shown in the circle (the README banner uses major.minor).
+  const v = new URLSearchParams(location.search).get('v');
+  if (v) document.querySelector('.ver').textContent = 'v' + v;
+  document.body.className = sq ? 'square' : 'wide';
+  if (sq) { const c = document.querySelector('.card'); c.prepend(document.querySelector('.table')); }
+</script>
+</body>
+</html>
