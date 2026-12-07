@@ -1,3 +1,4 @@
+import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { uploadScreen } from '../core/screen';
@@ -211,10 +212,9 @@ export function Screen({ transport, screen, onGrant }: Props) {
       <div class="row wrap" style="margin-top:12px">
         <button onClick={download} disabled={!result}>Download keyboard-ready GIF</button>
         <span class="spacer" />
-        <span class="muted small">{progress ? `Sending ${progress[0]} / ${progress[1]}…` : blocked ?? 'Uploading replaces the current screen image.'}</span>
+        <Status msg={progress ? `Sending ${progress[0]} / ${progress[1]}…` : msg} fallback={blocked ?? 'Uploading replaces the current screen image.'} />
         <button class="primary big" onClick={upload} disabled={!result || !screen || transport.kind !== 'usb' || !!progress || !!working}>Upload to keyboard</button>
       </div>
-      {msg && <p>{msg}</p>}
 
       <div class="reset-box">
         <div>

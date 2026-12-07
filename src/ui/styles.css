@@ -333,6 +333,12 @@ button.key:hover:not(:disabled) { border-color: var(--ink); }
 @media (max-width: 640px) { .key, button.key { min-height: 26px; font-size: 8px; margin: 1px; border-radius: 4px; } }
 
 /* Lighting preview: stays dark so light reads as light. */
+.deck-pin { position: sticky; top: 72px; z-index: 5; background: var(--card); margin: 0 -6px; padding: 0 6px 4px; }
+@media (max-width: 760px), (max-height: 700px) { .deck-pin { position: static; } }
+.status { font-size: 13px; line-height: 1.35; max-width: 44ch; text-align: right; color: var(--ok); font-weight: 700; }
+.status.muted { color: var(--secondary); font-weight: 400; font-size: 12px; }
+.status.err { color: var(--accent); }
+.bar-brand { display: none; }
 .deck {
   --lc: #fff; --lb: 1; --dur: 2s;
   margin: 18px 0 6px; padding: 16px; border-radius: 18px; background: #111;
@@ -432,13 +438,21 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
     overflow-x: auto;
   }
   .brand { display: none; }
+  .bar-brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: var(--accent); text-transform: lowercase; }
+  .bar-brand .logo { width: 28px; height: 28px; box-shadow: none; }
+  .status { flex: 1 1 100%; order: 5; text-align: left; max-width: none; }
   .side nav { flex-direction: row; gap: 5px; }
   .side .sep { border-top: 0; border-left: 1px dashed var(--line-2); margin: 6px 3px; }
   .el { width: 58px; height: 58px; padding: 4px; }
   .el-s { font-size: 18px; padding-top: 4px; }
   .el-l { font-size: 8.5px; }
   .bar { padding: 10px 12px; flex-wrap: wrap; row-gap: 8px; }
-  .bar .pills { order: 3; flex: 1 0 100%; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand theme" "pills btn"; align-items: center; }
+  .bar .spacer { display: none; }
+  .bar-brand { grid-area: brand; }
+  .bar .theme { grid-area: theme; }
+  .bar .pills { grid-area: pills; }
+  .bar > button { grid-area: btn; }
   .bar .long { display: none; }
   .pill { min-width: 0; padding: 5px 10px; }
   .content { padding: 4px 10px 20px; }

@@ -1,3 +1,4 @@
+import { Status } from './Status';
 import { useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { runUsb } from '../protocol/s75pro/session';
@@ -54,9 +55,9 @@ export function Settings({ transport }: { transport: Transport }) {
       <div class="row" style="margin-top:12px">
         <button onClick={() => setS(DEFAULT_SETTINGS)}>Reset form</button>
         <span class="spacer" />
+        <Status msg={msg} />
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
-      {msg && <p>{msg}</p>}
     </section>
   );
 }

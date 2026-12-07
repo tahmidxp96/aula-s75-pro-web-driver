@@ -3,6 +3,7 @@ import type { Transport } from '../transport/types';
 import { S75PRO } from '../devices/layouts/s75pro';
 import { KeyboardView } from './KeyboardView';
 import { ColorField } from './ColorField';
+import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
 import {
   DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, hexColor, parseColor, usbLightingPackets, type Lighting as L,
@@ -77,8 +78,10 @@ export function Lighting({ transport }: { transport: Transport }) {
         <h2>Lighting</h2>
       </header>
       <p class="muted small">The keyboard can't report its current lighting, so this shows what you last applied from this browser.</p>
-      <Preview l={l} />
-      <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}</span><span>Approximate; nothing is sent until you apply.</span></p>
+      <div class="deck-pin">
+        <Preview l={l} />
+        <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}{l.rainbow ? ' · rainbow' : ''}</span><span>Approximate; nothing is sent until you apply.</span></p>
+      </div>
 
       <div class="effects" role="radiogroup" aria-label="Effect">
         {EFFECTS.map((e) => (
@@ -91,9 +94,7 @@ export function Lighting({ transport }: { transport: Transport }) {
         <div class="field">
           <span>Colour</span>
           <span class="row wrap">
-            <ColorField label="Colour" value={hexColor(l.color)} disabled={off || l.rainbow} onChange={(h) => set({ color: parseColor(h) })} />
-            <label class="check small"><input type="checkbox" role="switch" checked={l.rainbow} disabled={off}
-              onChange={(e) => set({ rainbow: (e.target as HTMLInputElement).checked })} /> Rainbow</label>
+            <ColorField label="Colour" value={hexColor(l.color)} disabled={off} onChange={(h) => set({ color: parseColor(h), rainbow: false })} />
           </span>
         </div>
         <div class="field"><span>Keyboard colours</span>
@@ -120,9 +121,9 @@ export function Lighting({ transport }: { transport: Transport }) {
       <div class="row">
         <button onClick={() => setL(DEFAULT_LIGHTING)}>Reset form</button>
         <span class="spacer" />
+        <Status msg={msg} />
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
-      {msg && <p>{msg}</p>}
     </section>
   );
 }

@@ -201,6 +201,7 @@ export function App() {
       </aside>
 
       <header class="bar">
+        <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>kb web driver</span>
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
         <ThemeToggle />
@@ -233,7 +234,7 @@ export function App() {
             <>
               {tab === 'lighting' && <Lighting key={conn.label} transport={conn.transport} />}
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
-              {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} />}
+              {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} onBind={() => setTab('keymap')} />}
               {tab === 'screen' && <Screen key={conn.label} transport={conn.transport} screen={conn.screen} onGrant={connect} />}
               {tab === 'settings' && <>
                 <Platform transport={conn.transport} />

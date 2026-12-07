@@ -1,3 +1,4 @@
+import { Status } from './Status';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { FN_INDEX, REMAPPABLE, S75PRO } from '../devices/layouts/s75pro';
@@ -203,10 +204,9 @@ export function Keymap({ transport }: { transport: Transport }) {
           onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) importJson(f); }} /></label>
         <button onClick={resetLayer} disabled={busy}>Reset layer to factory</button>
         <span class="spacer" />
-        {dirty && <span class="muted small">Unsaved changes</span>}
+        <Status msg={msg} fallback={dirty ? 'Unsaved changes' : ''} />
         <button class="primary big" onClick={() => write(map)} disabled={busy || !dirty}>Write {layer === 'base' ? 'base' : 'Fn'} layer</button>
       </div>
-      {msg && <p>{msg}</p>}
     </section>
   );
 }

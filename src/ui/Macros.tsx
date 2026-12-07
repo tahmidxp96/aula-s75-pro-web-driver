@@ -1,3 +1,4 @@
+import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { byCode, kbLabel } from '../protocol/keycodes';
@@ -5,7 +6,7 @@ import { MACRO_CAPACITY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, usbMacroPacket
 import { runUsb } from '../protocol/s75pro/session';
 import { loadMacros, saveMacros } from './storage';
 
-export function Macros({ transport }: { transport: Transport }) {
+export function Macros({ transport, onBind }: { transport: Transport; onBind?: () => void }) {
   const [macros, setMacrosState] = useState<Macro[]>(loadMacros);
   const [sel, setSel] = useState(0);
   const [recording, setRecording] = useState(false);
@@ -56,7 +57,7 @@ export function Macros({ transport }: { transport: Transport }) {
 
   const write = async () => {
     setBusy(true); setMsg('Writing…');
-    try { await runUsb(transport, usbMacroPackets(macros)); setMsg('Macros written. Bind them to keys in the Keymap editor (choose “Macro”).'); }
+    try { await runUsb(transport, usbMacroPackets(macros)); setMsg('Macros written. Now bind them to keys.'); }
     catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
@@ -111,11 +112,12 @@ export function Macros({ transport }: { transport: Transport }) {
       </div>
 
       <div class="row" style="margin-top:12px">
-        <span class="muted small">Writing replaces every macro on the keyboard.</span>
+        {onBind && <button onClick={onBind}>Bind to a key in Keymap →</button>}
         <span class="spacer" />
+        <Status msg={msg} fallback="Writing replaces every macro on the keyboard." />
         <button class="primary big" onClick={write} disabled={busy || dongle || recording || used > MACRO_CAPACITY}>Write macros to keyboard</button>
       </div>
-      {msg && <p>{msg}</p>}
+      <p class="muted small">After writing, open Keymap, click a key and choose “Macro” to run it from that key.</p>
     </section>
   );
 }
