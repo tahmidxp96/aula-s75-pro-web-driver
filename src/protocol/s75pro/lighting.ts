@@ -66,12 +66,27 @@ const sideCode = (code: number) => {
   return code;
 };
 
-/** Wired: begin → 04 13 (1 packet) → [mode, 0…, aa 55] → save → apply. */
-export const usbSideLightPackets = (code: number): Packet[] => usbWrite(0x13, [usbData([sideCode(code)])]);
+/**
+ * Untested extra fields: colour, rainbow, brightness and speed, placed where the main
+ * lighting payload keeps them. AULA's driver leaves them zero for the side lights, so
+ * the firmware may ignore them.
+ */
+export interface SideExtras { color: [number, number, number]; rainbow: boolean; brightness: number; speed: number }
+export const DEFAULT_SIDE_EXTRAS: SideExtras = { color: [255, 255, 255], rainbow: true, brightness: 5, speed: 3 };
 
-/** Receiver: cmd 05, len 01, data[0] = mode, aa 55 at data[14]. */
-export function dongleSideLightFrame(code: number, seq = 0): Uint8Array {
+function sidePayload(code: number, x?: SideExtras): number[] {
+  if (!x) return [sideCode(code)];
+  const [r, g, b] = x.color.map((c) => clamp(c, 0, 255));
+  return [sideCode(code), r, g, b, 0, 0, 0, 0, x.rainbow ? 1 : 0, clamp(x.brightness, 0, LIGHT_MAX), clamp(x.speed, 0, LIGHT_MAX), 0];
+}
+
+/** Wired: begin → 04 13 (1 packet) → [mode, (extras), 0…, aa 55] → save → apply. */
+export const usbSideLightPackets = (code: number, x?: SideExtras): Packet[] => usbWrite(0x13, [usbData(sidePayload(code, x))]);
+
+/** Receiver: cmd 05, data[0] = mode, aa 55 at data[14]. len 01 as the driver sends it; 0x10 with extras. */
+export function dongleSideLightFrame(code: number, seq = 0, x?: SideExtras): Uint8Array {
   const data = new Array(16).fill(0);
-  data[0] = sideCode(code); data[14] = 0xaa; data[15] = 0x55;
-  return buildDongleFrame(0x05, data, seq, 1);
+  sidePayload(code, x).forEach((v, i) => { data[i] = v; });
+  data[14] = 0xaa; data[15] = 0x55;
+  return buildDongleFrame(0x05, data, seq, x ? 0x10 : 1);
 }
