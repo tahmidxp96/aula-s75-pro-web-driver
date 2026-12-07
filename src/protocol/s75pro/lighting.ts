@@ -47,15 +47,13 @@ export const parseColor = (h: string): [number, number, number] =>
 // Same lighting command as the main backlight, with the side light code in byte 0 and
 // the rest zero. Bytes match open-aula's working implementation
 // (github.com/paulcoding810/open-aula, web/protocols/aula04.js setBarLight).
-// AULA's driver names codes 0x20-0x29, but the S75 Pro firmware doesn't follow those
-// names, and 0x25-0x29 do nothing. Labels here are what the keyboard actually shows,
-// matching open-aula's relabelled S75 Pro list.
+// AULA's driver names codes 0x20-0x29 as colours, but tested on a real S75 Pro
+// (2026-12), 0x24 turns the side lights off and 0x20-0x23 all just turn them back on,
+// restarting the bar's own effect cycle (the one Fn + Z steps through). 0x25-0x29 do
+// nothing (open-aula's test). So the only real choices are on and off.
 export interface SideMode { code: number; name: string }
 export const SIDE_MODES: SideMode[] = [
-  { code: 0x20, name: 'Flowing' },
-  { code: 0x21, name: 'Red' },
-  { code: 0x22, name: 'Blue' },
-  { code: 0x23, name: 'Neon' },
+  { code: 0x20, name: 'On' },
   { code: 0x24, name: 'Off' },
 ];
 const sideCode = (code: number) => {

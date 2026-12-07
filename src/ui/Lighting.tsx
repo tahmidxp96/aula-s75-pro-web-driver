@@ -157,10 +157,12 @@ export function SideLight({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Side lights</h2>
-        <Tip>AULA's own app hides this setting for the S75 Pro. The names are what an S75 Pro actually showed in testing, which differ from the names inside AULA's app.</Tip>
+        <Tip>AULA's own app hides this setting for the S75 Pro. The keyboard only accepts on and off from a computer; it picks effects and colours for the bar itself.</Tip>
         <span class="badge" title="Codes come from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
-      <p class="muted small">Sets the side lights directly. To cycle the ambient light bar modes from the manual, use <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard; the other bar shortcuts are in the Guide.</p>
+      <p class="muted small">Turns the side light bar on or off. On restarts the bar's current effect cycle. To choose effects and colours, use the keyboard:
+        <kbd>Fn</kbd> + <kbd>Z</kbd> ambient mode, <kbd>Fn</kbd> + <kbd>/</kbd> colour, <kbd>Fn</kbd> + <kbd>Right Shift</kbd> mode,
+        <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
       <div class="side-modes" role="radiogroup" aria-label="Side lights">
         {SIDE_MODES.map((m) => (
           <button key={m.code} role="radio" aria-checked={sent === m.code} class={sent === m.code ? 'sel' : ''} disabled={busy} onClick={() => send(m.code)}>

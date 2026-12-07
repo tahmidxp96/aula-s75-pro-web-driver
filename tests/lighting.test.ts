@@ -50,11 +50,11 @@ describe('colour helpers', () => {
 
 describe('side lights (experimental)', () => {
   it('USB: lighting write with the mode alone in byte 0', () => {
-    const pk = usbSideLightPackets(0x22);
+    const pk = usbSideLightPackets(0x24);
     expect(pk.filter((p) => !p.data).map((p) => p.bytes[1])).toEqual([0x18, 0x13, 0x02, 0xf0]);
     for (const p of pk) expect(checkUsbPacket(p.bytes, !!p.data)).toBeNull();
     const d = pk[2].bytes;
-    expect(d[0]).toBe(0x22);
+    expect(d[0]).toBe(0x24);
     expect([...d.slice(1, 62)].every((b) => b === 0)).toBe(true);
     expect([d[62], d[63]]).toEqual([0xaa, 0x55]);
   });
@@ -66,6 +66,7 @@ describe('side lights (experimental)', () => {
   });
   it('refuses codes outside the driver list', () => {
     expect(() => usbSideLightPackets(0x13)).toThrow();
+    expect(() => usbSideLightPackets(0x22)).toThrow(); // colour codes only restart the cycle
     expect(() => dongleSideLightFrame(0x25)).toThrow(); // driver code that does nothing on the S75 Pro
   });
   it('sends over the mock USB keyboard', async () => {
