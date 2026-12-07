@@ -166,6 +166,14 @@ Bug reports and pull requests are welcome. Captures from other S75 Pro firmware 
 
 ## Credits and license
 
-The protocol is based on community reverse engineering in [open-aula](https://github.com/paulcoding810/open-aula) and [aula-s75-macos](https://github.com/euriconicacio/aula-s75-macos). This is an independent implementation written from their notes; no code is copied. AULA and S75 Pro are AULA's trademarks.
+The protocol is based on community reverse engineering in [open-aula](https://github.com/paulcoding810/open-aula) and [aula-s75-macos](https://github.com/euriconicacio/aula-s75-macos). This is an independent implementation written from their notes; no code is copied.
 
-Released under the [MIT license](LICENSE), except the factory animation, which belongs to AULA.
+The project's source code is released under the [MIT license](LICENSE). The site also ships Preact (MIT) and AULA's factory animation; both notices are in [`public/third-party-licenses.txt`](public/third-party-licenses.txt), which the live site serves at `third-party-licenses.txt`.
+
+## Disclaimer
+
+**Unofficial project.** Keyboard Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with.
+
+**Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's MIT license and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/kb-webdriver/issues/new) and it will be taken down promptly; the app keeps working without it.
+
+**No warranty.** The software is provided as is, without warranty of any kind, as the MIT license states. It writes settings and images to your keyboard using a protocol worked out by the community, not documented by AULA. Use it at your own risk. If something goes wrong, unplug the keyboard and use AULA's own driver to reset it.

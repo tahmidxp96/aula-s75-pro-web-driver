@@ -145,7 +145,7 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
           ))}
         </div>
         <div class="row small muted">
-          <a class="giphy-mark" href="https://giphy.com" target="_blank" rel="noopener noreferrer">Powered by GIPHY</a>
+          <a class="giphy-mark" href="https://giphy.com" target="_blank" rel="noopener noreferrer">Powered By GIPHY</a>
           <span class="spacer" />
           <button class="x" onClick={() => { saveKey(''); setGifs([]); }}>Remove Key</button>
         </div>

@@ -263,7 +263,8 @@ export function App() {
             <BuildInfo />
           </>}
         </div>
-        <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.</p>
+        <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.<br />
+          unofficial and not affiliated with AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {waking && <p class="toast" role="status"><span class="spinner" />The keyboard seems to be asleep. Press any key on it to continue.</p>}

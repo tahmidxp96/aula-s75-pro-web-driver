@@ -238,9 +238,10 @@ export function Screen({ transport, screen, onGrant }: Props) {
               <button class="primary" onClick={loadFactory}>Load Factory Animation</button>
               {factory === 'saved' && <button class="x" onClick={() => forgetFactoryGif().then(() => getFactoryGif()).then((g) => setFactory(g?.from ?? 'missing'))}>Forget</button>}
             </div>
+            <p class="legal">Animation © AULA, unmodified from AULA's driver. Not covered by this project's license; included only so owners can restore their keyboard. <a href="./third-party-licenses.txt" target="_blank" rel="noopener">Notice</a></p>
           </>}
           {factory === 'missing' && <>
-            <p class="muted small">The original animation is inside AULA's Windows driver, so this site can't include it. You can add it once:</p>
+            <p class="muted small">This copy of the app doesn't include the original animation. It's inside AULA's Windows driver, and you can add it once:</p>
             <ol class="small muted">
               <li>Download the S75 Pro driver from AULA and open it with an unzip tool that reads installers
                 (for example <code>innoextract</code> or 7-Zip). Don't run it.</li>
