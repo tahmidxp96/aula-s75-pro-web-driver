@@ -1,7 +1,6 @@
 // Original keyboard puns, memes and roasts, drawn in the browser at the screen's
-// native 135×240. The roasts poke at generic habits, not named companies, and the
-// game/TV memes parody catchphrases with our own keycaps and emoji (no characters,
-// logos or screenshots). No downloads and no third-party GIFs, so there's nothing to license
+// native 135×240. The roasts poke at generic habits, not named companies.
+// The calm set is slow, seamless loops for a quiet desk. No downloads and no third-party GIFs, so there's nothing to license
 // and the page keeps working offline. Emoji use the visitor's own system font.
 import { SCREEN_H as H, SCREEN_W as W } from '../protocol/s75pro/screen';
 import { encodeGif } from './gif';
@@ -10,8 +9,8 @@ import type { RgbaFrame } from './types';
 export type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (g: G, t: number) => void; // t: 0 → 1 over one loop
 
-export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'popculture';
-export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Puns and memes'], ['brands', 'Roasting big keyboard brands'], ['membrane', 'Roasting membrane keyboards'], ['popculture', 'Game and TV memes']];
+export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'calm';
+export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Puns and memes'], ['brands', 'Roasting big keyboard brands'], ['membrane', 'Roasting membrane keyboards'], ['calm', 'Calm and cozy']];
 export interface Sample { id: string; name: string; frames: number; delayMs: number; draw: Draw; group?: SampleGroup }
 
 const TAU = Math.PI * 2;
@@ -83,6 +82,49 @@ function priceTag(g: G, x: number, y: number, s: string, rot: number) {
 function bar(g: G, x: number, y: number, w: number, h: number, p: number, fg: string) {
   g.fillStyle = 'rgba(255,255,255,.18)'; rr(g, x, y, w, h, h / 2); g.fill();
   g.fillStyle = fg; rr(g, x, y, Math.max(h, w * p), h, h / 2); g.fill();
+}
+
+// ── Helpers for the calm set ──
+function sky(g: G, top: string, bottom: string) {
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, top); gr.addColorStop(1, bottom);
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+}
+function glow(g: G, x: number, y: number, r: number, c: string) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function mix(a: string, b: string, k: number) {
+  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',')})`;
+}
+function hills(g: G, y: number, c: string, seed: number, t: number) {
+  g.fillStyle = c; g.beginPath(); g.moveTo(0, H);
+  for (let x = 0; x <= W; x += 5) g.lineTo(x, y + Math.sin(x / (22 + seed * 6) + seed) * 10 + Math.sin(t * TAU + seed) * .8);
+  g.lineTo(W, H); g.fill();
+}
+function cloud(g: G, x: number, y: number, s: number, c: string) {
+  g.fillStyle = c; g.beginPath();
+  g.arc(x, y, 10 * s, 0, TAU); g.arc(x + 12 * s, y - 5 * s, 12 * s, 0, TAU); g.arc(x + 26 * s, y, 10 * s, 0, TAU); g.rect(x, y, 26 * s, 10 * s);
+  g.fill();
+}
+function pines(g: G, base: number, c: string, h: number, _t: number) {
+  g.fillStyle = c;
+  for (let x = -6; x < W + 12; x += h * .55) {
+    const hh = h * (.75 + rnd(x + base) * .5);
+    g.beginPath(); g.moveTo(x, base - hh); g.lineTo(x + hh * .38, base); g.lineTo(x - hh * .38, base); g.fill();
+  }
+  g.fillRect(0, base, W, H - base);
+}
+function fog(g: G, y: number, t: number, a: number) {
+  for (let i = 0; i < 3; i++) {
+    const x = (((t + i / 3) % 1) * (W + 120)) - 60;
+    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.ellipse(x, y + i * 4, 50, 8, 0, 0, TAU); g.fill();
+  }
+}
+function leaf(g: G, x: number, y: number, dir: number, rot: number) {
+  g.save(); g.translate(x, y); g.rotate(dir * (Math.PI / 2 - rot)); g.fillStyle = '#84cc16';
+  g.beginPath(); g.ellipse(0, -11, 7, 12, 0, 0, TAU); g.fill(); g.restore();
 }
 
 export const SAMPLES: Sample[] = [
@@ -410,195 +452,155 @@ export const SAMPLES: Sample[] = [
     cap(g, ok ? 'FINALLY' : 'PRESS HARDER', 28, 17, ok ? '#4ade80' : '#fff');
     cap(g, 'DID IT REGISTER?', 210, 15, '#fde047');
   } },
-  // ── Game and TV memes (catchphrase parodies, original art) ──
-  { id: 'konami', name: 'Konami Code', group: 'popculture', frames: 48, delayMs: 70, draw: (g, t) => {
-    bg(g, '#0f172a', '#1e1b4b'); stars(g, t, 16);
-    const seq = ['↑', '↑', '↓', '↓', '←', '→', '←', '→', 'B', 'A'], n = Math.floor(t * 14);
-    seq.forEach((l, i) => key(g, 19 + (i % 5) * 24.5, 102 + Math.floor(i / 5) * 32, 21, 24, l, i < n ? '#4ade80' : '#cbd5e1', i === n - 1 ? 1 : 0, 11));
-    cap(g, 'ENTER THE CODE', 40, 16, '#a5b4fc');
-    if (n >= 10) cap(g, '+30 LIVES', 205, 24, Math.floor(t * 20) % 2 ? '#fde047' : '#4ade80');
-    else cap(g, `${n}/10`, 205, 18, '#94a3b8');
+  // ── Calm and cozy (slow, seamless loops) ──
+  { id: 'sunrise', name: 'Sunrise', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
+    const k = (1 - Math.cos(t * TAU)) / 2; // 0 → 1 → 0: rise and set back
+    sky(g, mix('#1e1b4b', '#7dd3fc', k), mix('#9d174d', '#fde68a', k));
+    const sy = 170 - k * 90;
+    glow(g, W / 2, sy, 60, `rgba(253,224,71,${.25 + k * .35})`);
+    g.fillStyle = '#fde047'; g.beginPath(); g.arc(W / 2, sy, 18, 0, TAU); g.fill();
+    hills(g, 170, '#65a30d', 1, t); hills(g, 190, '#3f6212', 2, t); hills(g, 212, '#1a2e05', 3, t);
   } },
-  { id: 'you-died', name: 'You Died', group: 'popculture', frames: 40, delayMs: 70, draw: (g, t) => {
-    g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
-    emo(g, '⌨️', W / 2, 150, 54);
-    const tip = ease(t * 2.2);
-    emo(g, '☕', W / 2 + 22, 98 + tip * 18, 34, tip * 1.9);
-    if (t > .25) { g.fillStyle = `rgba(120,53,15,${Math.min(.8, (t - .25) * 3)})`; g.beginPath(); g.ellipse(W / 2 + 6, 162, 10 + (t - .25) * 40, 5 + (t - .25) * 12, 0, 0, TAU); g.fill(); }
-    if (t > .45) {
-      const a = Math.min(1, (t - .45) * 3);
-      g.fillStyle = `rgba(0,0,0,${a * .75})`; g.fillRect(0, 56, W, 50);
-      g.globalAlpha = a; g.font = `400 26px Georgia, "Times New Roman", serif`; g.fillStyle = '#b91c1c';
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('YOU DIED', W / 2, 82); g.globalAlpha = 1;
-    }
-    cap(g, 'COFFEE vs KEYBOARD', 222, 13, '#d4d4d8');
+  { id: 'moonlight', name: 'Moonlight', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
+    sky(g, '#020617', '#1e3a8a');
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.25 + .75 * (.5 + .5 * Math.sin(t * TAU + i * 1.7))})`; g.fillRect(rnd(i) * W, rnd(i + 99) * 150, 1.3, 1.3); }
+    glow(g, 92, 62, 46, 'rgba(226,232,240,.22)');
+    g.fillStyle = '#f1f5f9'; g.beginPath(); g.arc(92, 62, 20, 0, TAU); g.fill();
+    g.fillStyle = '#0b1638'; g.beginPath(); g.arc(101, 56, 18, 0, TAU); g.fill();
+    for (let i = 0; i < 2; i++) cloud(g, ((t + i * .5) % 1) * (W + 80) - 40, 110 + i * 26, .8 + i * .2, 'rgba(148,163,184,.35)');
+    g.fillStyle = '#0f172a'; g.fillRect(0, 196, W, 44);
+    for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(241,245,249,${.15 + .2 * Math.sin(t * TAU * 2 + i)})`; g.fillRect(80 + Math.sin(t * TAU + i) * 6, 202 + i * 6, 24 - i * 3, 1.5); }
   } },
-  { id: 'praise-spacebar', name: 'Praise the Spacebar', group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#78350f', '#fbbf24');
-    g.save(); g.translate(W / 2, 110); g.rotate(t * TAU / 6);
-    for (let i = 0; i < 12; i++) { g.rotate(TAU / 12); g.fillStyle = i % 2 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.05)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-18, -200); g.lineTo(18, -200); g.fill(); }
-    g.restore();
-    key(g, W / 2, 140, 118, 30, '', '#fef3c7', 0);
-    emo(g, '🙌', W / 2, 92 + Math.sin(t * TAU) * 4, 46);
-    cap(g, 'PRAISE THE', 30, 20); cap(g, 'SPACEBAR', 205, 26, '#fff7ed');
+  { id: 'beach', name: 'Beach Waves', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
+    sky(g, '#38bdf8', '#e0f2fe');
+    glow(g, 100, 46, 34, 'rgba(254,240,138,.5)'); g.fillStyle = '#fef08a'; g.beginPath(); g.arc(100, 46, 13, 0, TAU); g.fill();
+    cloud(g, ((t * .5) % 1) * (W + 60) - 30, 32, .7, 'rgba(255,255,255,.85)');
+    g.fillStyle = '#0284c7'; g.fillRect(0, 110, W, 60);
+    g.fillStyle = '#fde68a'; g.fillRect(0, 150, W, 90);
+    const reach = (1 - Math.cos(t * TAU)) / 2;
+    g.fillStyle = 'rgba(14,165,233,.9)'; g.beginPath(); g.moveTo(0, 140);
+    for (let x = 0; x <= W; x += 5) g.lineTo(x, 150 + reach * 26 + Math.sin(x / 12 + t * TAU) * 3);
+    g.lineTo(W, 140); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2; g.beginPath();
+    for (let x = 0; x <= W; x += 5) g.lineTo(x, 150 + reach * 26 + Math.sin(x / 12 + t * TAU) * 3);
+    g.stroke();
+    emo(g, '🐚', 30, 214, 14); emo(g, '⛱️', 104, 196, 30);
   } },
-  { id: 'take-this', name: "It's Dangerous to Go Alone", group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
-    emo(g, '🔥', 22, 120, 22 + Math.sin(t * TAU * 4) * 2); emo(g, '🔥', W - 22, 120, 22 + Math.cos(t * TAU * 4) * 2);
-    emo(g, '🧓', W / 2, 92, 30);
-    txt(g, "IT'S DANGEROUS TO GO", W / 2, 34, 10, '#fff', 700, true); txt(g, 'ALONE! TAKE THIS.', W / 2, 48, 10, '#fff', 700, true);
-    const up = ease(t * 1.6);
-    key(g, W / 2, 168 - up * 22, 34, 30, 'W', '#fde047', 0, 13);
-    if (up > .95) for (let i = 0; i < 4; i++) emo(g, '✨', W / 2 + Math.cos(i * 1.6 + t * 8) * 28, 146 + Math.sin(i * 1.6 + t * 8) * 18, 10);
-    cap(g, 'TAKE THIS.', 218, 18, '#fde047');
+  { id: 'misty-forest', name: 'Misty Forest', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
+    sky(g, '#d1fae5', '#a7f3d0');
+    pines(g, 120, '#6ee7b7', 22, t * 0); fog(g, 128, t, .35);
+    pines(g, 160, '#10b981', 28, 0); fog(g, 170, t + .3, .3);
+    pines(g, 204, '#065f46', 34, 0); fog(g, 214, t + .6, .25);
+    for (let i = 0; i < 6; i++) { const y = ((t + rnd(i)) % 1) * H; g.fillStyle = `rgba(254,249,195,${.6 * Math.sin(Math.PI * ((t + rnd(i)) % 1))})`; g.beginPath(); g.arc(rnd(i + 5) * W + Math.sin(t * TAU + i) * 6, y, 1.6, 0, TAU); g.fill(); }
   } },
-  { id: 'here-we-go', name: 'Here We Go Again', group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#14532d', '#365314');
-    emo(g, '😮‍💨', W / 2, 100, 56);
-    g.save(); g.translate(W / 2, 100); g.rotate(-t * TAU); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 46, .3, TAU - .3); g.stroke(); g.restore();
-    cap(g, 'AH SH*T,', 30, 22); cap(g, 'HERE WE GO', 176, 20, '#fde047'); cap(g, 'AGAIN', 200, 22, '#fde047');
-    cap(g, '(REMAPPING KEYS)', 224, 12, '#d9f99d');
-  } },
-  { id: 'wild-membrane', name: 'A Wild Membrane Appeared', group: 'popculture', frames: 48, delayMs: 70, draw: (g, t) => {
-    g.fillStyle = '#d9f99d'; g.fillRect(0, 0, W, H); g.fillStyle = '#a3e635'; g.beginPath(); g.ellipse(W / 2, 112, 52, 12, 0, 0, TAU); g.fill();
-    emo(g, '⌨️', W / 2, 88 + bounce(t * 4) * -4, 52);
-    g.fillStyle = '#fff'; rr(g, 6, 150, W - 12, 82, 8); g.fill(); g.strokeStyle = '#1f2937'; g.lineWidth = 3; g.stroke();
-    const lines = t < .5 ? ['A wild MEMBRANE', 'KEYBOARD appeared!'] : ["It's not very", 'effective…'];
-    const shown = Math.floor(((t % .5) / .35) * 40);
-    let left = shown;
-    lines.forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length; g.font = '700 9.5px ui-monospace, Menlo, monospace'; g.fillStyle = '#111827'; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(part, 13, 166 + i * 18); });
-    if (Math.floor(t * 8) % 2) txt(g, '▼', W - 20, 220, 9, '#111827');
-  } },
-  { id: 'fatality', name: 'Fatality', group: 'popculture', frames: 40, delayMs: 60, draw: (g, t) => {
-    g.fillStyle = '#0b0b0b'; g.fillRect(0, 0, W, H);
-    const essay = ['My 3000-word', 'essay, due', 'in 1 hour…'], keep = t < .3 ? 1 : Math.max(0, 1 - (t - .3) * 5);
-    const total = essay.join('').length; let left = Math.round(total * keep);
-    essay.forEach((l, i) => { const part = l.slice(0, Math.max(0, left)); left -= l.length; txt(g, part, W / 2, 40 + i * 18, 12, '#e5e7eb', 700, true); });
-    key(g, W / 2, 128, 96, 38, '⌫ Backspace', '#ef4444', t > .3 && t < .5 ? Math.floor(t * 40) % 2 : 0, 12);
-    if (t > .5) { const sh = Math.sin(t * TAU * 14) * (t < .65 ? 3 : 0); cap(g, 'FATALITY', 194 + sh, 26, '#dc2626'); for (let i = 0; i < 5; i++) { g.fillStyle = '#991b1b'; g.fillRect(22 + i * 22, 206, 3, (t - .5) * 50 * rnd(i + 1)); } }
-    else cap(g, 'FINISH IT', 194, 22, '#fca5a5');
-  } },
-  { id: 'hadoukey', name: 'Hadou-KEY-n', group: 'popculture', frames: 36, delayMs: 50, draw: (g, t) => {
-    bg(g, '#1e3a8a', '#0ea5e9');
-    const n = Math.floor(t * 9);
-    ['↓', '↘', '→', 'P'].forEach((l, i) => key(g, 22 + i * 30, 190, 26, 26, l, i < n ? '#fde047' : '#e0f2fe', i === n - 1 ? 1 : 0, 13));
-    if (n >= 4) {
-      const x = -10 + ((t - 4 / 9) / (5 / 9)) * (W + 40);
-      const gr = g.createRadialGradient(x, 100, 2, x, 100, 26); gr.addColorStop(0, '#fff'); gr.addColorStop(.4, '#7dd3fc'); gr.addColorStop(1, 'rgba(14,165,233,0)');
-      g.fillStyle = gr; g.beginPath(); g.arc(x, 100, 26, 0, TAU); g.fill();
-      cap(g, 'HADOU-KEY-N!', 40, 20, '#fde047', -.05);
-    } else cap(g, 'CHARGING…', 40, 18);
-  } },
-  { id: 'rgb-lie', name: 'The RGB Is a Lie', group: 'popculture', frames: 24, delayMs: 70, draw: (g, t) => {
-    g.fillStyle = '#e5e7eb'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#cbd5e1'; g.lineWidth = 1; for (let x = 0; x < W; x += 34) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 34) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    emo(g, '🍰', W / 2, 150, 48, Math.sin(t * TAU) * .05);
-    g.save(); g.translate(W / 2, 70); g.rotate(-.12); g.font = `700 16px "Marker Felt", "Comic Sans MS", cursive`; g.fillStyle = '#b91c1c'; g.textAlign = 'center';
-    g.fillText('THE RGB', 0, 0); g.fillText('IS A LIE', 4, 22); g.restore();
-    cap(g, '(+40 FPS)', 212, 14, '#fde047');
-  } },
-  { id: 'thocks', name: 'The One Who Thocks', group: 'popculture', frames: 24, delayMs: 60, draw: (g, t) => {
-    const hit = (t * 2) % 1 < .15, sh = hit ? (rnd(Math.floor(t * 50)) - .5) * 6 : 0;
-    g.save(); g.translate(sh, sh * .6); bg(g, '#052e16', '#166534');
-    emo(g, '🎩', W / 2, 62, 40);
-    key(g, W / 2, 126, 60, 50, 'THOCK', '#d4d4d8', hit ? 1 : 0, 11);
-    if (hit) cap(g, 'THOCK', W / 2 + 36, 18, '#fde047', .3, 100);
-    cap(g, 'I AM THE ONE', 192, 18); cap(g, 'WHO THOCKS', 216, 22, '#bbf7d0'); g.restore();
-  } },
-  { id: 'jesse-lube', name: 'Jesse, We Need to Lube', group: 'popculture', frames: 24, delayMs: 60, draw: (g, t) => {
-    bg(g, '#fde68a', '#d97706');
-    emo(g, '🧪', 34, 92, 34, Math.sin(t * TAU) * .2); emo(g, '🖌️', 100, 92, 34, Math.sin(t * TAU + 1) * .4);
-    for (let i = 0; i < 4; i++) key(g, 22 + i * 30, 140, 24, 24, '', ['#ef4444', '#3b82f6', '#a16207', '#16a34a'][i], 0);
-    cap(g, 'JESSE,', 34, 24); cap(g, 'WE NEED', 186, 20, '#fff'); cap(g, 'TO LUBE', 212, 24, '#fff');
-  } },
-  { id: 'run-lights', name: 'R-U-N Lights', group: 'popculture', frames: 48, delayMs: 80, draw: (g, t) => {
-    g.fillStyle = '#1c1917'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#3f6212'; g.lineWidth = 1.5; g.beginPath(); for (let x = 0; x <= W; x += 4) g.lineTo(x, 26 + Math.sin(x / 10) * 4); g.stroke();
-    const word = 'RUN', i = Math.floor(t * 6), lit = i < 3 ? word[i] : '';
-    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((l, j) => {
-      const on = l === lit, x = 19 + (j % 5) * 24.5, y = 54 + Math.floor(j / 5) * 28;
-      if (on) { const gr = g.createRadialGradient(x, y, 2, x, y, 22); gr.addColorStop(0, ['#f87171', '#facc15', '#4ade80'][i] + 'cc'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - 22, y - 22, 44, 44); }
-      key(g, x, y, 20, 20, l, on ? ['#f87171', '#facc15', '#4ade80'][i] : '#44403c', on ? 1 : 0, 9);
+  { id: 'breezy-tree', name: 'Tree in the Breeze', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
+    sky(g, '#fef9c3', '#bbf7d0');
+    g.fillStyle = '#86efac'; g.beginPath(); g.ellipse(W / 2, 236, 110, 40, 0, 0, TAU); g.fill();
+    const sway = Math.sin(t * TAU) * .05;
+    g.save(); g.translate(W / 2, 210); g.rotate(sway);
+    g.fillStyle = '#78350f'; g.beginPath(); g.moveTo(-7, 0); g.lineTo(-4, -70); g.lineTo(4, -70); g.lineTo(7, 0); g.fill();
+    [[-22, -86, 30, '#16a34a'], [22, -88, 30, '#22c55e'], [0, -112, 36, '#15803d'], [-8, -80, 24, '#4ade80'], [12, -104, 22, '#4ade80']].forEach(([x, y, r, c]) => {
+      g.fillStyle = c as string; g.beginPath(); g.arc((x as number) + Math.sin(t * TAU + (x as number)) * 2, y as number, r as number, 0, TAU); g.fill();
     });
-    cap(g, i >= 3 ? 'R U N' : '…', 222, 22, '#fca5a5');
-  } },
-  { id: 'group-buy', name: 'Group Buy Is Coming', group: 'popculture', frames: 40, delayMs: 70, draw: (g, t) => {
-    bg(g, '#0c4a6e', '#e0f2fe');
-    for (let i = 0; i < 20; i++) { g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc((rnd(i) * W + Math.sin(t * TAU + i) * 6 + W) % W, ((t + rnd(i + 30)) % 1) * H, 1.5 + rnd(i + 7) * 1.5, 0, TAU); g.fill(); }
-    emo(g, '📦', W / 2, 112, 46, Math.sin(t * TAU) * .05);
-    cap(g, 'GROUP BUY', 40, 24); cap(g, 'IS COMING', 66, 20, '#e0f2fe');
-    cap(g, t > .5 ? `MONTH ${6 + Math.floor((t - .5) * 12)}. STILL COMING.` : 'ANY DAY NOW…', 200, 12, '#fff');
-  } },
-  { id: 'drinking-bird', name: 'Drinking Bird on Y', group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#fef9c3', '#fde047');
-    const ang = Math.sin(t * TAU) * .7, press = ang > .55;
-    key(g, 98, 172, 36, 32, 'Y', '#ffffff', press ? 1 : 0, 15);
-    g.strokeStyle = '#78716c'; g.lineWidth = 3; g.beginPath(); g.moveTo(40, 200); g.lineTo(52, 120); g.lineTo(64, 200); g.stroke();
-    g.save(); g.translate(52, 120); g.rotate(ang); g.strokeStyle = '#38bdf8'; g.lineWidth = 4; g.beginPath(); g.moveTo(0, 30); g.lineTo(0, -40); g.stroke();
-    g.fillStyle = '#ef4444'; g.beginPath(); g.arc(0, 32, 9, 0, TAU); g.fill(); g.restore();
-    emo(g, '🐦', 52 + Math.sin(ang) * 46, 120 - Math.cos(ang) * 46, 22, ang);
-    const ys = Math.floor(t * 8) + 1;
-    txt(g, 'Y'.repeat(Math.min(12, ys)), W / 2, 40, 13, '#78350f', 800, true);
-    cap(g, 'WORK FROM HOME', 222, 15);
-  } },
-  { id: 'one-does-not', name: 'One Does Not Simply', group: 'popculture', frames: 32, delayMs: 70, draw: (g, t) => {
-    bg(g, '#292524', '#57534e');
-    const n = 1 + Math.floor(t * 6);
-    for (let i = 0; i < n; i++) emo(g, '⌨️', W / 2 + (i % 2 ? 8 : -8), 170 - i * 14, 34, (i % 2 ? .08 : -.08));
-    emo(g, '🤌', 26, 100, 26);
-    cap(g, 'ONE DOES NOT SIMPLY', 32, 13); cap(g, 'BUY ONE KEYBOARD', 220, 15, '#fde047');
-  } },
-  { id: 'this-is-the-way', name: 'This Is the Way', group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#44403c', '#a8a29e');
-    const p = bounce(t * 2), y = 70 + p * 40, bump = p > .35 && p < .55;
-    g.fillStyle = '#1c1917'; rr(g, 30, 100, 75, 60, 6); g.fill(); g.fillStyle = '#57534e'; rr(g, 36, 104, 63, 14, 4); g.fill();
-    g.fillStyle = '#b45309'; g.fillRect(W / 2 - 4, y, 8, 50); g.fillRect(W / 2 - 14, y, 28, 8);
-    g.fillStyle = '#e7e5e4'; g.beginPath(); g.moveTo(W / 2 + 4, 118); g.lineTo(W / 2 + 12, 128); g.lineTo(W / 2 + 4, 138); g.fill();
-    if (bump) txt(g, '*bump*', W / 2 + 34, 128, 11, '#fef3c7', 800);
-    cap(g, 'THIS IS THE WAY', 36, 16); cap(g, '(TACTILE)', 206, 20, '#fde047');
-  } },
-  { id: 'pivot', name: 'PIVOT!', group: 'popculture', frames: 24, delayMs: 60, draw: (g, t) => {
-    bg(g, '#fff7ed', '#fb923c');
-    g.fillStyle = '#7c2d12'; g.fillRect(0, 60, 12, 120); g.fillRect(W - 12, 60, 12, 120);
-    g.save(); g.translate(W / 2, 120); g.rotate(Math.sin(t * TAU * 2) * .9);
-    g.fillStyle = '#1f2937'; rr(g, -56, -16, 112, 32, 6); g.fill();
-    g.fillStyle = '#e5e7eb'; for (let r = 0; r < 3; r++) for (let c = 0; c < 10; c++) g.fillRect(-52 + c * 10.5, -12 + r * 9, 8, 6);
     g.restore();
-    const n = 1 + Math.floor(t * 3);
-    cap(g, 'PIVOT' + '!'.repeat(n), 34, 20 + n * 3, '#fff', Math.sin(t * TAU * 4) * .08);
-    cap(g, 'FITTING IT ON THE DESK', 216, 11, '#7c2d12');
+    for (let i = 0; i < 5; i++) { const p = (t + i / 5) % 1; g.save(); g.translate(30 + p * 90 + Math.sin(p * TAU * 2 + i) * 10, 80 + p * 140); g.rotate(p * TAU * 2); g.fillStyle = '#65a30d'; g.beginPath(); g.ellipse(0, 0, 4, 2, 0, 0, TAU); g.fill(); g.restore(); }
   } },
-  { id: 'eternity-later', name: 'One Eternity Later', group: 'popculture', frames: 40, delayMs: 80, draw: (g, t) => {
-    if (t < .55) {
-      bg(g, '#111827', '#374151');
-      txt(g, 'UPDATING FIRMWARE…', W / 2, 96, 11, '#e5e7eb', 700, true);
-      bar(g, 14, 110, W - 28, 10, Math.min(.99, t * 2.4), '#60a5fa');
-      txt(g, `${Math.min(99, Math.floor(t * 240))}%`, W / 2, 134, 11, '#9ca3af', 700, true);
-    } else {
-      g.fillStyle = '#7dd3fc'; g.fillRect(0, 0, W, H);
-      g.save(); g.translate(W / 2, H / 2);
-      for (let i = 0; i < 16; i++) { g.rotate(TAU / 16); g.fillStyle = i % 2 ? '#38bdf8' : '#bae6fd'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-20, -220); g.lineTo(20, -220); g.fill(); }
-      g.restore();
-      const k = ease((t - .55) * 4);
-      cap(g, 'ONE', 90, 20 * k + 1, '#fde047', -.1); cap(g, 'ETERNITY', 120, 24 * k + 1, '#fde047', .05); cap(g, 'LATER', 150, 22 * k + 1, '#fde047', -.05);
-      cap(g, 'FIRMWARE UPDATED', 210, 12);
+  { id: 'sprout', name: 'Little Sprout', group: 'calm', frames: 48, delayMs: 90, draw: (g, t) => {
+    sky(g, '#ecfccb', '#bef264');
+    const sway = Math.sin(t * TAU) * .12;
+    g.fillStyle = '#c2410c'; g.beginPath(); g.moveTo(40, 160); g.lineTo(95, 160); g.lineTo(88, 210); g.lineTo(47, 210); g.fill();
+    g.fillStyle = '#9a3412'; g.fillRect(36, 154, 63, 12);
+    g.save(); g.translate(W / 2, 156); g.rotate(sway);
+    g.strokeStyle = '#4d7c0f'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(-4, -30, 0, -58); g.stroke();
+    leaf(g, 0, -56, -1, .3 + Math.sin(t * TAU * 2) * .1); leaf(g, 0, -56, 1, .3 - Math.sin(t * TAU * 2) * .1);
+    g.fillStyle = '#65a30d'; g.beginPath(); g.ellipse(0, -14, 18, 15, 0, 0, TAU); g.fill();
+    const blink = (t * 4) % 1 > .92;
+    g.fillStyle = '#1a2e05';
+    if (blink) { g.fillRect(-9, -16, 6, 2); g.fillRect(3, -16, 6, 2); }
+    else { g.beginPath(); g.arc(-6, -16, 2.6, 0, TAU); g.arc(6, -16, 2.6, 0, TAU); g.fill(); }
+    g.strokeStyle = '#1a2e05'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, -10, 4, .2, Math.PI - .2); g.stroke();
+    g.fillStyle = 'rgba(244,114,182,.5)'; g.beginPath(); g.arc(-11, -10, 3, 0, TAU); g.arc(11, -10, 3, 0, TAU); g.fill();
+    g.restore();
+    txt(g, 'hello ♡', W / 2, 40, 13, '#3f6212', 700);
+  } },
+  { id: 'rain-window', name: 'Rain on the Window', group: 'calm', frames: 60, delayMs: 80, draw: (g, t) => {
+    sky(g, '#1e293b', '#334155');
+    for (let i = 0; i < 9; i++) glow(g, rnd(i) * W, 60 + rnd(i + 3) * 160, 12 + rnd(i + 6) * 14, `hsla(${30 + rnd(i + 9) * 40},90%,65%,.25)`);
+    for (let i = 0; i < 18; i++) {
+      const x = rnd(i + 20) * W, p = (t * (1 + Math.floor(rnd(i + 40) * 2)) + rnd(i + 60)) % 1, y = p * (H + 20) - 10;
+      g.strokeStyle = 'rgba(203,213,225,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x, y); g.stroke();
+      g.fillStyle = 'rgba(226,232,240,.75)'; g.beginPath(); g.arc(x, y, 2, 0, TAU); g.fill();
+    }
+    g.fillStyle = '#0f172a'; g.fillRect(W / 2 - 2, 0, 4, H); g.fillRect(0, H / 2 - 2, W, 4);
+    emo(g, '☕', 108, 222, 18);
+  } },
+  { id: 'aurora', name: 'Aurora', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
+    sky(g, '#020617', '#0f172a');
+    for (let i = 0; i < 25; i++) { g.fillStyle = `rgba(255,255,255,${.3 + .5 * Math.sin(t * TAU + i)})`; g.fillRect(rnd(i + 3) * W, rnd(i + 70) * 120, 1.2, 1.2); }
+    for (let b = 0; b < 3; b++) {
+      const col = ['74,222,128', '45,212,191', '192,132,252'][b];
+      for (let x = 0; x < W; x += 2) {
+        const y = 60 + b * 18 + Math.sin(x / 18 + t * TAU + b) * 12 + Math.sin(x / 7 - t * TAU) * 3;
+        const gr = g.createLinearGradient(0, y - 40, 0, y + 6); gr.addColorStop(0, `rgba(${col},0)`); gr.addColorStop(1, `rgba(${col},${.35 + .15 * Math.sin(t * TAU + x / 20)})`);
+        g.fillStyle = gr; g.fillRect(x, y - 40, 2, 46);
+      }
+    }
+    g.fillStyle = '#334155'; g.beginPath(); g.moveTo(0, 240); g.lineTo(0, 190); g.lineTo(30, 160); g.lineTo(55, 186); g.lineTo(85, 150); g.lineTo(135, 196); g.lineTo(135, 240); g.fill();
+    g.fillStyle = '#e2e8f0'; g.beginPath(); g.moveTo(85, 150); g.lineTo(74.5, 160.5); g.lineTo(96, 160); g.fill();
+    g.fillStyle = '#1e293b'; g.fillRect(0, 214, W, 26);
+  } },
+  { id: 'campfire', name: 'Campfire', group: 'calm', frames: 40, delayMs: 80, draw: (g, t) => {
+    sky(g, '#0c0a09', '#292524');
+    for (let i = 0; i < 20; i++) { g.fillStyle = `rgba(255,255,255,${.25 + .5 * Math.sin(t * TAU + i * 2)})`; g.fillRect(rnd(i + 8) * W, rnd(i + 31) * 100, 1.2, 1.2); }
+    glow(g, W / 2, 168, 80, `rgba(251,146,60,${.22 + .06 * Math.sin(t * TAU * 3)})`);
+    g.strokeStyle = '#78350f'; g.lineWidth = 7; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(42, 196); g.lineTo(93, 182); g.moveTo(42, 182); g.lineTo(93, 196); g.stroke();
+    for (let i = 0; i < 3; i++) {
+      const h = 46 - i * 12 + Math.sin(t * TAU * 3 + i * 2) * 5, w = 22 - i * 6;
+      g.fillStyle = ['#f97316', '#fbbf24', '#fef3c7'][i];
+      g.beginPath(); g.moveTo(W / 2 - w, 186); g.quadraticCurveTo(W / 2 - w * .8 + Math.sin(t * TAU * 2 + i) * 4, 186 - h * .6, W / 2 + Math.sin(t * TAU * 3 + i) * 3, 186 - h);
+      g.quadraticCurveTo(W / 2 + w * .8 + Math.cos(t * TAU * 2 + i) * 4, 186 - h * .6, W / 2 + w, 186); g.fill();
+    }
+    for (let i = 0; i < 6; i++) { const p = (t * 2 + rnd(i)) % 1; g.fillStyle = `rgba(253,186,116,${1 - p})`; g.fillRect(W / 2 + Math.sin(p * 9 + i) * 14, 150 - p * 90, 1.6, 1.6); }
+  } },
+  { id: 'ripples', name: 'Pond Ripples', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
+    sky(g, '#134e4a', '#0f766e');
+    for (let k = 0; k < 2; k++) {
+      const [cx, cy] = k ? [92, 160] : [44, 90];
+      for (let r = 0; r < 3; r++) {
+        const p = (t + r / 3 + k * .5) % 1;
+        g.strokeStyle = `rgba(204,251,241,${.5 * (1 - p)})`; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy, 6 + p * 40, 3 + p * 18, 0, 0, TAU); g.stroke();
+      }
+    }
+    [[100, 70, 14], [30, 190, 12], [70, 214, 9]].forEach(([x, y, r], i) => {
+      g.fillStyle = '#4ade80'; g.beginPath(); g.moveTo(x, y); g.arc(x, y + Math.sin(t * TAU + i) * 1.5, r, .3, TAU - .1); g.fill();
+    });
+    emo(g, '🌸', 100, 66, 12);
+    const a = t * TAU; emo(g, '🐟', W / 2 + Math.cos(a) * 34, 130 + Math.sin(a) * 50, 16, a + Math.PI / 2, 1, 1, .7);
+  } },
+  { id: 'cherry-blossom', name: 'Cherry Blossoms', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
+    sky(g, '#fdf2f8', '#fbcfe8');
+    g.strokeStyle = '#57534e'; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-5, 40); g.quadraticCurveTo(50, 50, 90, 26); g.moveTo(40, 46); g.lineTo(62, 70); g.stroke();
+    [[20, 40], [48, 36], [70, 30], [88, 22], [60, 70], [34, 50]].forEach(([x, y], i) => {
+      g.fillStyle = i % 2 ? '#f9a8d4' : '#fbcfe8'; g.beginPath(); g.arc(x, y + Math.sin(t * TAU + i) * 1, 9, 0, TAU); g.fill();
+    });
+    for (let i = 0; i < 14; i++) {
+      const p = (t + rnd(i)) % 1, x = (rnd(i + 11) * W + p * 40 + Math.sin(p * TAU * 2 + i) * 10) % W, y = 40 + p * 210;
+      g.save(); g.translate(x, y); g.rotate(p * TAU * 2 + i); g.fillStyle = 'rgba(244,114,182,.85)'; g.beginPath(); g.ellipse(0, 0, 3.5, 2, 0, 0, TAU); g.fill(); g.restore();
     }
   } },
-  { id: 'shall-not-pass', name: 'You Shall Not Pass', group: 'popculture', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#1c1917', '#7f1d1d');
-    for (let i = 0; i < 6; i++) key(g, 12 + i * 22.5, 168, 20, 16, '', '#57534e', 0);
-    key(g, W / 2 + 12, 132, 36, 34, 'Esc', '#f5f5f4', 0, 12);
-    emo(g, '🧙', W / 2 + 12, 92, 30);
-    const x = 10 + Math.min(1, (t % .5) * 3) * 40 - (t % .5 > .33 ? ((t % .5) - .33) * 120 : 0);
-    g.fillStyle = '#fde047'; g.fillRect(x, 130, 6, 18);
-    cap(g, 'YOU SHALL', 30, 20); cap(g, 'NOT PASS', 206, 24, '#fca5a5');
-  } },
-  { id: 'cool-cool', name: 'Cool Cool Cool', group: 'popculture', frames: 40, delayMs: 60, draw: (g, t) => {
-    bg(g, '#0f172a', '#1e40af');
-    const n = Math.floor(ease(t * 1.2) * 27);
-    for (let i = 0; i < n; i++) txt(g, 'COOL', 24 + (i % 3) * 43, 26 + Math.floor(i / 3) * 18, 12, `hsl(${200 + i * 5} 90% 75%)`, 800, true);
-    if (t > .8) cap(g, 'NO DOUBT NO DOUBT', 216, 14, '#fde047');
-    else key(g, W / 2, 210, 44, 30, 'C', '#93c5fd', Math.floor(t * 30) % 2, 13);
+  { id: 'lava-lamp', name: 'Lava Lamp', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
+    g.fillStyle = '#1e1b4b'; g.fillRect(0, 0, W, H);
+    g.save(); g.beginPath(); g.moveTo(48, 30); g.lineTo(87, 30); g.lineTo(104, 196); g.lineTo(31, 196); g.closePath(); g.clip();
+    const gr = g.createLinearGradient(0, 30, 0, 196); gr.addColorStop(0, '#7c3aed'); gr.addColorStop(1, '#db2777'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) {
+      const y = 196 - ((Math.sin(t * TAU + i * 1.3) + 1) / 2) * 160, x = W / 2 + Math.sin(t * TAU * 2 + i * 2) * 14;
+      g.fillStyle = '#fb923c'; g.beginPath(); g.ellipse(x, y, 12 + rnd(i) * 6, 14 + Math.sin(t * TAU + i) * 4, 0, 0, TAU); g.fill();
+    }
+    g.restore();
+    g.fillStyle = '#94a3b8'; g.beginPath(); g.moveTo(52, 14); g.lineTo(83, 14); g.lineTo(87, 30); g.lineTo(48, 30); g.fill();
+    g.beginPath(); g.moveTo(31, 196); g.lineTo(104, 196); g.lineTo(92, 226); g.lineTo(43, 226); g.fill();
   } },
 ];
 
