@@ -207,8 +207,8 @@ export function SideLight({ transport }: { transport: Transport }) {
         <div class="row"><span class="spacer" /><button class="primary" disabled={busy} onClick={sendLook}>Send to side lights</button></div>
       </div>
 
-      <p class="muted small">On the keyboard: <kbd>Fn</kbd> + <kbd>/</kbd> colour, <kbd>Fn</kbd> + <kbd>Right Shift</kbd> effect,
-        <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
+      <p class="muted small">The lights have 5 effects, and On always starts at effect 1. On the keyboard: <kbd>Fn</kbd> + <kbd>Right Shift</kbd> next effect,
+        <kbd>Fn</kbd> + <kbd>/</kbd> colour (only in effect 3), <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
     </section>
   );
 }
