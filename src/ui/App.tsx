@@ -292,7 +292,7 @@ export function App() {
           </>}
         </div>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. an unofficial project, not made or endorsed by AULA. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then

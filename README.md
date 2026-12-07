@@ -15,7 +15,7 @@
 
 Keyboard Web Driver configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
 
-It's an unofficial project and isn't affiliated with AULA. Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
+It's an unofficial project and isn't affiliated with AULA. It was built with AI assistance ([details](#credits-and-license)). Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
 
 ## Quick start
 
