@@ -1,5 +1,5 @@
 import type { Transport } from '../transport/types';
-import { runUsb, usbCmd } from '../protocol/s75pro/session';
+import { PartialWriteError, runUsb, usbCmd } from '../protocol/s75pro/session';
 import { CHUNK, screenHeader } from '../protocol/s75pro/screen';
 
 /**
@@ -13,13 +13,18 @@ export async function uploadScreen(control: Transport, screen: HIDDevice, image:
   if (!screen.opened) await screen.open();
 
   await runUsb(control, [{ bytes: usbCmd(0x18) }, { bytes: screenHeader(chunks) }]);
-  for (let i = 0; i < chunks; i++) {
-    const ack = nextInput(screen, 300);
-    await screen.sendReport(0, image.slice(i * CHUNK, (i + 1) * CHUNK));
-    await ack; // the keyboard may or may not answer; pacing only
-    onProgress?.(i + 1, chunks);
+  // From here until save, a failure (e.g. the cable pulled) leaves the upload half done.
+  try {
+    for (let i = 0; i < chunks; i++) {
+      const ack = nextInput(screen, 300);
+      await screen.sendReport(0, image.slice(i * CHUNK, (i + 1) * CHUNK));
+      await ack; // the keyboard may or may not answer; pacing only
+      onProgress?.(i + 1, chunks);
+    }
+    await runUsb(control, [{ bytes: usbCmd(0x02) }]);
+  } catch (e) {
+    throw e instanceof PartialWriteError ? e : new PartialWriteError(e);
   }
-  await runUsb(control, [{ bytes: usbCmd(0x02) }]);
 }
 
 function nextInput(dev: HIDDevice, ms: number): Promise<void> {
