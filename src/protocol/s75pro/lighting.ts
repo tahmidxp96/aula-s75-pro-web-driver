@@ -43,13 +43,17 @@ export const hexColor = ([r, g, b]: number[]) => '#' + [r, g, b].map((c) => c.to
 export const parseColor = (h: string): [number, number, number] =>
   [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) || 0) as [number, number, number];
 
-// ── Side lights (experimental) ──
+// ── Side and bottom lights (experimental) ──
+// The S75 Pro has two separate light zones besides the keys: the light bar (its mode is
+// switched with Fn + Z, and no command for it is known) and the side/bottom lights (Fn + /
+// colour, Fn + Right Shift effect, Fn + Right Alt brightness, Fn + Right Ctrl speed).
+// The command below reaches the side/bottom lights.
 // Same lighting command as the main backlight, with the side light code in byte 0 and
 // the rest zero. Bytes match open-aula's working implementation
 // (github.com/paulcoding810/open-aula, web/protocols/aula04.js setBarLight).
 // AULA's driver names codes 0x20-0x29 as colours, but tested on a real S75 Pro
 // (2026-12), 0x24 turns the side lights off and 0x20-0x23 all just turn them back on,
-// restarting the bar's own effect cycle (the one Fn + Z steps through). 0x25-0x29 do
+// restarting their current effect. 0x25-0x29 do
 // nothing (open-aula's test). So the only real choices are on and off.
 export interface SideMode { code: number; name: string }
 export const SIDE_MODES: SideMode[] = [

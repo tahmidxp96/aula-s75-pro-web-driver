@@ -29,7 +29,7 @@ No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
 
 | Section | What it does |
 |---|---|
-| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. An experimental **Side lights** card turns the side light bar on or off. The keyboard picks the bar's effects and colours itself, so those stay on the Fn shortcuts. The light bar shortcuts (<kbd>Fn</kbd> + <kbd>Z</kbd> and others) are listed in the Guide. |
+| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. An experimental **Side and bottom lights** card turns those lights on or off; their colour, effect, brightness and speed stay on the keyboard's Fn shortcuts. The light bar is separate: <kbd>Fn</kbd> + <kbd>Z</kbd> switches its mode, and the page can't control it. The Guide lists all these shortcuts. |
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |

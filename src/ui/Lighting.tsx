@@ -132,7 +132,7 @@ export function Lighting({ transport }: { transport: Transport }) {
 }
 
 /**
- * Experimental side light control. AULA's own driver hides this for the S75 Pro; the
+ * Experimental side and bottom light control. AULA's own driver hides this for the S75 Pro; the
  * codes come from reverse engineering and are labelled by what the keyboard shows.
  */
 export function SideLight({ transport }: { transport: Transport }) {
@@ -149,21 +149,21 @@ export function SideLight({ transport }: { transport: Transport }) {
       setMsg('Sent.');
     } catch (e) {
       const m = (e as Error).message;
-      setMsg(dongle && m.startsWith('No reply') ? 'Sent, but the receiver didn\'t confirm. Check the side lights.' : 'Failed: ' + m);
+      setMsg(dongle && m.startsWith('No reply') ? 'Sent, but the receiver didn\'t confirm. Check the side and bottom lights.' : 'Failed: ' + m);
     } finally { setBusy(false); }
   };
 
   return (
     <section class="card">
       <header class="row">
-        <h2>Side lights</h2>
-        <Tip>AULA's own app hides this setting for the S75 Pro. The keyboard only accepts on and off from a computer; it picks effects and colours for the bar itself.</Tip>
+        <h2>Side and bottom lights</h2>
+        <Tip>AULA's own app hides this setting for the S75 Pro. From a computer the keyboard only accepts on and off; effects and colours are set on the keyboard.</Tip>
         <span class="badge" title="Codes come from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
-      <p class="muted small">Turns the side light bar on or off. On restarts the bar's current effect cycle. To choose effects and colours, use the keyboard:
-        <kbd>Fn</kbd> + <kbd>Z</kbd> ambient mode, <kbd>Fn</kbd> + <kbd>/</kbd> colour, <kbd>Fn</kbd> + <kbd>Right Shift</kbd> mode,
-        <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
-      <div class="side-modes" role="radiogroup" aria-label="Side lights">
+      <p class="muted small">Turns the lights along the sides and bottom of the case on or off. On restarts their current effect. To change them on the keyboard:
+        <kbd>Fn</kbd> + <kbd>/</kbd> colour, <kbd>Fn</kbd> + <kbd>Right Shift</kbd> effect, <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
+      <p class="muted small">The light bar is a separate light. <kbd>Fn</kbd> + <kbd>Z</kbd> switches its mode; the page can't control it.</p>
+      <div class="side-modes" role="radiogroup" aria-label="Side and bottom lights">
         {SIDE_MODES.map((m) => (
           <button key={m.code} role="radio" aria-checked={sent === m.code} class={sent === m.code ? 'sel' : ''} disabled={busy} onClick={() => send(m.code)}>
             <b>{m.name}</b>
