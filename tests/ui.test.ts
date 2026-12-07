@@ -26,9 +26,9 @@ describe('dithered palette', () => {
 });
 
 describe('samples', () => {
-  it('has 40 uniquely named samples within screen limits', () => {
-    expect(SAMPLES).toHaveLength(40);
-    expect(new Set(SAMPLES.map((s) => s.id)).size).toBe(40);
+  it('has 60 uniquely named samples within screen limits', () => {
+    expect(SAMPLES).toHaveLength(60);
+    expect(new Set(SAMPLES.map((s) => s.id)).size).toBe(60);
     for (const s of SAMPLES) { expect(s.frames).toBeLessThanOrEqual(141); expect(s.delayMs).toBeLessThanOrEqual(510); }
   });
 });
