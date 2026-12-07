@@ -1,0 +1,128 @@
+import { useState } from 'preact/hooks';
+import type { Transport } from '../transport/types';
+import { S75PRO } from '../devices/layouts/s75pro';
+import { KeyboardView } from './KeyboardView';
+import { ColorField } from './ColorField';
+import { runUsb } from '../protocol/s75pro/session';
+import {
+  DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, hexColor, parseColor, usbLightingPackets, type Lighting as L,
+} from '../protocol/s75pro/lighting';
+
+const KEY = 'kbwd.lighting';
+const load = (): L => { try { return { ...DEFAULT_LIGHTING, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return DEFAULT_LIGHTING; } };
+const save = (l: L) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} };
+
+// How each firmware effect is suggested on screen. An approximation: the point is to
+// see colour, brightness, speed and direction change before anything is sent.
+const FAMILY: Record<number, string> = {
+  0: 'off', 1: 'static', 2: 'react', 3: 'react', 4: 'sparkle', 5: 'sparkle', 6: 'spectrum', 7: 'breath', 8: 'spectrum',
+  9: 'radial', 10: 'wave', 11: 'wave', 12: 'spectrum', 13: 'radial', 14: 'wave', 15: 'radial', 16: 'wave', 17: 'breath', 18: 'wave', 19: 'wave',
+};
+// The keyboard's built-in colours (Fn + Tab / knob → Light Color), so app and keyboard agree.
+const PRESETS: [string, string][] = [['#ff0000', 'Red'], ['#ff8000', 'Orange'], ['#ffff00', 'Yellow'], ['#00ff00', 'Green'],
+  ['#00ffff', 'Cyan'], ['#0000ff', 'Blue'], ['#8000ff', 'Purple'], ['#ffffff', 'White']];
+const hash = (n: number) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1;
+
+function Preview({ l }: { l: L }) {
+  const fam = FAMILY[l.mode] ?? 'static';
+  const rainbow = l.rainbow || l.mode === 6 || l.mode === 12;
+  const dur = (0.8 + (LIGHT_MAX - l.speed) * 0.5).toFixed(2);
+  const vars = (_: unknown, x: number, y: number) => {
+    const p = [x, 1 - x, y, 1 - y][l.direction] ?? x;
+    const r = Math.hypot(x - .5, (y - .5) * .4) * 1.6;
+    return `--x:${x.toFixed(3)};--p:${p.toFixed(3)};--r:${r.toFixed(3)};--n:${hash(x * 97 + y * 13).toFixed(3)}`;
+  };
+  return (
+    <figure class={`deck ${fam}${rainbow ? ' rainbow' : ''}`} aria-hidden="true"
+      style={`--lc:${hexColor(l.color)};--lb:${(0.25 + 0.75 * l.brightness / LIGHT_MAX).toFixed(2)};--dur:${dur}s`}>
+      <KeyboardView layout={S75PRO} varsFor={vars} />
+    </figure>
+  );
+}
+
+export function Lighting({ transport }: { transport: Transport }) {
+  const [l, setL] = useState<L>(load);
+  const [msg, setMsg] = useState('');
+  const [busy, setBusy] = useState(false);
+  const set = (p: Partial<L>) => setL((x) => ({ ...x, ...p }));
+  const off = l.mode === 0;
+  const dongle = transport.kind === 'dongle';
+
+  const apply = async () => {
+    setBusy(true); setMsg('Sending…');
+    try {
+      if (dongle) await transport.request(dongleLightingFrame(l));
+      else await runUsb(transport, usbLightingPackets(l));
+      save(l);
+      setMsg('Applied.');
+    } catch (e) {
+      const m = (e as Error).message;
+      setMsg(dongle && m.startsWith('No reply')
+        ? 'Sent, but the receiver didn\'t confirm. Check the keyboard; if nothing changed, try again over USB.'
+        : 'Failed: ' + m);
+    } finally { setBusy(false); }
+  };
+
+  const slider = (label: string, k: 'brightness' | 'speed') => (
+    <label class="field">
+      <span>{label} <b>{l[k]}</b>/{LIGHT_MAX}</span>
+      <input type="range" min={0} max={LIGHT_MAX} value={l[k]} disabled={off}
+        onInput={(e) => set({ [k]: Number((e.target as HTMLInputElement).value) })} />
+    </label>
+  );
+
+  return (
+    <section class="card">
+      <header class="row">
+        <h2>Lighting</h2>
+      </header>
+      <p class="muted small">The keyboard can't report its current lighting, so this shows what you last applied from this browser.</p>
+      <Preview l={l} />
+      <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}</span><span>Approximate; nothing is sent until you apply.</span></p>
+
+      <div class="effects" role="radiogroup" aria-label="Effect">
+        {EFFECTS.map((e) => (
+          <button key={e.id} role="radio" aria-checked={l.mode === e.id} class={l.mode === e.id ? 'sel' : ''}
+            onClick={() => set({ mode: e.id })}>{e.name}</button>
+        ))}
+      </div>
+
+      <div class="controls">
+        <div class="field">
+          <span>Colour</span>
+          <span class="row wrap">
+            <ColorField label="Colour" value={hexColor(l.color)} disabled={off || l.rainbow} onChange={(h) => set({ color: parseColor(h) })} />
+            <label class="check small"><input type="checkbox" role="switch" checked={l.rainbow} disabled={off}
+              onChange={(e) => set({ rainbow: (e.target as HTMLInputElement).checked })} /> Rainbow</label>
+          </span>
+        </div>
+        <div class="field"><span>Keyboard colours</span>
+          <span class="swatches">
+            <button class={`swatch rgb${l.rainbow ? ' on' : ''}`} aria-label="RGB (rainbow)" title="RGB (rainbow)" aria-pressed={l.rainbow}
+              disabled={off} onClick={() => set({ rainbow: true })} />
+            {PRESETS.map(([h, name]) => (
+              <button key={h} class={`swatch${hexColor(l.color) === h && !l.rainbow ? ' on' : ''}`} style={`--sw:${h}`} aria-label={name} title={name}
+                aria-pressed={hexColor(l.color) === h && !l.rainbow} disabled={off} onClick={() => set({ color: parseColor(h), rainbow: false })} />
+            ))}
+          </span>
+        </div>
+        {slider('Brightness', 'brightness')}
+        {slider('Speed', 'speed')}
+        <label class="field">
+          <span>Direction</span>
+          <select value={l.direction} disabled={off} onChange={(e) => set({ direction: Number((e.target as HTMLSelectElement).value) })}>
+            {DIRECTIONS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+          </select>
+        </label>
+      </div>
+      <p class="muted small">Not every effect uses every setting (for example, Static ignores speed and direction).</p>
+
+      <div class="row">
+        <button onClick={() => setL(DEFAULT_LIGHTING)}>Reset form</button>
+        <span class="spacer" />
+        <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
+      </div>
+      {msg && <p>{msg}</p>}
+    </section>
+  );
+}

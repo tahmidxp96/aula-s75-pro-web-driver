@@ -1,0 +1,269 @@
+import { Fragment } from 'preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { onWakeWait } from '../core/wake';
+import { setUploader } from '../headless';
+import { uploadScreen } from '../core/screen';
+import { screenImage } from '../protocol/s75pro/screen';
+import { StatusPills } from './StatusPills';
+import { ThemeToggle } from './ThemeToggle';
+import { hidSupported, toConnected, withScreen, requestAnyDevice, requestKeyboard, restoreKeyboard, type Connected } from '../core/hid';
+import { MockTransport } from '../transport/mock';
+import type { LogEntry, Transport, TransportKind } from '../transport/types';
+import { toHex } from '../util/hex';
+import { Actions } from './Actions';
+import { Console } from './Console';
+import { DeviceInfo } from './DeviceInfo';
+import { Log } from './Log';
+import { Lighting } from './Lighting';
+import { Keymap } from './Keymap';
+import { Macros } from './Macros';
+import { Settings } from './Settings';
+import { Screen } from './Screen';
+import { Platform, PlatformHelp } from './Platform';
+import { getOS } from '../core/platform';
+import { Diagnostics } from './Diagnostics';
+import { Guide } from './Guide';
+import { Icon } from './icons';
+import { getAutoClock, syncClock } from '../core/clock';
+
+const TABS = [
+  { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, colour, brightness and speed, previewed live.' },
+  { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Remap any key on the base and Fn layers.' },
+  { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record key sequences and bind them to keys.' },
+  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Layout, system keys, sleep and clock.' },
+  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: true, sub: 'Put any GIF or picture on the 135 × 240 display.' },
+  { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'Every shortcut from the manual, plus pairing steps.' },
+  { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Test every switch, rollover and chatter.' },
+  { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help, device details, raw console and log.' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+const TAB_KEY = 'kbwd.tab';
+const loadTab = (): Tab => {
+  try { const t = localStorage.getItem(TAB_KEY); return TABS.some((x) => x.id === t) ? (t as Tab) : 'lighting'; } catch { return 'lighting'; }
+};
+
+const MAX_LOG = 500;
+
+export function App() {
+  const supported = hidSupported();
+  const [conn, setConn] = useState<{ transport: Transport; device?: HIDDevice; label: string; screen?: HIDDevice } | null>(null);
+  const [inspect, setInspect] = useState<HIDDevice | null>(null);
+  const [log, setLog] = useState<LogEntry[]>([]);
+  const [err, setErr] = useState('');
+  const [tab, setTabState] = useState<Tab>(loadTab);
+  const setTab = (t: Tab) => { setTabState(t); try { localStorage.setItem(TAB_KEY, t); } catch {} };
+
+  const push = (e: LogEntry) => setLog((l) => [...l.slice(-MAX_LOG + 1), e]);
+  const info = (text: string, dir: LogEntry['dir'] = 'info') => push({ t: Date.now(), dir, text });
+
+  const [waking, setWaking] = useState(false);
+  const connRef = useRef(conn);
+  connRef.current = conn;
+
+  // Expose upload to the headless API while a USB keyboard with screen access is connected.
+  useEffect(() => {
+    const c = conn;
+    setUploader(c?.screen && c.transport.kind === 'usb'
+      ? (frames, onProgress) => uploadScreen(c.transport, c.screen!, screenImage(frames), onProgress)
+      : null);
+  }, [conn]);
+
+  const attach = async (transport: Transport, label: string, device?: HIDDevice, screen?: HIDDevice) => {
+    await connRef.current?.transport.close();
+    transport.onLog(push);
+    await transport.open();
+    setConn({ transport, device, label, screen });
+    info(`Connected: ${label}`);
+    if (getAutoClock()) {
+      syncClock(transport, new Date(), true)
+        .then((d) => info(`Clock set to ${d.toLocaleTimeString()}`))
+        .catch((e) => info(`Couldn't set the clock: ${(e as Error).message}`, 'error'));
+    }
+  };
+
+  const fromHid = async (c: Connected | null, quiet = false) => {
+    if (!c) {
+      if (!quiet) setErr('No supported keyboard selected. If no device picker appeared, this browser (for example an in-app or embedded browser) can\'t grant device access: open the page in desktop Chrome or Edge. Otherwise use "Inspect any HID device" to see what your keyboard exposes.');
+      return;
+    }
+    await attach(c.transport, c.model.name, c.device, c.screen);
+  };
+
+  const guard = (fn: () => Promise<void>) => async () => {
+    setErr('');
+    try { await fn(); } catch (e) {
+      if ((e as DOMException).name === 'NotFoundError') return;
+      const m = (e as Error).message;
+      const hint = /open/i.test(m)
+        ? getOS() === 'linux' ? ' On Linux this usually means the permission rule is missing: see Advanced → Setup.'
+          : getOS() === 'windows' ? ' Quit AULA\'s own app if it is running, then try again.' : ''
+        : '';
+      setErr(m + hint);
+    }
+  };
+
+  const describeDev = (d: HIDDevice) =>
+    `${d.productName || '?'} ${d.vendorId.toString(16).padStart(4, '0')}:${d.productId.toString(16).padStart(4, '0')} ` +
+    `[${d.collections.map((c) => `${(c.usagePage ?? 0).toString(16)}/${(c.usage ?? 0).toString(16)}`).join(', ')}]` +
+    (d.opened ? ' (open)' : '');
+
+  const connect = guard(async () => {
+    try {
+      const { conn: c, devices } = await requestKeyboard();
+      if (!devices.length) return; // picker cancelled
+      info(`Picked: ${devices.map(describeDev).join(' · ')}`);
+      await fromHid(c);
+    } catch (e) {
+      if ((e as DOMException).name !== 'NotFoundError') info(`Connect failed: ${(e as Error).message}`, 'error');
+      throw e;
+    }
+  });
+  const mock = (k: TransportKind) => guard(async () => { const t = new MockTransport(k); await attach(t, t.name); });
+  const disconnect = guard(async () => { await conn?.transport.close(); setConn(null); info('Disconnected'); });
+
+  const inspectAny = guard(async () => {
+    const [d] = await requestAnyDevice();
+    if (!d) return;
+    info(`Inspecting ${describeDev(d)}`);
+    if (!d.opened) await d.open().catch((e) => info(`Couldn't open for listening: ${(e as Error).message}`, 'error'));
+    d.oninputreport = (e) => push({ t: Date.now(), dir: 'in', text: `[inspect report ${e.reportId}] ${toHex(new Uint8Array(e.data.buffer, e.data.byteOffset, e.data.byteLength))}` });
+    setInspect(d);
+  });
+
+  useEffect(() => {
+    if (!supported) return;
+    navigator.hid.getDevices().then((ds) => {
+      info(ds.length ? `Authorised devices: ${ds.map(describeDev).join(' · ')}` : 'No devices authorised yet. Click Connect keyboard.');
+    });
+    restoreKeyboard()
+      .then((c) => fromHid(c, true))
+      .catch((e) => info(`Auto-reconnect failed: ${(e as Error).message}`, 'error'));
+    const onDisc = (e: HIDConnectionEvent) => {
+      setConn((c) => (c?.device === e.device ? (info('Keyboard unplugged', 'error'), null) : c));
+      setInspect((d) => (d === e.device ? null : d));
+    };
+    // Plugging in the cable or receiver again reconnects without a click.
+    const onConn = (e: HIDConnectionEvent) => {
+      if (connRef.current) return;
+      const c = toConnected(e.device);
+      if (c) withScreen(c).then((x) => fromHid(x, true)).catch((err) => info(`Auto-connect failed: ${(err as Error).message}`, 'error'));
+    };
+    const offWake = onWakeWait(setWaking);
+    navigator.hid.addEventListener('disconnect', onDisc);
+    navigator.hid.addEventListener('connect', onConn);
+    return () => {
+      offWake();
+      navigator.hid.removeEventListener('disconnect', onDisc);
+      navigator.hid.removeEventListener('connect', onConn);
+    };
+  }, []);
+
+  const cur = TABS.find((t) => t.id === tab)!;
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  // Arrow keys move between tabs (roving tabindex), as in a native sidebar.
+  const onTabKey = (e: KeyboardEvent) => {
+    const i = TABS.findIndex((t) => t.id === tab);
+    const n = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    const next = TABS[(n + TABS.length) % TABS.length].id;
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  };
+  // Keep the selected tab visible in the scrolling bottom tab bar.
+  useEffect(() => { tabRefs.current[tab]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [tab]);
+  const osName = getOS() === 'mac' ? 'macOS' : getOS() === 'linux' ? 'Linux' : 'Windows';
+
+  return (
+    <div class="app">
+      <aside class="side" aria-label="Sections">
+        <div class="brand">
+          <span class="logo" aria-hidden="true"><Icon name="keyboard" size={20} /></span>
+          <h1>kb<br />web<br />driver</h1>
+        </div>
+        <nav role="tablist" aria-label="Sections" aria-orientation="vertical" onKeyDown={onTabKey}>
+          {TABS.map((t, i) => (
+            <Fragment key={t.id}>
+              {i === 5 && <div class="sep" role="presentation" />}
+              <button id={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls="panel"
+                tabIndex={tab === t.id ? 0 : -1} ref={(el) => { tabRefs.current[t.id] = el; }}
+                onClick={() => setTab(t.id)} class={`el${t.needsKeyboard && !conn ? ' dim' : ''}`}>
+                <span class="el-n" aria-hidden="true">{i + 1}</span>
+                <span class="el-s" aria-hidden="true">{t.sym}</span>
+                <span class="el-l">{t.label}</span>
+              </button>
+            </Fragment>
+          ))}
+        </nav>
+      </aside>
+
+      <header class="bar">
+        <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
+        <span class="spacer" />
+        <ThemeToggle />
+        {conn
+          ? <button onClick={disconnect}>Disconnect</button>
+          : <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
+      </header>
+
+      <main class="content">
+        {!supported && <p class="banner" role="note">This browser has no WebHID, so it can't talk to the keyboard. Open this page in desktop Chrome, Edge or Opera. You can still explore with a mock keyboard.</p>}
+        {err && <div class="notice" role="alert"><span>{err}</span><button class="x" aria-label="Dismiss" onClick={() => setErr('')}>✕</button></div>}
+
+        <div class="panel" key={tab} id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} data-tab={tab}>
+          <div class="page-head">
+            <span class="el-big" aria-hidden="true"><span class="el-n">{TABS.indexOf(cur) + 1}</span>{cur.sym}</span>
+            <div><h2 class="page-title">{cur.label}</h2><p class="muted">{cur.sub}</p></div>
+          </div>
+          {cur.needsKeyboard && !conn ? (
+            <section class="card empty">
+              <div class="hero-kb" aria-hidden="true"><Icon name="keyboard" size={56} /></div>
+              <h3>Connect your keyboard</h3>
+              <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard to change its {cur.label.toLowerCase()}. Bluetooth can't be configured from a browser.</p>
+              <div class="row wrap" style="justify-content:center">
+                <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
+                <button onClick={mock('usb')}>Try Mock USB</button>
+                <button onClick={mock('dongle')}>Try Mock 2.4 GHz</button>
+              </div>
+            </section>
+          ) : conn && (
+            <>
+              {tab === 'lighting' && <Lighting key={conn.label} transport={conn.transport} />}
+              {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
+              {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} />}
+              {tab === 'screen' && <Screen key={conn.label} transport={conn.transport} screen={conn.screen} onGrant={connect} />}
+              {tab === 'settings' && <>
+                <Platform transport={conn.transport} />
+                <Settings key={conn.label} transport={conn.transport} />
+                <Actions transport={conn.transport} />
+              </>}
+            </>
+          )}
+
+          {tab === 'guide' && <Guide />}
+          {tab === 'diagnostics' && <Diagnostics connection={conn?.transport.kind} />}
+
+          {tab === 'advanced' && <>
+            <section class="card"><h2>Setup for {osName}</h2><PlatformHelp os={getOS()} /></section>
+            {conn?.device && <section class="card"><h2>Device</h2><DeviceInfo device={conn.device} /></section>}
+            {conn && <Console key={conn.label} transport={conn.transport} />}
+            <section class="card">
+              <header class="row">
+                <h2>Inspect Any HID Device</h2>
+                <span class="spacer" />
+                <button onClick={inspectAny} disabled={!supported}>Choose Device…</button>
+              </header>
+              <p class="muted small">Lists every HID device on this computer (trackpad, built-in keyboard, each interface of the receiver…),
+                shows its collections and logs input reports. Read-only; it doesn't connect or send anything.</p>
+              {inspect && <DeviceInfo device={inspect} />}
+            </section>
+            <Log entries={log} onClear={() => setLog([])} />
+          </>}
+        </div>
+        <p class="foot">runs entirely in your browser. only GIPHY search and links you paste use the network.</p>
+      </main>
+
+      {waking && <p class="toast" role="status"><span class="spinner" />The keyboard seems to be asleep. Press any key on it to continue.</p>}
+    </div>
+  );
+}

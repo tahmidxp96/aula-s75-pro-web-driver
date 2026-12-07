@@ -1,0 +1,39 @@
+import { useState } from 'preact/hooks';
+import type { Transport } from '../transport/types';
+import { dongleBatteryFrame } from '../protocol/s75pro/clock';
+import { getAutoClock, setAutoClock, syncClock } from '../core/clock';
+
+export function Actions({ transport }: { transport: Transport }) {
+  const [msg, setMsg] = useState('');
+  const [auto, setAuto] = useState(getAutoClock);
+  const run = (fn: () => Promise<string>) => async () => {
+    setMsg('Working…');
+    try { setMsg(await fn()); } catch (e) { setMsg('Failed: ' + (e as Error).message); }
+  };
+
+  const sync = run(async () => {
+    const now = await syncClock(transport);
+    return `Clock set to ${now.toLocaleString()}`;
+  });
+
+  const battery = run(async () => {
+    const r = await transport.request(dongleBatteryFrame());
+    return r[3] ? `Battery: ${r[3]}%` : 'Battery: no reading (0 can mean unknown)';
+  });
+
+  return (
+    <section class="card">
+      <h2>Clock &amp; battery</h2>
+      <p class="muted small">Sets the clock on the keyboard's screen. Turning the keyboard's power switch off resets it, so it's set automatically each time the keyboard connects. Battery is only reported over the 2.4 GHz receiver.</p>
+      <label class="check" style="margin:12px 0">
+        <input type="checkbox" role="switch" checked={auto} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setAuto(v); setAutoClock(v); }} />
+        <span>Set clock automatically when the keyboard connects</span>
+      </label>
+      <div class="row">
+        <button onClick={sync}>Sync Clock Now</button>
+        {transport.kind === 'dongle' && <button onClick={battery}>Read battery</button>}
+      </div>
+      {msg && <p>{msg}</p>}
+    </section>
+  );
+}
