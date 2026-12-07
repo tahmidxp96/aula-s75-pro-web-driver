@@ -63,12 +63,35 @@ export function usbMacroPackets(ms: Macro[]): Packet[] {
   ];
 }
 
-/** Collapses a recording: merges adjacent delays and drops leading/trailing delays. */
-export function tidy(steps: Step[]): Step[] {
-  const out: Step[] = [];
+/** Keys a macro presses but never releases, and releases of keys it never pressed. */
+export function unbalanced(steps: Step[]): { held: number[]; orphanUps: number } {
+  const down = new Set<number>(); let orphanUps = 0;
   for (const s of steps) {
+    if (s.t === 'down') down.add(s.hid);
+    else if (s.t === 'up') { if (down.has(s.hid)) down.delete(s.hid); else orphanUps++; }
+  }
+  return { held: [...down], orphanUps };
+}
+
+/**
+ * Cleans a recording so it is safe to play: drops releases of keys it never pressed
+ * (e.g. the Enter that started recording), releases any key still held at the end
+ * (otherwise the keyboard would keep it pressed after the macro), merges adjacent
+ * delays and drops leading/trailing delays.
+ */
+export function tidy(steps: Step[]): Step[] {
+  const down = new Set<number>(), kept: Step[] = [];
+  for (const s of steps) {
+    if (s.t === 'up' && !down.has(s.hid)) continue;
+    if (s.t === 'down') { if (down.has(s.hid)) continue; down.add(s.hid); }
+    if (s.t === 'up') down.delete(s.hid);
+    kept.push(s);
+  }
+  for (const hid of [...down].reverse()) kept.push({ t: 'delay', ms: MIN_DELAY }, { t: 'up', hid });
+  const out: Step[] = [];
+  for (const s of kept) {
     const last = out[out.length - 1];
-    if (s.t === 'delay' && last?.t === 'delay') last.ms += s.ms;
+    if (s.t === 'delay' && last?.t === 'delay') last.ms = Math.min(MAX_DELAY, last.ms + s.ms);
     else out.push({ ...s });
   }
   while (out[0]?.t === 'delay') out.shift();

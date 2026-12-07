@@ -377,6 +377,11 @@ button.key:hover:not(:disabled) { border-color: var(--ink); }
 .macro-list button.sel { border: 1.5px solid var(--accent); color: var(--accent); font-weight: 700; }
 .steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 4px; max-height: 320px; overflow: auto; }
 .steps li { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); }
+input.text.macro-name { flex: 1 1 100%; min-width: 0; }
+.banner.rec { border-color: var(--accent); color: var(--accent); }
+.issues { margin: 10px 0 0; padding-left: 18px; color: var(--accent); display: grid; gap: 2px; }
+.err-text { color: var(--accent); font-weight: 700; }
+.steps li { gap: 6px; }
 .steps li.delay { color: var(--secondary); border-style: dashed; }
 .steps input { min-height: 0; width: 76px; padding: 2px; }
 

@@ -2,9 +2,12 @@ import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { byCode, kbLabel } from '../protocol/keycodes';
-import { MACRO_CAPACITY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, usbMacroPackets, type Macro, type Step } from '../protocol/s75pro/macros';
+import { MACRO_CAPACITY, MAX_DELAY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, unbalanced, usbMacroPackets, type Macro, type Step } from '../protocol/s75pro/macros';
 import { runUsb } from '../protocol/s75pro/session';
 import { loadMacros, saveMacros } from './storage';
+
+/** True when the step after i isn't already a delay (so offering “+⏱” makes sense). */
+const nextIsKey = (steps: Step[], i: number) => steps[i + 1]?.t !== 'delay' && i < steps.length - 1;
 
 export function Macros({ transport, onBind }: { transport: Transport; onBind?: () => void }) {
   const [macros, setMacrosState] = useState<Macro[]>(loadMacros);
@@ -57,10 +60,24 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
 
   const write = async () => {
     setBusy(true); setMsg('Writing…');
-    try { await runUsb(transport, usbMacroPackets(macros)); setMsg('Macros written. Now bind them to keys.'); }
+    try { const clean = macros.map((m) => ({ ...m, steps: tidy(m.steps) })); setMacros(clean); await runUsb(transport, usbMacroPackets(clean)); setMsg('Macros written. Now bind them to keys.'); }
     catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
+
+  const over = used > MACRO_CAPACITY;
+  // Problems worth fixing before writing; held keys are released automatically on write.
+  const issues = macros.flatMap((m, i) => {
+    const out: string[] = [], u = unbalanced(m.steps);
+    if (!m.steps.length) out.push(`M${i + 1} is empty, so its key will do nothing.`);
+    if (u.held.length) out.push(`M${i + 1} presses ${u.held.map(kbLabel).join(', ')} without releasing; a release is added when you write.`);
+    if (u.orphanUps) out.push(`M${i + 1} has ${u.orphanUps} release${u.orphanUps > 1 ? 's' : ''} of keys it never pressed; ${u.orphanUps > 1 ? 'they are' : 'it is'} dropped when you write.`);
+    return out;
+  });
+  const blocked = dongle ? 'Writing macros needs the USB cable.' : recording ? 'Stop recording first.'
+    : over ? `Too big: ${used - MACRO_CAPACITY} bytes over. Shorten or delete a macro.` : !macros.length ? 'Create a macro first.' : '';
+  const setDelay = (i: number, v: number) => update(cur.steps.map((x, j) => (j === i ? { t: 'delay', ms: Math.min(MAX_DELAY, Math.max(MIN_DELAY, Math.round(v) || MIN_DELAY)) } : x)));
+  const addDelayAfter = (i: number) => update([...cur.steps.slice(0, i + 1), { t: 'delay', ms: 50 }, ...cur.steps.slice(i + 1)]);
 
   const stepLabel = (s: Step) => (s.t === 'delay' ? '' : `${s.t === 'down' ? '↓' : '↑'} ${kbLabel(s.hid)}`);
 
@@ -70,7 +87,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
         <h2>Macros</h2>
         <span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span>
         <span class="spacer" />
-        <span class="muted small">{used} / {MACRO_CAPACITY} bytes · {macros.length}/{MAX_MACROS}</span>
+        <span class={`small ${over ? 'err-text' : 'muted'}`}>{used.toLocaleString()} / {MACRO_CAPACITY.toLocaleString()} bytes · {macros.length}/{MAX_MACROS} macros</span>
       </header>
       {dongle && <p class="banner">Writing macros needs the USB cable for now. You can still build them here; the 2.4 GHz macro command isn't reliable enough to use yet.</p>}
 
@@ -87,22 +104,24 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
         {cur ? (
           <div>
             <div class="row wrap">
-              <input class="text" value={cur.name} aria-label="Macro name"
+              <input class="text macro-name" value={cur.name} aria-label="Macro name" disabled={recording}
                 onInput={(e) => setMacros(macros.map((m, i) => (i === sel ? { ...m, name: (e.target as HTMLInputElement).value } : m)))} />
               <button class={recording ? 'primary' : ''} onClick={() => setRecording(!recording)}>{recording ? '■ Stop recording' : '● Record'}</button>
               <button onClick={() => update([...cur.steps, { t: 'delay', ms: 50 }])} disabled={recording}>+ Delay</button>
               <button onClick={() => update([])} disabled={recording || !cur.steps.length}>Clear</button>
               <button onClick={remove} disabled={recording}>Delete</button>
             </div>
-            {recording && <p class="muted small">Type the sequence now; key presses and the time between them are recorded. Click Stop when done.</p>}
+            {recording && <p class="banner rec" role="status">● Recording. Type the sequence now; each press, release and the time between them is added to the end. Click Stop when done. Browser shortcuts such as ⌘W or Ctrl+W still reach the browser.</p>}
             <ol class="steps">
               {cur.steps.length === 0 && <li class="muted">No steps yet. Click Record and type.</li>}
               {cur.steps.map((s, i) => (
                 <li key={i} class={s.t}>
                   {s.t === 'delay' ? (
-                    <span>⏱ <input type="number" min={MIN_DELAY} max={65535} value={s.ms} style="width:6em"
-                      onInput={(e) => update(cur.steps.map((x, j) => (j === i ? { t: 'delay', ms: Number((e.target as HTMLInputElement).value) || MIN_DELAY } : x)))} /> ms</span>
+                    <span>⏱ <input type="number" min={MIN_DELAY} max={MAX_DELAY} value={s.ms} style="width:6em" aria-label="Delay in milliseconds" disabled={recording}
+                      onChange={(e) => setDelay(i, Number((e.target as HTMLInputElement).value))} /> ms</span>
                   ) : <span>{stepLabel(s)}</span>}
+                  <span class="spacer" />
+                  {s.t !== 'delay' && nextIsKey(cur.steps, i) && <button class="x" title="Insert a delay after this step" aria-label="Insert delay after" onClick={() => addDelayAfter(i)} disabled={recording}>+⏱</button>}
                   <button class="x" aria-label="Remove step" onClick={() => update(cur.steps.filter((_, j) => j !== i))} disabled={recording}>×</button>
                 </li>
               ))}
@@ -114,9 +133,10 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
       <div class="row" style="margin-top:12px">
         {onBind && <button onClick={onBind}>Bind to a key in Keymap →</button>}
         <span class="spacer" />
-        <Status msg={msg} fallback="Writing replaces every macro on the keyboard." />
-        <button class="primary big" onClick={write} disabled={busy || dongle || recording || used > MACRO_CAPACITY}>Write macros to keyboard</button>
+        <Status msg={msg} fallback={blocked || 'Writing replaces every macro on the keyboard.'} />
+        <button class="primary big" onClick={write} disabled={busy || !!blocked}>Write macros to keyboard</button>
       </div>
+      {issues.length > 0 && <ul class="issues small">{issues.map((t) => <li key={t}>{t}</li>)}</ul>}
       <p class="muted small">After writing, open Keymap, click a key and choose “Macro” to run it from that key.</p>
     </section>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, dongleSettingsFrame, settingsPayload, usbSettingsPackets } from '../src/protocol/s75pro/settings';
-import { encodeStep, macroImage, tidy, usbMacroPackets, type Macro } from '../src/protocol/s75pro/macros';
+import { encodeStep, macroImage, tidy, unbalanced, usbMacroPackets, type Macro } from '../src/protocol/s75pro/macros';
 import { encodeAction } from '../src/protocol/s75pro/keymap';
 import { checkDongleFrame, checkUsbPacket } from '../src/protocol/s75pro/safety';
 import { runUsb } from '../src/protocol/s75pro/session';
@@ -49,6 +49,19 @@ describe('macros', () => {
     expect(macroImage([]).length).toBe(8 * 64); // 400 → 6 + 2
     expect(() => macroImage(Array(101).fill({ name: '', steps: [] }))).toThrow();
     expect(() => macroImage([{ name: 'big', steps: Array(900).fill({ t: 'delay', ms: 10 }) }])).toThrow(/bytes/);
+  });
+  it('tidy makes recordings safe to play', () => {
+    const steps = tidy([
+      { t: 'up', hid: 0x28 },                        // Enter released after clicking Record
+      { t: 'down', hid: 0xe1 }, { t: 'delay', ms: 40 }, { t: 'delay', ms: 20 },
+      { t: 'down', hid: 0x04 }, { t: 'up', hid: 0x04 },
+    ]);                                              // Shift never released
+    expect(steps).toEqual([
+      { t: 'down', hid: 0xe1 }, { t: 'delay', ms: 60 }, { t: 'down', hid: 0x04 }, { t: 'up', hid: 0x04 },
+      { t: 'delay', ms: 10 }, { t: 'up', hid: 0xe1 },
+    ]);
+    expect(unbalanced(steps)).toEqual({ held: [], orphanUps: 0 });
+    expect(unbalanced([{ t: 'down', hid: 4 }, { t: 'up', hid: 5 }])).toEqual({ held: [4], orphanUps: 1 });
   });
   it('USB sequence runs on mock', async () => {
     const pk = usbMacroPackets([m]);
