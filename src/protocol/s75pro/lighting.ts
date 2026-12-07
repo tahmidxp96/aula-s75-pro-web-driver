@@ -47,7 +47,8 @@ export const parseColor = (h: string): [number, number, number] =>
 // The S75 Pro has two separate light zones besides the keys: the light bar (its mode is
 // switched with Fn + Z, and no command for it is known) and the side/bottom lights (Fn + /
 // colour, Fn + Right Shift effect, Fn + Right Alt brightness, Fn + Right Ctrl speed).
-// The command below reaches the side/bottom lights.
+// The command below reaches the side/bottom lights, not the light bar (confirmed on a
+// real S75 Pro, 2026-12).
 // Same lighting command as the main backlight, with the side light code in byte 0 and
 // the rest zero. Bytes match open-aula's working implementation
 // (github.com/paulcoding810/open-aula, web/protocols/aula04.js setBarLight).
