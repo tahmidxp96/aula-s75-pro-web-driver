@@ -11,6 +11,10 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1a1a1a"></a>
 </p>
 
+<p align="center">
+  <a href="#credits-and-license"><img src="public/made-with-ai.svg" alt="Made with AI, tested by a human on a real keyboard" width="312" height="40"></a>
+</p>
+
 <h3 align="center"><a href="https://tahmidxp96.github.io/kb-webdriver/">Open the app</a></h3>
 
 Keyboard Web Driver configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.

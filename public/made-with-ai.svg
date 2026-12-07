@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="312" height="40" viewBox="0 0 312 40" role="img" aria-labelledby="t">
+  <title id="t">Made with AI, tested on a real keyboard</title>
+  <!-- Original badge for Keyboard Web Driver. Pure SVG + CSS, no scripts, so it animates in a GitHub README <img> too. -->
+  <style>
+    .spark { transform-origin: 20px 20px; animation: twinkle 2.4s ease-in-out infinite; }
+    .spark2 { transform-origin: 31px 11px; animation: twinkle 2.4s ease-in-out .8s infinite; }
+    .shine { animation: sweep 3.6s ease-in-out infinite; }
+    .key { animation: press 1.8s ease-in-out infinite; }
+    .key:nth-of-type(2) { animation-delay: .3s; } .key:nth-of-type(3) { animation-delay: .6s; }
+    @keyframes twinkle { 0%, 100% { transform: scale(.8) rotate(0deg); opacity: .85; } 50% { transform: scale(1.15) rotate(45deg); opacity: 1; } }
+    @keyframes sweep { 0% { transform: translateX(-60px); } 55%, 100% { transform: translateX(330px); } }
+    @keyframes press { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(1.5px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs>
+    <clipPath id="c"><rect width="312" height="40" rx="10"/></clipPath>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="312" height="40" fill="#161616"/>
+    <rect width="140" height="40" fill="#c9211e"/>
+    <!-- sparkles -->
+    <path class="spark" d="M20 9 L22.6 17.4 L31 20 L22.6 22.6 L20 31 L17.4 22.6 L9 20 L17.4 17.4 Z" fill="#fff"/>
+    <path class="spark2" d="M31 6 L32 10 L36 11 L32 12 L31 16 L30 12 L26 11 L30 10 Z" fill="#ffd7d6"/>
+    <text x="42" y="25" fill="#fff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" font-weight="700" textLength="88" lengthAdjust="spacingAndGlyphs">MADE WITH AI</text>
+    <!-- three little keycaps -->
+    <g fill="#3a3a3a" stroke="#8a8a8a" stroke-width="1">
+      <rect class="key" x="152" y="13" width="10" height="10" rx="2"/>
+      <rect class="key" x="165" y="13" width="10" height="10" rx="2"/>
+      <rect class="key" x="178" y="13" width="10" height="10" rx="2"/>
+    </g>
+    <rect x="152" y="26" width="36" height="3" rx="1.5" fill="#c9211e"/>
+    <text x="198" y="18" fill="#f2f2f2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700" textLength="102" lengthAdjust="spacingAndGlyphs">tested by a human</text>
+    <text x="198" y="30" fill="#a3a3a3" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5" textLength="102" lengthAdjust="spacingAndGlyphs">on a real keyboard</text>
+    <rect class="shine" x="0" y="0" width="50" height="40" fill="url(#g)"/>
+  </g>
+  <rect x=".5" y=".5" width="311" height="39" rx="9.5" fill="none" stroke="#000" stroke-opacity=".25"/>
+</svg>

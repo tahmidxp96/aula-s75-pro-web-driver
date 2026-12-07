@@ -39,7 +39,7 @@ const versionFile = (): Plugin => ({
 // is never cut off) until the user clicks Reload or closes every tab. Only then does
 // the new worker take over and delete the old cache.
 const PUBLIC_FILES = ['./', './index.html', './theme.js', './manifest.webmanifest', './third-party-licenses.txt',
-  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png'];
+  './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-32.png', './icons/apple-touch-icon.png', './made-with-ai.svg'];
 // Large files cached only once someone uses them (the 2.1 MB factory GIF), then carried
 // over from the old cache when a new version activates, so they download once.
 const ON_DEMAND = '/factory/';

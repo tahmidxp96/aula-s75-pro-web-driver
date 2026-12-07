@@ -291,6 +291,9 @@ export function App() {
             <BuildInfo />
           </>}
         </div>
+        <a class="ai-badge" href={`${REPO}#credits-and-license`} target="_blank" rel="noopener noreferrer" title="How AI was used to build this">
+          <img src="./made-with-ai.svg" width={312} height={40} alt="Made with AI, tested by a human on a real keyboard" />
+        </a>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
           open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>

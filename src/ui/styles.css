@@ -376,6 +376,10 @@ button.key:hover:not(:disabled) { border-color: var(--ink); }
 
 .toast.update button { min-height: 0; height: 32px; padding: 0 14px; }
 .foot a { color: inherit; }
+/* "Made with AI" badge above the footer text; it animates itself (SVG) and respects reduced motion. */
+.ai-badge { display: block; width: fit-content; max-width: 100%; margin: 18px auto 4px; border-radius: 10px; transition: transform var(--t) var(--ease); }
+.ai-badge img { display: block; max-width: 100%; height: auto; }
+.ai-badge:hover { transform: translateY(-2px); }
 .deck {
   --lc: #fff; --lb: 1; --dur: 2s;
   margin: 18px 0 6px; padding: 16px; border-radius: 18px; background: #111;
