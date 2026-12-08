@@ -4,7 +4,8 @@ import { useEffect, useState } from 'preact/hooks';
  * "Support" button for the project's SupportKori page, built in instead of loading
  * supportkori.com/widget.js. A remote script would run with this page's full access,
  * including the keyboard; here their page only runs in a cross-origin iframe, which can't
- * reach this page or WebHID, and it loads only once someone heads for the button (see SupportButton).
+ * reach this page or WebHID. It is preloaded, hidden, once the app is idle, so it opens
+ * instantly (see shouldPreload and SupportButton).
  * Same flow as their widget: the iframe gets this page's address so the payment gateway
  * can send the visitor back with ?sk_payment=<id>, and the panel reopens to show the result.
  */
@@ -31,17 +32,41 @@ export function supportFrameUrl(parent: string, paymentId: string | null) {
     + (paymentId ? `&payment_id=${encodeURIComponent(paymentId)}` : '');
 }
 
+/** Delay after the app starts before preloading, so it never competes with the app itself. */
+export const PRELOAD_DELAY_MS = 2000;
+
+/**
+ * Preload unless the browser asks to save data, the connection is 2G, or it is offline.
+ * Then the panel loads when someone points at or opens the button instead.
+ */
+export function shouldPreload(nav: { onLine?: boolean; connection?: { saveData?: boolean; effectiveType?: string } }) {
+  if (nav.onLine === false) return false;
+  const c = nav.connection;
+  return !(c?.saveData || /(^|-)2g$/.test(c?.effectiveType ?? ''));
+}
+
 const fromSupportKori = (origin: string) => { try { return /(^|\.)supportkori\.com$/.test(new URL(origin).hostname); } catch { return false; } };
 
 export function SupportButton() {
   const [paymentId] = useState(takePaymentReturn);
   const [open, setOpen] = useState(!!paymentId);
-  // The iframe is created when someone heads for the button (pointer over it, keyboard
-  // focus or a touch), so most of SupportKori's page has loaded by the time they click.
-  // Once created it stays, so closing and reopening is instant.
+  // The iframe is created hidden once the app is idle (the usual "preload iframe" approach
+  // for widgets that must open instantly), or earlier if someone heads for the button
+  // (pointer over it, keyboard focus or a touch). Once created it stays, so opening is
+  // instant: SupportKori's own loading spinner has finished long before anyone clicks.
   const [mounted, setMounted] = useState(!!paymentId);
   const [ready, setReady] = useState(false);
   const warm = () => setMounted(true);
+
+  useEffect(() => {
+    if (mounted || !shouldPreload(navigator as Parameters<typeof shouldPreload>[0])) return;
+    const w = window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+    let idle: number | undefined;
+    const t = setTimeout(() => {
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(warm, { timeout: 3000 }); else warm();
+    }, PRELOAD_DELAY_MS);
+    return () => { clearTimeout(t); if (idle !== undefined) w.cancelIdleCallback?.(idle); };
+  }, []);
 
   useEffect(() => {
     const onMsg = (e: MessageEvent) => { if (e.data === 'close-sk-widget' && fromSupportKori(e.origin)) setOpen(false); };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { supportFrameUrl, takePaymentReturn } from '../src/ui/Support';
+import { shouldPreload, supportFrameUrl, takePaymentReturn } from '../src/ui/Support';
 
 // Node has no location or history; give the module a small stand-in.
 const g = globalThis as unknown as { location: { href: string }; history: { replaceState: (a: unknown, b: string, url: string) => void } };
@@ -31,5 +31,14 @@ describe('support panel', () => {
     visit('https://example.test/?tab=screen');
     expect(takePaymentReturn()).toBeNull();
     expect(g.location.href).toBe('https://example.test/?tab=screen');
+  });
+
+  it('preloads unless saving data, on 2G or offline', () => {
+    expect(shouldPreload({ onLine: true })).toBe(true);
+    expect(shouldPreload({ onLine: true, connection: { effectiveType: '4g' } })).toBe(true);
+    expect(shouldPreload({ onLine: true, connection: { saveData: true } })).toBe(false);
+    expect(shouldPreload({ onLine: true, connection: { effectiveType: '2g' } })).toBe(false);
+    expect(shouldPreload({ onLine: true, connection: { effectiveType: 'slow-2g' } })).toBe(false);
+    expect(shouldPreload({ onLine: false })).toBe(false);
   });
 });

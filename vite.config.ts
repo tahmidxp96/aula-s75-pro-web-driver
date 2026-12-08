@@ -5,7 +5,7 @@ import pkg from './package.json' with { type: 'json' };
 
 // Production-only Content Security Policy. No third-party scripts. The only network
 // use is opt-in: GIPHY search, loading an image from a link the user pastes, and the
-// SupportKori panel (a cross-origin iframe, loaded when someone points at or opens it). frame-src allows any
+// SupportKori panel (a cross-origin iframe, preloaded hidden once the app is idle). frame-src allows any
 // https page because the payment gateway takes over that iframe during a payment.
 // Inline styles are needed for CSS custom properties.
 const CSP = [
