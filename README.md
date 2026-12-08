@@ -1,8 +1,6 @@
-<p align="center">
-  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">
-    <img src=".github/assets/banner.png" alt="AULA S75 Pro Web Driver: configure your keyboard in the browser. Lighting, per-key and music lighting, key remapping, macros, settings and clock, screen GIFs and editor, factory animation restore, manual guide, switch tester." width="100%">
-  </a>
-</p>
+<a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">
+  <img src=".github/assets/readme/hero.svg" width="100%" alt="AULA S75 Pro Web Driver. Unofficial, open source and free: lighting, keys, macros and the screen GIF, from a browser tab. Works on macOS, Windows and Linux in Chrome, Edge and Opera.">
+</a>
 
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img alt="Live version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftahmidxp96.github.io%2Faula-s75-pro-web-driver%2Fversion.json&query=%24.version&label=live&color=c9211e"></a>
@@ -16,7 +14,16 @@
   <a href="#credits-and-license"><img src="public/made-with-ai.svg" alt="Made with AI, tested by a human on a real keyboard" width="312" height="40"></a>
 </p>
 
-<h3 align="center"><a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">Open the app</a></h3>
+<p align="center">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><b>Open the app</b></a> &nbsp;·&nbsp;
+  <a href="#features">Features</a> &nbsp;·&nbsp;
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#browser-and-os-support">Support</a> &nbsp;·&nbsp;
+  <a href="#questions">Questions</a> &nbsp;·&nbsp;
+  <a href="#development">Development</a>
+</p>
+
+<br>
 
 A free, open-source **AULA S75 Pro driver** that runs in your browser. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its RGB lighting, keys, macros, settings and screen GIF. It works on **macOS, Windows and Linux**, so Mac owners get the S75 Pro software that AULA only makes for Windows.
 
@@ -24,15 +31,28 @@ A free, open-source **AULA S75 Pro driver** that runs in your browser. You don't
 
 It's an unofficial project and isn't affiliated with AULA. It was built with AI assistance ([details](#credits-and-license)). Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
 
-## Quick start
+## Features
 
-1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth has no settings channel, so it can't be configured from a browser.
-2. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
-3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
+<p align="center">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/lighting.svg" width="49%" alt="Lighting: every built-in effect, per-key colours, and music and screen lighting. USB and 2.4 GHz."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/screen.svg" width="49%" alt="Screen: put any GIF or picture on the 135×240 screen, with a frame editor and 116 original animations. USB only."></a>
+</p>
+<p align="center">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/keymap.svg" width="49%" alt="Keymap: remap any key on the base layer or the Fn layer. USB, and 2.4 GHz as experimental."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/macros.svg" width="49%" alt="Macros: record key sequences with delays and assign them to keys. USB only."></a>
+</p>
+<p align="center">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/guide.svg" width="49%" alt="Guide: every Fn shortcut from the manual on a clickable keyboard. Works without a keyboard."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/settings.svg" width="49%" alt="Settings: layout, system keys, sleep, and the clock, set when you connect. USB and 2.4 GHz."></a>
+</p>
+<p align="center">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/diagnostics.svg" width="49%" alt="Diagnostics: switch tester, rollover test and polling rate. Works with any keyboard."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/app.svg" width="49%" alt="Install it as an app in Chrome, Edge or Opera: its own window, and it works offline."></a>
+</p>
 
-No keyboard nearby? Click **Try a demo** to look around with a pretend one.
-
-## What you can do
+<details>
+<summary><b>What each page does, in full</b></summary>
+<br>
 
 | Section | What it does |
 |---|---|
@@ -50,9 +70,18 @@ The header always shows the connection, the battery (over the receiver, with an 
 
 New visitors see **tips**: a few numbered steps at the top of each page and small **?** bubbles next to the main controls. The **? tips** button in the header turns them on and off.
 
+The header always shows the connection, the battery (over the receiver, with an estimate of the hours left) and the layout.
+
+New visitors see **tips**: a few numbered steps at the top of each page and small **?** bubbles next to the main controls. The **? tips** button in the header turns them on and off.
+</details>
+
 ### Install it as an app
 
 Chrome and Edge offer to install the site as an app: use **install app** in the header, the install icon in the address bar, or **Advanced → Install as an app**. It then opens in its own window and works offline, since everything runs in the browser anyway. When a new version is published, the app downloads it in the background and shows a **Reload** button. Nothing changes until you click it, so an upload or a settings write in progress is never cut off. Your saved lighting, macros and preferences carry over.
+
+<details>
+<summary><b>What the installed app adds, permissions, and browser shortcuts</b></summary>
+<br>
 
 Everything works in a normal tab too. The installed app adds:
 
@@ -66,6 +95,15 @@ Everything works in a normal tab too. The installed app adds:
 **Permissions.** The app asks for each permission only when you use the feature that needs it: the keyboard when you click Connect, the microphone when you start music lighting with it, and screen or tab sharing each time you start screen colours or tab sound. **Advanced → Permissions** shows what's allowed and lets you remove the keyboard's access. Web apps can't ask for permissions at install time, and this one never asks for location, camera, contacts or the clipboard.
 
 **Browser shortcuts in the key tester and macro recorder.** Shortcuts such as Ctrl+W normally go to the browser, in a tab or in the installed app. Use **Full screen** in the key tester, or **Record in full screen** for macros: the page then receives them too. Hold Esc to leave.
+</details>
+
+## Quick start
+
+1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth has no settings channel, so it can't be configured from a browser.
+2. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
+3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
+
+No keyboard nearby? Click **Try a demo** to look around with a pretend one.
 
 ## Browser and OS support
 
@@ -107,32 +145,77 @@ Search needs a free GIPHY API key, which each visitor pastes once. Get one from 
 
 ## Questions
 
-**Is there an AULA S75 Pro driver for Mac?**
+<details>
+<summary><b>Is there an AULA S75 Pro driver for Mac?</b></summary>
+<br>
+
 Yes, this one. AULA's own software is Windows-only. This web driver runs in Chrome, Edge or Opera on macOS, Windows and Linux.
+</details>
 
-**Do I need to download the AULA S75 Pro software?**
+<details>
+<summary><b>Do I need to download the AULA S75 Pro software?</b></summary>
+<br>
+
 No. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/), plug in the keyboard and click Connect Keyboard. You can install it as an app if you like.
+</details>
 
-**How do I change the S75 Pro screen GIF?**
+<details>
+<summary><b>How do I change the S75 Pro screen GIF?</b></summary>
+<br>
+
 On the Screen page, pick a built-in animation or drop in your own GIF or picture, check the preview, connect the USB cable and click Upload. See [Putting a GIF on the screen](#putting-a-gif-on-the-screen).
+</details>
 
-**Can I get the factory screen animation back?**
+<details>
+<summary><b>Can I get the factory screen animation back?</b></summary>
+<br>
+
 Yes, from the Factory tab on the Screen page.
+</details>
 
-**Does it work over Bluetooth?**
+<details>
+<summary><b>Does it work over Bluetooth?</b></summary>
+<br>
+
 No. Use the USB cable or the 2.4 GHz receiver; screen uploads need the cable. Over Bluetooth the keyboard only offers typing and media keys, with no settings channel a browser could use. (Checked with the Bluetooth check on the Diagnostics page.)
+</details>
 
 ## Troubleshooting
 
-**No device appears in the picker.** Use desktop Chrome, Edge or Opera, not an in-app browser. On Linux, install the udev rule above.
+<details>
+<summary><b>No device appears in the picker.</b></summary>
+<br>
 
-**The keyboard won't open on Windows.** AULA's own driver app is holding it. Quit the app, including its tray icon, and connect again.
+Use desktop Chrome, Edge or Opera, not an in-app browser. On Linux, install the udev rule above.
+</details>
 
-**Nothing happens over the receiver.** On battery, the keyboard sleeps after a minute. The page tells you when it's waiting; press any key to wake it.
+<details>
+<summary><b>The keyboard won't open on Windows.</b></summary>
+<br>
 
-**The screen upload is unavailable.** Screen uploads need the USB cable and access to the keyboard's screen interface. If the Screen tab says it can't reach the screen, click **Grant screen access** and pick the keyboard again.
+AULA's own driver app is holding it. Quit the app, including its tray icon, and connect again.
+</details>
 
-**The clock is wrong after turning the keyboard off.** The power switch resets the clock. With auto-sync on (the default), reconnecting sets it again.
+<details>
+<summary><b>Nothing happens over the receiver.</b></summary>
+<br>
+
+On battery, the keyboard sleeps after a minute. The page tells you when it's waiting; press any key to wake it.
+</details>
+
+<details>
+<summary><b>The screen upload is unavailable.</b></summary>
+<br>
+
+Screen uploads need the USB cable and access to the keyboard's screen interface. If the Screen tab says it can't reach the screen, click **Grant screen access** and pick the keyboard again.
+</details>
+
+<details>
+<summary><b>The clock is wrong after turning the keyboard off.</b></summary>
+<br>
+
+The power switch resets the clock. With auto-sync on (the default), reconnecting sets it again.
+</details>
 
 When you report a bug, include the version from **Advanced → About this build**.
 
@@ -178,7 +261,7 @@ src/diag/             keyboard diagnostics engine (works with any keyboard)
 src/ui/               Preact components and styles
 public/               icons, manifest and the factory animation
 tests/                Vitest unit tests
-.github/assets/       README banner and its HTML source
+.github/assets/       README artwork and its generator (readme/build.mjs), social card source
 ```
 </details>
 

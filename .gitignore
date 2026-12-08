@@ -7,5 +7,5 @@ dist-lib
 .claude/
 .DS_Store
 
-# Local social-media images (the README banner lives in .github/assets)
+# Local social-media images (the README artwork lives in .github/assets/readme)
 social/
