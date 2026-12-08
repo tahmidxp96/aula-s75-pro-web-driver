@@ -298,6 +298,8 @@ export function LiveLight({ transport }: { transport: Transport }) {
     return hexColor(sum.map((v) => Math.round(v / cs.length)));
   })();
 
+  const aura = Object.keys(colors).length ? `;--aura:${glow}` : '';
+
   return (
     <section class="card">
       <header class="row">
@@ -309,9 +311,9 @@ export function LiveLight({ transport }: { transport: Transport }) {
       <InstallHint id="live">Live lighting runs only while this page stays open. As an installed app it gets its own window, so you can keep it beside a game without losing it among your tabs or closing it by accident.</InstallHint>
 
       {view === '3d'
-        ? <figure class="deck deck3d" aria-hidden="true" style={`--lb:1;--lc:${glow}`}><Board3D class="static" style={`--lc:${glow}`} vars={keyVars} /></figure>
-        : <figure class="deck static" aria-hidden="true" style="--lb:1"><KeyboardView layout={S75PRO} varsFor={keyVars} /></figure>}
-      <p class="deck-caption"><span>{running ? 'What the keyboard shows' : 'Preview'}</span><ViewSwitch /></p>
+        ? <figure class="deck deck3d live" aria-hidden="true" style={`--lb:1;--lc:${glow}${aura}`}><Board3D class="lights" style={`--lc:${glow}`} vars={keyVars} /></figure>
+        : <figure class="deck static live" aria-hidden="true" style={`--lb:1${aura}`}><KeyboardView layout={S75PRO} varsFor={keyVars} /></figure>}
+      <p class="deck-caption"><span>{running ? 'What the keyboard shows' : 'Preview'}</span><ViewSwitch other="Light" /></p>
 
       <div class="controls">
         <div class="field"><span>Source</span>

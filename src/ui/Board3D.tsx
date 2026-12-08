@@ -55,13 +55,13 @@ export function useBoardView(): [BoardView, (v: BoardView) => void] {
   return [v, set];
 }
 
-/** The small Flat / 3D switch shown in a preview's caption. */
-export function ViewSwitch() {
+/** The small switch shown in a preview's caption: Flat, or the 3D view (named by `other`). */
+export function ViewSwitch({ other = '3D' }: { other?: string }) {
   const [v, set] = useBoardView();
   return (
     <span class="seg view-switch" role="radiogroup" aria-label="Preview style">
       <button role="radio" aria-checked={v === 'flat'} onClick={() => set('flat')}>Flat</button>
-      <button role="radio" aria-checked={v === '3d'} onClick={() => set('3d')}>3D</button>
+      <button role="radio" aria-checked={v === '3d'} onClick={() => set('3d')}>{other}</button>
     </span>
   );
 }
