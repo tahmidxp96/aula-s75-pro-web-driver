@@ -23,7 +23,7 @@ export function DeviceInfo({ device }: { device: HIDDevice }) {
           ))}
         </tbody>
       </table>
-      <p class="muted small">Standard keyboard collections are hidden by the browser for security, so only vendor collections show reports.</p>
+      <p class="muted small">The browser hides the typing channel for security, so it isn't listed. A settings channel has a usage page starting with ff.</p>
     </div>
   );
 }

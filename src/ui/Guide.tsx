@@ -77,7 +77,7 @@ export function Guide() {
             <li>On your device, choose <b>AULA-S75Pro-1</b> (or -2, -3).</li>
             <li>Later, tap <kbd>Fn</kbd> + <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> to switch devices.</li>
           </ol>
-          <p class="muted small">Bluetooth works for typing, but as far as we know a browser can't configure the keyboard over it. Use the cable or the receiver here. To check your keyboard, run the Bluetooth check on the Diagnostics page.</p>
+          <p class="muted small">Bluetooth works for typing, but the keyboard has no settings channel over Bluetooth, so a browser can't configure it that way. Use the cable or the receiver here.</p>
         </section>
         <section class="card">
           <h2>Pair the 2.4 GHz receiver</h2>

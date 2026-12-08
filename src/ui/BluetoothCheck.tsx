@@ -63,8 +63,9 @@ export function BluetoothCheck() {
           Copy the result and <a href={`${REPO}/issues/new?title=${encodeURIComponent('Bluetooth check result')}`} target="_blank" rel="noopener noreferrer">open an issue</a> so support can be worked on.</p>
       )}
       {verdict?.kind === 'standard' && (
-        <p class="small" role="status">Only standard channels (keys and media keys) are offered over Bluetooth,
-          so a browser can't change this keyboard's settings over it. Use the cable or the receiver.</p>
+        <p class="small" role="status">Only standard channels (keys and media keys) are offered,
+          so a browser can't change this keyboard's settings over Bluetooth. Use the cable or the receiver.
+          {verdict.sharedIds && ' This is what the S75 Pro reports over Bluetooth: it reuses the receiver\'s IDs but leaves out the settings channel.'}</p>
       )}
       {msg && <p class="muted small" role="status">{msg}</p>}
 

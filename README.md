@@ -26,7 +26,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 
 ## Quick start
 
-1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth can't be configured from a browser.
+1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth has no settings channel, so it can't be configured from a browser.
 2. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
 3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
 
@@ -120,7 +120,7 @@ On the Screen page, pick a built-in animation or drop in your own GIF or picture
 Yes, from the Factory tab on the Screen page.
 
 **Does it work over Bluetooth?**
-No. Use the USB cable or the 2.4 GHz receiver; screen uploads need the cable. Browsers can't send these commands over Bluetooth.
+No. Use the USB cable or the 2.4 GHz receiver; screen uploads need the cable. Over Bluetooth the keyboard only offers typing and media keys, with no settings channel a browser could use. (Checked with the Bluetooth check on the Diagnostics page.)
 
 ## Troubleshooting
 
