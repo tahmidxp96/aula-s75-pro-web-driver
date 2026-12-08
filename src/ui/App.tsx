@@ -36,7 +36,7 @@ import { askToRelease, claimKeyboard, onReleaseRequest, releaseKeyboard } from '
 import { Permissions } from './Permissions';
 import { SupportButton } from './Support';
 
-// The Screen page carries the GIF pipeline and 116 animations; load it only when opened.
+// The Screen page carries the GIF pipeline and 138 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
 import { getAutoClock, syncClock } from '../core/clock';
 

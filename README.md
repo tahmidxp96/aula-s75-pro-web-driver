@@ -35,7 +35,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/lighting.svg" width="49%" alt="Lighting: every built-in effect, per-key colours, and music and screen lighting. USB and 2.4 GHz."></a>
-  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/screen.svg" width="49%" alt="Screen: put any GIF or picture on the 135×240 screen, with a frame editor and 116 original animations. USB only."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/screen.svg" width="49%" alt="Screen: put any GIF or picture on the 135×240 screen, with a frame editor and 138 original animations. USB only."></a>
 </p>
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/keymap.svg" width="49%" alt="Keymap: remap any key on the base layer or the Fn layer. USB, and 2.4 GHz as experimental."></a>
@@ -57,7 +57,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 | Section | What it does |
 |---|---|
 | Lighting | One switch picks what lights the keys: a built-in effect, per-key colours, or music and screen. Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. Per-key colours: paint each key its own colour and apply it to the keyboard (experimental). Music and screen lighting: the keys react to your microphone or a shared tab's sound, or follow the colours on your screen, streamed live over USB (confirmed on a real keyboard). Control of the side and bottom lights and the top light bar doesn't work correctly yet; an experimental card can only turn the side and bottom lights on or off. It might improve in a future update. Until then, use the keyboard: <kbd>Fn</kbd> + <kbd>Z</kbd> for the light bar, <kbd>Fn</kbd> + <kbd>/</kbd>, Right Shift, Right Alt and Right Ctrl for the side and bottom lights. The Guide lists all these shortcuts. |
-| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 116 original animations made for the small screen (game HUDs and arcade screens, animated tech brand and programming tool logos, AI, scenes inspired by animated films, pixel art, symbols, calm scenes, psychedelic loops and abstract pieces on black), plus your name in three styles, GIPHY search, and loading from a link. |
+| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 138 original animations made for the small screen, in seven groups: faces of original characters, games and pixel art, scenes inspired by animated films, code and AI, animated brand and programming tool logos, calm scenes, and abstract loops. Plus your name in three styles, GIPHY search, and loading from a link. |
 | Factory animation | Puts AULA's original boot animation back on the screen in one click. |
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
@@ -314,7 +314,7 @@ The project's source code is available under your choice of the [MIT](LICENSE-MI
 
 ## Disclaimer
 
-**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with. The brand, operating system and programming tool logos in the screen library are trademarks of their owners. They're simplified drawings, offered so you can show the computer and tools you use, and the project isn't affiliated with or endorsed by any of them. The film scenes are original drawings with no characters, titles or logos.
+**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with. The brand, operating system and programming tool logos in the screen library are trademarks of their owners. They're simplified drawings, offered so you can show the computer and tools you use, and the project isn't affiliated with or endorsed by any of them. The film scenes are original drawings with no characters, titles or logos, and the faces are original characters, not based on any existing ones.
 
 **Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's licenses and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new) and it will be taken down promptly; the app keeps working without it.
 
