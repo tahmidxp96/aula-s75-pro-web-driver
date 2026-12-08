@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { KeyDef, Layout } from '../devices/layouts/types';
 import { S75PRO, SCREEN_AREA } from '../devices/layouts/s75pro';
@@ -20,6 +21,7 @@ function cells(layout: Layout): Cell[] {
 }
 
 const KEYS = cells(S75PRO);
+const ROWS = S75PRO.rows.length;
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const two = (n: number) => String(n).padStart(2, '0');
 
@@ -35,15 +37,58 @@ function useClock() {
   return now;
 }
 
+function Clock() {
+  const now = useClock();
+  return <><b>{two(now.getHours())}</b><b>{two(now.getMinutes())}</b>
+    <small>{now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></>;
+}
+
+// Flat or 3D for the lighting previews, shared by every preview and remembered.
+export type BoardView = 'flat' | '3d';
+const VIEW_KEY = 'kbwd.boardView';
+const viewSubs = new Set<(v: BoardView) => void>();
+const readView = (): BoardView => { try { return localStorage.getItem(VIEW_KEY) === 'flat' ? 'flat' : '3d'; } catch { return '3d'; } };
+export function useBoardView(): [BoardView, (v: BoardView) => void] {
+  const [v, setV] = useState(readView);
+  useEffect(() => { viewSubs.add(setV); return () => { viewSubs.delete(setV); }; }, []);
+  const set = (n: BoardView) => { try { localStorage.setItem(VIEW_KEY, n); } catch {} viewSubs.forEach((f) => f(n)); };
+  return [v, set];
+}
+
+/** The small Flat / 3D switch shown in a preview's caption. */
+export function ViewSwitch() {
+  const [v, set] = useBoardView();
+  return (
+    <span class="seg view-switch" role="radiogroup" aria-label="Preview style">
+      <button role="radio" aria-checked={v === 'flat'} onClick={() => set('flat')}>Flat</button>
+      <button role="radio" aria-checked={v === '3d'} onClick={() => set('3d')}>3D</button>
+    </span>
+  );
+}
+
+interface Props {
+  /** Extra classes on the board: an effect family (breath, wave…), rainbow, off. */
+  class?: string;
+  /** CSS custom properties for the whole board: --lc colour, --lb brightness, --dur speed. */
+  style?: string;
+  /** Per-key custom properties, as KeyboardView's varsFor; x/y are the key centre in 0–1. */
+  vars?: (d: KeyDef, x: number, y: number) => string;
+  /** The idle rainbow wave (the Connect screen). */
+  idle?: boolean;
+  /** What the screen shows; the time when left out. */
+  screen?: ComponentChildren;
+  /** 'screen' zooms in on the screen corner, for the Screen page. */
+  focus?: 'screen';
+}
+
 /**
  * The S75 Pro drawn in 3D with CSS only: a tilted case, keycaps floating over their
  * lights, the knob and the screen. Drawn from the layout data, not from AULA's artwork.
- * Decorative, so hidden from screen readers. The light wave runs only while the board is
- * on screen, and neither it nor the pointer tilt runs when reduced motion is on.
+ * Decorative, so hidden from screen readers. Animations run only while the board is on
+ * screen, and neither they nor the pointer tilt run when reduced motion is on.
  */
-export function Board3D() {
+export function Board3D({ class: cls = '', style, vars, idle, screen, focus }: Props) {
   const os = useOS();
-  const now = useClock();
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
 
@@ -67,8 +112,9 @@ export function Board3D() {
   }, []);
 
   const s = SCREEN_AREA;
+  const classes = ['b3d', idle && 'idle', focus && `focus-${focus}`, cls].filter(Boolean).join(' ');
   return (
-    <div class="b3d" ref={wrap} aria-hidden="true">
+    <div class={classes} style={style} ref={wrap} aria-hidden="true">
       <div class="b3d-stage" ref={stage}>
         <div class="b3d-shadow" />
         <div class="b3d-glow" />
@@ -77,14 +123,14 @@ export function Board3D() {
           <div class="b3d-side" />
           <div class="b3d-well" />
           {KEYS.map(({ d, x, row, w }) => {
-            const pos = `--x:${(x + w / 2) / S75PRO.units};left:calc(var(--u)*(var(--pad) + ${x}));top:calc(var(--u)*(var(--pad) + ${row}));width:calc(var(--u)*${w})`;
+            const cx = (x + w / 2) / S75PRO.units, cy = (row + 0.5) / ROWS;
+            const pos = `--x:${cx.toFixed(3)};left:calc(var(--u)*(var(--pad) + ${x}));top:calc(var(--u)*(var(--pad) + ${row}));width:calc(var(--u)*${w})`
+              + (vars ? ';' + vars(d, cx, cy) : '');
             if (d.round) return <div key={`${row}-${x}`} class="b3d-knob" style={pos}><i /></div>;
-            const label = keycapLabel(d.code, d.label, os);
-            return <div key={`${row}-${x}`} class="b3d-k" style={pos}><span class="b3d-cap">{label}</span></div>;
+            return <div key={`${row}-${x}`} class="b3d-k" style={pos}><span class="b3d-cap">{keycapLabel(d.code, d.label, os)}</span></div>;
           })}
           <div class="b3d-screen" style={`left:calc(var(--u)*(var(--pad) + ${s.x}));top:calc(var(--u)*(var(--pad) + ${s.row}));width:calc(var(--u)*${s.w});height:calc(var(--u)*${s.rows})`}>
-            <div class="b3d-lcd"><b>{two(now.getHours())}</b><b>{two(now.getMinutes())}</b>
-              <small>{now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></div>
+            <div class={screen ? 'b3d-lcd custom' : 'b3d-lcd'}>{screen ?? <Clock />}</div>
           </div>
         </div>
       </div>

@@ -673,7 +673,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
    Everything is CSS 3D transforms; the wave only animates --h, ~12 times a second. */
 @property --h { syntax: '<number>'; inherits: true; initial-value: 0; }
 @keyframes b3d-hue { to { --h: 360; } }
-.b3d { container-type: inline-size; width: min(100%, 600px); margin: 0 auto 4px; perspective: 1500px; perspective-origin: 50% 20%; }
+.b3d { --lc: #fff; --lb: 1; --dur: 2s; container-type: inline-size; width: min(100%, 600px); margin: 0 auto 4px; perspective: 1500px; perspective-origin: 50% 20%; }
 .b3d-stage {
   --u: calc(100cqw / 18.2); --pad: .5; --thick: calc(var(--u) * .9);
   position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 7);
@@ -682,7 +682,11 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   transform: rotateX(calc(46deg - var(--py, 0) * 5deg)) rotateZ(calc(-7deg + var(--px, 0) * 5deg));
   transition: transform .7s cubic-bezier(.2, .7, .2, 1);
 }
-.b3d-stage[data-run] { animation: b3d-hue 9s steps(108) infinite; }
+/* Only the idle wave and the spectrum effect move --h; everything else leaves it alone. */
+.b3d.idle .b3d-stage[data-run] { animation: b3d-hue 9s steps(108) infinite; }
+.b3d.spectrum .b3d-stage[data-run] { animation: b3d-hue calc(var(--dur) * 2) steps(108) infinite; }
+/* Effects pause while the board is off screen. */
+.b3d-stage:not([data-run]) *, .b3d-stage:not([data-run]) *::before { animation-play-state: paused; }
 .b3d-case {
   position: absolute; inset: 0; transform-style: preserve-3d; border-radius: calc(var(--u) * .32);
   background: linear-gradient(165deg, #44454b 0%, #2a2b30 38%, #1d1e22 100%);
@@ -696,18 +700,33 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   transform-origin: left; transform: rotateY(90deg); background: linear-gradient(90deg, #1a1b1f, #0e0f11); }
 .b3d-shadow, .b3d-glow { position: absolute; inset: 4% 3%; border-radius: 50%; transform: translateZ(calc(var(--thick) * -1.05)); }
 .b3d-shadow { background: rgba(0, 0, 0, .55); filter: blur(calc(var(--u) * .7)); }
-.b3d-glow { inset: 10% 6%; opacity: .5; filter: blur(calc(var(--u) * 1.1));
+.b3d-glow { inset: 10% 6%; opacity: calc(var(--lb) * .45); filter: blur(calc(var(--u) * 1.1)); background: var(--lc);
+  transition: opacity .4s var(--ease), background-color .4s var(--ease); }
+.b3d.idle .b3d-glow, .b3d.rainbow .b3d-glow { opacity: .5;
   background: linear-gradient(90deg, hsl(calc(var(--h)) 95% 55%), hsl(calc(var(--h) + 140) 95% 55%), hsl(calc(var(--h) + 280) 95% 55%)); }
+.b3d.off .b3d-glow { opacity: 0; }
 .b3d-well { position: absolute; left: calc(var(--u) * (var(--pad) - .1)); top: calc(var(--u) * (var(--pad) - .1));
   width: calc(var(--u) * 16.2); height: calc(var(--u) * 6.2); border-radius: calc(var(--u) * .14);
   background: #0b0b0d; box-shadow: inset 0 calc(var(--u) * .06) calc(var(--u) * .2) #000; }
 
-.b3d-k, .b3d-knob { position: absolute; height: var(--u); transform-style: preserve-3d;
-  --kc: hsl(calc(var(--x) * 280 + var(--h)) 95% 58%); }
+.b3d-k, .b3d-knob { position: absolute; height: var(--u); transform-style: preserve-3d; --kc: var(--lc); }
+.b3d.idle :is(.b3d-k, .b3d-knob) { --kc: hsl(calc(var(--x) * 280 + var(--h)) 95% 58%); }
+.b3d.rainbow :is(.b3d-k, .b3d-knob) { --kc: hsl(calc(var(--x) * 300) 95% 60%); }
+.b3d.spectrum :is(.b3d-k, .b3d-knob) { --kc: hsl(from var(--lc) calc(h + var(--h)) s l); }
+.b3d.rainbow.spectrum :is(.b3d-k, .b3d-knob) { --kc: hsl(calc(var(--x) * 300 + var(--h)) 95% 60%); }
+.b3d.off :is(.b3d-k, .b3d-knob) { --kc: #3a3b40; }
 /* The light under each cap, seen through the gaps. */
 .b3d-k::before { content: ''; position: absolute; inset: 6%; border-radius: calc(var(--u) * .12);
   background: color-mix(in srgb, var(--kc) 70%, #000);
-  box-shadow: 0 0 calc(var(--u) * .3) calc(var(--u) * .04) color-mix(in srgb, var(--kc) 75%, transparent); }
+  box-shadow: 0 0 calc(var(--u) * .3) calc(var(--u) * .04) color-mix(in srgb, var(--kc) 75%, transparent);
+  opacity: calc(var(--lb) * .95); }
+/* The lighting effects, with the same timings as the flat preview. */
+.b3d.off .b3d-k::before { opacity: 0; }
+.b3d.breath .b3d-k::before { animation: breath var(--dur) ease-in-out infinite; }
+.b3d.wave .b3d-k::before { animation: pulse var(--dur) ease-in-out infinite; animation-delay: calc(var(--p) * var(--dur) * -1); }
+.b3d.radial .b3d-k::before { animation: pulse var(--dur) ease-out infinite; animation-delay: calc(var(--r) * var(--dur) * -1); }
+.b3d.sparkle .b3d-k::before { animation: sparkle var(--dur) steps(6, end) infinite; animation-delay: calc(var(--n) * var(--dur) * -1); }
+.b3d.react .b3d-k::before { animation: react calc(var(--dur) * 2) ease-out infinite; animation-delay: calc(var(--n) * var(--dur) * -2); }
 .b3d-cap {
   position: absolute; inset: 5%; display: grid; place-items: start; padding: 8% 12%;
   border-radius: calc(var(--u) * .13); transform-style: preserve-3d; transform: translateZ(calc(var(--u) * .34));
@@ -739,6 +758,22 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   background: radial-gradient(120% 70% at 50% 0%, #1e3a6e, #0a1224 70%); color: #e9f1ff;
   font: 700 calc(var(--u) * .34) / 1 var(--mono, ui-monospace, monospace); letter-spacing: -.02em; }
 .b3d-lcd small { margin-top: calc(var(--u) * .08); font-size: calc(var(--u) * .13); font-weight: 600; color: #9fb6dd; }
+.b3d-lcd.custom { background: #000; overflow: hidden; }
+.b3d-lcd canvas { display: block; width: 100%; height: 100%; }
+
+/* In a lighting preview the board sits on the same dark panel as the flat one. */
+.deck.deck3d { padding: 6px 10px 2px; overflow: hidden; }
+.deck.deck3d .b3d { width: min(100%, 640px); }
+.deck-caption .view-switch { flex-wrap: nowrap; gap: 4px; }
+.deck-caption .view-switch button { min-height: 24px; padding: 1px 9px; font-size: 11.5px; }
+
+/* The Screen page: a close look at the corner with the screen, centred on it. */
+/* The Screen page's 3D view fills the preview frame, centred on the keyboard's screen. */
+.b3d.focus-screen { position: absolute; inset: 0; width: auto; margin: 0; overflow: hidden; container-type: size;
+  background: radial-gradient(90% 60% at 50% 48%, #26272c, #0b0b0d); perspective: 900px; perspective-origin: 50% 48%; }
+.b3d.focus-screen .b3d-stage { --u: calc(100cqw / 3); margin: calc(48cqh - var(--u) * 4.5) 0 0 calc(50cqw - var(--u) * 16);
+  transform-origin: calc(var(--u) * 16) calc(var(--u) * 4.5); }
+.screen-view { width: 100%; margin: -4px 0 0; align-items: center; }
 
 /* The Connect card: the board takes the place of the round icon. */
 .card.empty .b3d { margin-top: -6px; }

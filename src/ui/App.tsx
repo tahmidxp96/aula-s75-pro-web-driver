@@ -323,7 +323,7 @@ export function App() {
           <PageTips steps={cur.steps} />
           {cur.needsKeyboard && !conn ? (
             <section class="card empty">
-              <Board3D />
+              <Board3D idle />
               <h3>Connect your keyboard</h3>
               <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can't change settings over it.</p>
               <div class="row wrap" style="justify-content:center">

@@ -3,6 +3,7 @@ import type { Transport } from '../transport/types';
 import { S75PRO } from '../devices/layouts/s75pro';
 import { keyPositions, type KeyPos } from '../devices/layouts/positions';
 import { KeyboardView } from './KeyboardView';
+import { Board3D, ViewSwitch, useBoardView } from './Board3D';
 import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { Tip } from './tips';
@@ -287,6 +288,16 @@ export function LiveLight({ transport }: { transport: Transport }) {
     <button key={String(v)} role="radio" aria-checked={o[k] === v} disabled={running && k === 'source'} onClick={() => set({ [k]: v } as Partial<Opts>)}>{label}</button>
   );
 
+  const [view] = useBoardView();
+  const keyVars = (d: { idx?: number }) => { const c = d.idx !== undefined ? colors[d.idx] : undefined; return `--kc:${c ? hexColor(c) : '#000'}`; };
+  // The 3D board's glow takes the average colour of all keys.
+  const glow = (() => {
+    const cs = Object.values(colors);
+    if (!cs.length) return '#000';
+    const sum = cs.reduce((a, c) => [a[0] + c[0], a[1] + c[1], a[2] + c[2]], [0, 0, 0]);
+    return hexColor(sum.map((v) => Math.round(v / cs.length)));
+  })();
+
   return (
     <section class="card">
       <header class="row">
@@ -297,9 +308,10 @@ export function LiveLight({ transport }: { transport: Transport }) {
       {!usb && <p class="banner">Live lighting needs the USB cable. The receiver is too slow for it.</p>}
       <InstallHint id="live">Live lighting runs only while this page stays open. As an installed app it gets its own window, so you can keep it beside a game without losing it among your tabs or closing it by accident.</InstallHint>
 
-      <figure class="deck static" aria-hidden="true" style="--lb:1">
-        <KeyboardView layout={S75PRO} varsFor={(d) => { const c = d.idx !== undefined ? colors[d.idx] : undefined; return `--kc:${c ? hexColor(c) : '#000'}`; }} />
-      </figure>
+      {view === '3d'
+        ? <figure class="deck deck3d" aria-hidden="true" style={`--lb:1;--lc:${glow}`}><Board3D class="static" style={`--lc:${glow}`} vars={keyVars} /></figure>
+        : <figure class="deck static" aria-hidden="true" style="--lb:1"><KeyboardView layout={S75PRO} varsFor={keyVars} /></figure>}
+      <p class="deck-caption"><span>{running ? 'What the keyboard shows' : 'Preview'}</span><ViewSwitch /></p>
 
       <div class="controls">
         <div class="field"><span>Source</span>
