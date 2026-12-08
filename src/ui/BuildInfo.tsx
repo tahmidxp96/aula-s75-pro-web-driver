@@ -1,4 +1,4 @@
-export const REPO = 'https://github.com/tahmidxp96/kb-webdriver';
+export const REPO = 'https://github.com/tahmidxp96/aula-s75-pro-web-driver';
 const VERSION = __APP_VERSION__, COMMIT = __APP_COMMIT__, BUILT = __APP_BUILT__;
 const commitUrl = COMMIT ? `${REPO}/commit/${COMMIT}` : REPO;
 const built = new Date(BUILT);
@@ -20,7 +20,7 @@ export function BuildInfo() {
         <dt>version</dt><dd>{VERSION}</dd>
         <dt>commit</dt><dd>{COMMIT ? <a href={commitUrl} target="_blank" rel="noopener noreferrer">{COMMIT}</a> : 'local build'}</dd>
         <dt>built</dt><dd>{built.toLocaleString()}</dd>
-        <dt>source</dt><dd><a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a></dd>
+        <dt>source</dt><dd><a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a></dd>
         <dt>licenses</dt><dd><a href={`${REPO}/blob/main/LICENSE`} target="_blank" rel="noopener noreferrer">MIT</a>, <a href="./third-party-licenses.txt" target="_blank" rel="noopener">third-party notices</a></dd>
         <dt>report a bug</dt><dd><a href={`${REPO}/issues/new`} target="_blank" rel="noopener noreferrer">open an issue</a> and include the version above</dd>
       </dl>

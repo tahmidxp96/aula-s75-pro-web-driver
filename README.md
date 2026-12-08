@@ -1,12 +1,12 @@
 <p align="center">
-  <a href="https://tahmidxp96.github.io/kb-webdriver/">
-    <img src=".github/assets/banner.png" alt="Keyboard Web Driver: configure your AULA S75 Pro in the browser. Lighting, key remapping, macros, settings and clock, screen GIFs, factory animation restore, manual guide, switch tester." width="100%">
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">
+    <img src=".github/assets/banner.png" alt="AULA S75 Pro Web Driver: configure your keyboard in the browser. Lighting, per-key and music lighting, key remapping, macros, settings and clock, screen GIFs and editor, factory animation restore, manual guide, switch tester." width="100%">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://tahmidxp96.github.io/kb-webdriver/"><img alt="Live version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftahmidxp96.github.io%2Fkb-webdriver%2Fversion.json&query=%24.version&label=live&color=c9211e"></a>
-  <a href="https://github.com/tahmidxp96/kb-webdriver/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/tahmidxp96/kb-webdriver/actions/workflows/deploy.yml/badge.svg"></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img alt="Live version" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftahmidxp96.github.io%2Faula-s75-pro-web-driver%2Fversion.json&query=%24.version&label=live&color=c9211e"></a>
+  <a href="https://github.com/tahmidxp96/aula-s75-pro-web-driver/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/tahmidxp96/aula-s75-pro-web-driver/actions/workflows/deploy.yml/badge.svg"></a>
   <img alt="Works in Chrome, Edge and Opera" src="https://img.shields.io/badge/browser-Chrome%20%7C%20Edge%20%7C%20Opera-1a1a1a">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1a1a1a"></a>
 </p>
@@ -15,16 +15,16 @@
   <a href="#credits-and-license"><img src="public/made-with-ai.svg" alt="Made with AI, tested by a human on a real keyboard" width="312" height="40"></a>
 </p>
 
-<h3 align="center"><a href="https://tahmidxp96.github.io/kb-webdriver/">Open the app</a></h3>
+<h3 align="center"><a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">Open the app</a></h3>
 
-Keyboard Web Driver configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
+This app configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
 
 It's an unofficial project and isn't affiliated with AULA. It was built with AI assistance ([details](#credits-and-license)). Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
 
 ## Quick start
 
 1. Connect the keyboard with the USB cable or the 2.4 GHz receiver. Bluetooth can't be configured from a browser.
-2. Open [the app](https://tahmidxp96.github.io/kb-webdriver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
+2. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
 3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
 
 No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
@@ -111,9 +111,11 @@ Use it at your own risk. Writing settings to a keyboard always carries some risk
 
 ## Versions
 
-The live site's version is `major.minor.build`. Major and minor come from `package.json`, and the last number is how many commits `main` has. Every push to `main` lints, tests, builds and deploys the site automatically; pull requests get the same checks without deploying. The app shows its version under the logo and in **Advanced → About this build**, with a link to the commit it was built from. The deployed version is also published as [`version.json`](https://tahmidxp96.github.io/kb-webdriver/version.json), which the badge at the top reads.
+The live site's version is `major.minor.build`. Major and minor come from `package.json`, and the last number is how many commits `main` has. Every push to `main` lints, tests, builds and deploys the site automatically; pull requests get the same checks without deploying. The app shows its version under the logo and in **Advanced → About this build**, with a link to the commit it was built from. The deployed version is also published as [`version.json`](https://tahmidxp96.github.io/aula-s75-pro-web-driver/version.json), which the badge at the top reads.
 
 To start a new minor version, change `version` in `package.json` (for example to `0.2.0`) and push.
+
+**New address (December 2026).** The project used to be called kb-webdriver and lived at `tahmidxp96.github.io/kb-webdriver/`. That address now forwards here. If you installed the app from the old address, remove it and install it again from this one. Settings saved in the browser (colours, macros, drawings) belong to the old address and don't carry over.
 
 ## Development
 
@@ -187,8 +189,8 @@ The project's source code is released under the [MIT license](LICENSE). How much
 
 ## Disclaimer
 
-**Unofficial project.** Keyboard Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with.
+**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with.
 
-**Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's MIT license and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/kb-webdriver/issues/new) and it will be taken down promptly; the app keeps working without it.
+**Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's MIT license and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new) and it will be taken down promptly; the app keeps working without it.
 
 **No warranty.** The software is provided as is, without warranty of any kind, as the MIT license states. It writes settings and images to your keyboard using a protocol worked out by the community, not documented by AULA. Use it at your own risk. If something goes wrong, unplug the keyboard and use AULA's own driver to reset it.

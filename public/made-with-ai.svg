@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="312" height="40" viewBox="0 0 312 40" role="img" aria-labelledby="t">
   <title id="t">Made with AI, tested on a real keyboard</title>
-  <!-- Original badge for Keyboard Web Driver. Pure SVG + CSS, no scripts, so it animates in a GitHub README <img> too. -->
+  <!-- Original badge for AULA S75 Pro Web Driver. Pure SVG + CSS, no scripts, so it animates in a GitHub README <img> too. -->
   <style>
     .spark { transform-origin: 20px 20px; animation: twinkle 2.4s ease-in-out infinite; }
     .spark2 { transform-origin: 31px 11px; animation: twinkle 2.4s ease-in-out .8s infinite; }

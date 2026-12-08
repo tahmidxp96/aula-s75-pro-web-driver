@@ -1,4 +1,4 @@
-Third-party notices for Keyboard Web Driver
+Third-party notices for AULA S75 Pro Web Driver
 ===========================================
 
 The site bundles the following software and media.
@@ -67,7 +67,7 @@ are granted. It is included only so owners of the keyboard can restore
 the animation it shipped with.
 
 Rights holders can request removal at:
-https://github.com/tahmidxp96/kb-webdriver/issues/new
+https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new
 
 AULA and S75 Pro are trademarks of their owners. This project is not
 affiliated with or endorsed by AULA.

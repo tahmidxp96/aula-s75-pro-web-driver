@@ -199,7 +199,7 @@ export function App() {
       <aside class="side" aria-label="Sections">
         <div class="brand">
           <span class="logo" aria-hidden="true"><Icon name="keyboard" size={20} /></span>
-          <h1>kb<br />web<br />driver</h1>
+          <h1>aula<br />s75 pro<br />driver</h1>
           <VersionTag />
         </div>
         <nav role="tablist" aria-label="Sections" aria-orientation="vertical" onKeyDown={onTabKey}>
@@ -219,7 +219,7 @@ export function App() {
       </aside>
 
       <header class="bar">
-        <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>kb web driver</span>
+        <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>s75 pro driver</span>
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
         {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
@@ -299,7 +299,7 @@ export function App() {
           <img src="./made-with-ai.svg" width={312} height={40} alt="Made with AI, tested by a human on a real keyboard" />
         </a>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/kb-webdriver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then
@@ -317,7 +317,7 @@ function InstallCard({ state, onInstall }: { state: 'installed' | 'ready' | 'una
         {state === 'ready' && <button class="primary" onClick={onInstall}><Icon name="download" size={16} /> Install app</button>}</header>
       {state === 'installed'
         ? <p class="muted small">You're using the installed app. It opens in its own window and works offline, except GIPHY search and links you paste.</p>
-        : <p class="muted small">Installing adds Keyboard Web Driver to your dock, taskbar or app list, opens it in its own window and lets it start without a connection.
+        : <p class="muted small">Installing adds AULA S75 Pro Web Driver to your dock, taskbar or app list, opens it in its own window and lets it start without a connection.
           {state === 'ready' ? ' Click Install app.' : ' In Chrome or Edge, click the install icon at the right end of the address bar, or look for Install in the browser menu.'}
           {' '}When a new version is out, a Reload button appears. Nothing changes until you click it.</p>}
     </section>
