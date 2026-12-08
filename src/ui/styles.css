@@ -667,3 +667,80 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   .screen-bar .status { font-size: 12px; }
   .screen-bar button.primary.big { min-height: 40px; padding: 8px 16px; }
 }
+
+/* ---------- 3D keyboard (Board3D) ----------
+   One unit (--u) is a 1u key. The case is 17 × 7 units: 16 × 6 keys plus --pad on each side.
+   Everything is CSS 3D transforms; the wave only animates --h, ~12 times a second. */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes b3d-hue { to { --h: 360; } }
+.b3d { container-type: inline-size; width: min(100%, 600px); margin: 0 auto 4px; perspective: 1500px; perspective-origin: 50% 20%; }
+.b3d-stage {
+  --u: calc(100cqw / 18.2); --pad: .5; --thick: calc(var(--u) * .9);
+  position: relative; width: calc(var(--u) * 17); height: calc(var(--u) * 7);
+  margin: calc(var(--u) * -.6) auto calc(var(--u) * -.2);
+  transform-style: preserve-3d;
+  transform: rotateX(calc(46deg - var(--py, 0) * 5deg)) rotateZ(calc(-7deg + var(--px, 0) * 5deg));
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+}
+.b3d-stage[data-run] { animation: b3d-hue 9s steps(108) infinite; }
+.b3d-case {
+  position: absolute; inset: 0; transform-style: preserve-3d; border-radius: calc(var(--u) * .32);
+  background: linear-gradient(165deg, #44454b 0%, #2a2b30 38%, #1d1e22 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .05);
+}
+.b3d-front, .b3d-side { position: absolute; background: linear-gradient(#202125, #111214); }
+.b3d-front { left: calc(var(--u) * .25); right: calc(var(--u) * .25); top: 100%; height: var(--thick);
+  transform-origin: top; transform: rotateX(-90deg); border-radius: 0 0 calc(var(--u) * .2) calc(var(--u) * .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
+.b3d-side { top: calc(var(--u) * .25); bottom: calc(var(--u) * .25); left: 100%; width: var(--thick);
+  transform-origin: left; transform: rotateY(90deg); background: linear-gradient(90deg, #1a1b1f, #0e0f11); }
+.b3d-shadow, .b3d-glow { position: absolute; inset: 4% 3%; border-radius: 50%; transform: translateZ(calc(var(--thick) * -1.05)); }
+.b3d-shadow { background: rgba(0, 0, 0, .55); filter: blur(calc(var(--u) * .7)); }
+.b3d-glow { inset: 10% 6%; opacity: .5; filter: blur(calc(var(--u) * 1.1));
+  background: linear-gradient(90deg, hsl(calc(var(--h)) 95% 55%), hsl(calc(var(--h) + 140) 95% 55%), hsl(calc(var(--h) + 280) 95% 55%)); }
+.b3d-well { position: absolute; left: calc(var(--u) * (var(--pad) - .1)); top: calc(var(--u) * (var(--pad) - .1));
+  width: calc(var(--u) * 16.2); height: calc(var(--u) * 6.2); border-radius: calc(var(--u) * .14);
+  background: #0b0b0d; box-shadow: inset 0 calc(var(--u) * .06) calc(var(--u) * .2) #000; }
+
+.b3d-k, .b3d-knob { position: absolute; height: var(--u); transform-style: preserve-3d;
+  --kc: hsl(calc(var(--x) * 280 + var(--h)) 95% 58%); }
+/* The light under each cap, seen through the gaps. */
+.b3d-k::before { content: ''; position: absolute; inset: 6%; border-radius: calc(var(--u) * .12);
+  background: color-mix(in srgb, var(--kc) 70%, #000);
+  box-shadow: 0 0 calc(var(--u) * .3) calc(var(--u) * .04) color-mix(in srgb, var(--kc) 75%, transparent); }
+.b3d-cap {
+  position: absolute; inset: 5%; display: grid; place-items: start; padding: 8% 12%;
+  border-radius: calc(var(--u) * .13); transform-style: preserve-3d; transform: translateZ(calc(var(--u) * .34));
+  background: linear-gradient(180deg, #393a40, #25262a 88%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 calc(var(--u) * -.07) 0 rgba(0, 0, 0, .35);
+  font: 600 calc(var(--u) * .2) / 1 var(--mono, ui-monospace, monospace); white-space: nowrap; overflow: hidden;
+  color: color-mix(in srgb, var(--kc) 55%, #fff); text-shadow: 0 0 calc(var(--u) * .12) color-mix(in srgb, var(--kc) 70%, transparent);
+}
+/* Front wall of the cap, so each key reads as a solid block. */
+.b3d-cap::after { content: ''; position: absolute; left: 3%; right: 3%; top: 100%; height: calc(var(--u) * .34);
+  transform-origin: top; transform: rotateX(-90deg); border-radius: 0 0 calc(var(--u) * .08) calc(var(--u) * .08);
+  background: linear-gradient(#1b1c1f, color-mix(in srgb, var(--kc) 35%, #111)); }
+
+.b3d-knob::before { content: ''; position: absolute; inset: 4%; border-radius: 50%; background: #070708;
+  box-shadow: 0 0 calc(var(--u) * .25) color-mix(in srgb, var(--kc) 60%, transparent); }
+.b3d-knob i { position: absolute; inset: 9%; border-radius: 50%; transform-style: preserve-3d; transform: translateZ(calc(var(--u) * .6));
+  background: radial-gradient(circle at 50% 50%, #55565c 0 34%, transparent 35%),
+    repeating-conic-gradient(#3a3b40 0 6deg, #222327 6deg 12deg);
+  box-shadow: inset 0 0 0 calc(var(--u) * .03) rgba(255, 255, 255, .12); }
+.b3d-knob i::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--u) * .6);
+  transform-origin: top; transform: rotateX(-90deg); border-radius: 0 0 40% 40% / 0 0 20% 20%;
+  background: linear-gradient(90deg, #17181b, #3b3c42 45%, #17181b); }
+
+.b3d-screen { position: absolute; padding: calc(var(--u) * .07); border-radius: calc(var(--u) * .12);
+  transform: translateZ(calc(var(--u) * .04)); background: #050506;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 0 calc(var(--u) * .3) rgba(80, 160, 255, .18); }
+.b3d-lcd { height: 100%; aspect-ratio: 135 / 240; margin: 0 auto; border-radius: calc(var(--u) * .05);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--u) * .02);
+  background: radial-gradient(120% 70% at 50% 0%, #1e3a6e, #0a1224 70%); color: #e9f1ff;
+  font: 700 calc(var(--u) * .34) / 1 var(--mono, ui-monospace, monospace); letter-spacing: -.02em; }
+.b3d-lcd small { margin-top: calc(var(--u) * .08); font-size: calc(var(--u) * .13); font-weight: 600; color: #9fb6dd; }
+
+/* The Connect card: the board takes the place of the round icon. */
+.card.empty .b3d { margin-top: -6px; }
+@media (max-width: 560px) { .b3d-stage { transform: rotateX(38deg) rotateZ(-5deg); } }
+@media (prefers-reduced-motion: reduce) { .b3d-stage { transition: none; animation: none !important; } }

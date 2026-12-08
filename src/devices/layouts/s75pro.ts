@@ -9,6 +9,12 @@ const L = (s: string) => [...s].map((c): [string, string] => [`Key${c}`, c]);
 
 export const FN_INDEX = 96;
 
+/**
+ * Where the 135 × 240 screen sits: the 1-unit gap at the right end of the Enter and
+ * Shift rows (key units from the left, and rows), the same gap the layout leaves blank.
+ */
+export const SCREEN_AREA = { x: 15, row: 3, w: 1, rows: 2 };
+
 export const S75PRO: Layout = {
   name: 'AULA S75 Pro',
   units: 16,

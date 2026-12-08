@@ -14,6 +14,7 @@ import { toHex } from '../util/hex';
 import { Actions } from './Actions';
 import { Console } from './Console';
 import { DeviceInfo } from './DeviceInfo';
+import { Board3D } from './Board3D';
 import { Log } from './Log';
 import { LightingPage } from './LightingPage';
 import { onDraftsChange, unsentTabs } from '../core/drafts';
@@ -322,7 +323,7 @@ export function App() {
           <PageTips steps={cur.steps} />
           {cur.needsKeyboard && !conn ? (
             <section class="card empty">
-              <div class="hero-kb" aria-hidden="true"><Icon name="keyboard" size={56} /></div>
+              <Board3D />
               <h3>Connect your keyboard</h3>
               <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can't change settings over it.</p>
               <div class="row wrap" style="justify-content:center">
