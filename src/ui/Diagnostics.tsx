@@ -5,6 +5,7 @@ import { DiagEngine, estimatePollingHz } from '../diag/engine';
 import { ANSI75, EXTRA_LABELS, layoutCodes } from '../devices/layouts/ansi75';
 import type { KeyDef } from '../devices/layouts/types';
 import { KeyboardView } from './KeyboardView';
+import { BluetoothCheck } from './BluetoothCheck';
 import { SPECS } from '../devices/s75pro-manual';
 import type { TransportKind } from '../transport/types';
 
@@ -123,6 +124,8 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
           </table>
         </section>
       )}
+
+      <BluetoothCheck />
 
       <section class="card small muted">
         <b>Limits of browser testing:</b> Fn never reaches the computer. macOS may keep media keys and the knob for itself,
