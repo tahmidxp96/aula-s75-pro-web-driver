@@ -3,7 +3,15 @@ import type { Keymap, Layer } from '../protocol/s75pro/keymap';
 import { draft } from '../core/drafts';
 
 export function loadJson<T>(key: string, fallback: T): T {
-  try { const v = localStorage.getItem(key); return v ? { ...fallback, ...JSON.parse(v) } : fallback; } catch { return fallback; }
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return fallback;
+    const v = JSON.parse(raw);
+    // Objects pick up fields added since they were saved; strings, numbers and lists come back as they are.
+    const obj = (x: unknown) => typeof x === 'object' && x !== null && !Array.isArray(x);
+    if (obj(fallback)) return obj(v) ? { ...fallback, ...v } : fallback;
+    return typeof v === typeof fallback && Array.isArray(v) === Array.isArray(fallback) ? v : fallback;
+  } catch { return fallback; }
 }
 export function saveJson(key: string, v: unknown) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
 

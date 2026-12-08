@@ -19,6 +19,7 @@ import { getOS } from '../core/platform';
 interface Props { transport?: Transport; screen?: HIDDevice; onGrant: () => void; onConnect: () => void }
 const OPTS_KEY = 'kbwd.screenOptions';
 const SRC_KEY = 'kbwd.screenSource';
+const DEDUPE_FIX_KEY = 'kbwd.dedupeOffByDefault';
 type Source = LibrarySource | 'file' | 'draw' | 'factory';
 const SOURCES: [Source, string][] = [['builtin', 'Built-in'], ['file', 'My file'], ['giphy', 'GIPHY'], ['url', 'Link'], ['draw', 'Draw'], ['factory', 'Factory']];
 
@@ -37,9 +38,15 @@ const fmtKb = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.
 
 export function Screen({ transport, screen, onGrant, onConnect }: Props) {
   const usb = transport?.kind === 'usb';
-  const [src, setSrcState] = useState<Source>(() => loadJson<Source>(SRC_KEY, 'builtin'));
+  const [src, setSrcState] = useState<Source>(() => { const v = loadJson<string>(SRC_KEY, 'builtin'); return SOURCES.some(([id]) => id === v) ? v as Source : 'builtin'; });
   const [file, setFile] = useState<File | null>(null);
-  const [o, setO] = useState<PrepareOptions>(() => loadJson(OPTS_KEY, DEFAULT_OPTIONS));
+  const [o, setO] = useState<PrepareOptions>(() => {
+    const v = loadJson(OPTS_KEY, DEFAULT_OPTIONS);
+    // Saved before merging was turned off by default: drop the old default of 2, once.
+    if (v.dedupe === 2 && !loadJson(DEDUPE_FIX_KEY, false)) { v.dedupe = 0; saveJson(OPTS_KEY, v); }
+    saveJson(DEDUPE_FIX_KEY, true);
+    return v;
+  });
   const [result, setResult] = useState<{ frames: RgbaFrame[]; stats: PrepareStats } | null>(null);
   const [drawn, setDrawn] = useState<RgbaFrame[]>([]);
   const drawReset = useRef<(() => void) | null>(null);
@@ -229,7 +236,7 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
                     {o.fixedDelayMs !== null && <span class="row"><input type="number" min={2} max={MAX_DELAY_MS} value={o.fixedDelayMs} style="width:5em"
                       onInput={(e) => set({ fixedDelayMs: Math.min(MAX_DELAY_MS, Math.max(2, num(e) || 100)) })} /> ms per frame</span>}
                   </label>
-                  <label class="field"><span>Merge similar frames <b>{o.dedupe === 0 ? 'off' : o.dedupe}</b></span>
+                  <label class="field"><span>Merge similar frames <b>{o.dedupe === 0 ? 'off' : o.dedupe}</b> <span class="muted">· fewer packets, but slow motion can stutter</span></span>
                     <input type="range" min={0} max={12} step={0.5} value={o.dedupe} onInput={(e) => set({ dedupe: num(e) })} /></label>
                   <label class="field"><span>Frames longer than {MAX_DELAY_MS} ms</span>
                     <select value={o.longFrames} onChange={(e) => set({ longFrames: (e.target as HTMLSelectElement).value as PrepareOptions['longFrames'] })}>
