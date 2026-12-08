@@ -298,13 +298,14 @@ export function App() {
         <span class="spacer" />
         {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
         <TipsToggle />
+        {/* Next to tips, so github, support and the theme switch stay put when it comes and goes. */}
+        {conn
+          ? <button onClick={disconnect}>Disconnect</button>
+          : !(cur.needsKeyboard) && <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
         <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
           <Icon name="github" size={18} /><span class="long">github</span></a>
         <SupportButton />
         <ThemeToggle />
-        {conn
-          ? <button onClick={disconnect}>Disconnect</button>
-          : !(cur.needsKeyboard) && <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
       </header>
 
       <main class="content">
