@@ -11,7 +11,7 @@ const visit = (href: string) => {
 describe('support panel', () => {
   it('builds the SupportKori frame address from the page address only', () => {
     expect(supportFrameUrl('https://example.test/app/', null))
-      .toBe('https://supportkori.com/widget/tahmidxp96?parent=https%3A%2F%2Fexample.test%2Fapp%2F');
+      .toBe('https://www.supportkori.com/widget/tahmidxp96?parent=https%3A%2F%2Fexample.test%2Fapp%2F');
     expect(supportFrameUrl('https://example.test/', 'SKR-1234567890-1')).toContain('&payment_id=SKR-1234567890-1');
   });
 

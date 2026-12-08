@@ -385,7 +385,7 @@ export function App() {
         </a>
         <p class="foot feedback">Something confusing, missing or broken on the {cur.label} page?{' '}
           <a href={`${REPO}/issues/new?title=${encodeURIComponent(`${cur.label}: `)}`} target="_blank" rel="noopener noreferrer">Tell us on GitHub</a>.</p>
-        <p class="foot">everything runs in your browser. the page goes online only for GIPHY search, links you paste, and the support panel when you open it.<br />
+        <p class="foot">everything runs in your browser. the page goes online only for GIPHY search, links you paste, and the support panel when you point at or open it.<br />
           open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 

@@ -122,7 +122,7 @@ When you report a bug, include the version from **Advanced → About this build*
 ## Privacy and safety
 
 - The app is static files on GitHub Pages with a strict content security policy: no trackers, no analytics, no third-party scripts.
-- The **support** button in the header opens SupportKori's page in a panel. It loads only when you open it, and it runs in a separate frame that can't reach the app or your keyboard.
+- The **support** button in the header opens SupportKori's page in a panel. It starts loading only when you point at or open it, and it runs in a separate frame that can't reach the app or your keyboard.
 - Your settings, GIPHY key and saved layouts stay in your browser's local storage.
 - Every packet the app sends passes an allowlist of known commands. Anything unknown, including all firmware commands, is refused unless you turn on raw mode in the console on the **Advanced** tab.
 
