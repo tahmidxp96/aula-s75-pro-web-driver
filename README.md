@@ -214,7 +214,7 @@ The project's source code is released under the [MIT license](LICENSE). How much
 
 ## Disclaimer
 
-**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with.
+**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with. Apple, Mac, Windows and Linux logos in the screen library are trademarks of their owners, offered so you can show which computer the keyboard is paired with. The project isn't affiliated with any of them.
 
 **Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's MIT license and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new) and it will be taken down promptly; the app keeps working without it.
 

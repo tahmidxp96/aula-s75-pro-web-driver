@@ -2,6 +2,8 @@
 // native 135×240. The roasts poke at generic habits, not named companies.
 // The calm set is slow, seamless loops for a quiet desk. No downloads and no third-party GIFs, so there's nothing to license
 // and the page keeps working offline. Emoji use the visitor's own system font.
+// The computer logos are the one exception: they're trademarks of their owners, drawn here
+// as vector shapes so people can show which computer the keyboard is paired with.
 import { SCREEN_H as H, SCREEN_W as W } from '../protocol/s75pro/screen';
 import { encodeGif } from './gif';
 import type { RgbaFrame } from './types';
@@ -9,8 +11,8 @@ import type { RgbaFrame } from './types';
 export type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (g: G, t: number) => void; // t: 0 → 1 over one loop
 
-export type SampleGroup = 'puns' | 'brands' | 'membrane' | 'calm' | 'trippy' | 'noir';
-export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Keyboard puns'], ['brands', 'Big-brand roasts'], ['membrane', 'Membrane roasts'], ['calm', 'Calm scenes'], ['trippy', 'Psychedelic loops'], ['noir', 'Abstract on black']];
+export type SampleGroup = 'puns' | 'os' | 'brands' | 'membrane' | 'calm' | 'trippy' | 'noir';
+export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Keyboard puns'], ['os', 'Computer logos'], ['brands', 'Big-brand roasts'], ['membrane', 'Membrane roasts'], ['calm', 'Calm scenes'], ['trippy', 'Psychedelic loops'], ['noir', 'Abstract on black']];
 export interface Sample { id: string; name: string; frames: number; delayMs: number; draw: Draw; group?: SampleGroup }
 
 const TAU = Math.PI * 2;
@@ -744,6 +746,108 @@ export const SAMPLES: Sample[] = [
     }
   } },
 ];
+
+// ── Computer logos ──
+// Vector shapes on a 24×24 grid. Apple and Windows paths follow the CC0 Simple Icons set;
+// the penguin and the Mac face are drawn for this page.
+type Logo = 'apple' | 'mac' | 'windows' | 'linux';
+const APPLE = 'M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701';
+let paths: Record<string, Path2D> | null = null;
+function logoPaths() {
+  if (paths) return paths;
+  const win = new Path2D();
+  for (const [x, y] of [[0, 0], [12.6, 0], [0, 12.6], [12.6, 12.6]]) win.rect(x + .5, y + .5, 10.9, 10.9);
+  const mac = new Path2D(); // rounded square
+  mac.moveTo(5, 1); mac.arcTo(23, 1, 23, 23, 4); mac.arcTo(23, 23, 1, 23, 4); mac.arcTo(1, 23, 1, 1, 4); mac.arcTo(1, 1, 23, 1, 4); mac.closePath();
+  const macLeft = new Path2D(); // the light half, split by a nose profile
+  macLeft.moveTo(5, 1); macLeft.lineTo(13.2, 1); macLeft.bezierCurveTo(12.2, 5, 11, 9, 10.2, 13); macLeft.lineTo(12.6, 13);
+  macLeft.bezierCurveTo(12.4, 16.5, 12.6, 20, 13.2, 23); macLeft.lineTo(5, 23); macLeft.arcTo(1, 23, 1, 1, 4); macLeft.arcTo(1, 1, 23, 1, 4); macLeft.closePath();
+  const tux = new Path2D(); // body
+  tux.ellipse(12, 15, 7.6, 8.4, 0, 0, TAU); tux.ellipse(12, 7, 5.2, 5.6, 0, 0, TAU);
+  paths = { apple: new Path2D(APPLE), windows: win, mac, macLeft, linux: tux };
+  return paths;
+}
+/** Draws a logo centred on (x, y), `size` px wide. `mono` paints it one colour. */
+function logo(g: G, kind: Logo, x: number, y: number, size: number, mono?: string) {
+  const p = logoPaths(), k = size / 24;
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(k, k);
+  if (kind === 'apple' || kind === 'windows') { g.fillStyle = mono ?? (kind === 'apple' ? '#1d1d1f' : '#0078d4'); g.fill(p[kind]); }
+  if (kind === 'mac') {
+    g.fillStyle = mono ?? '#1f6fe5'; g.fill(p.mac);
+    if (!mono) { g.fillStyle = '#7cc7ff'; g.fill(p.macLeft); }
+    else { g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = .7; g.stroke(p.macLeft); }
+    g.strokeStyle = mono ? 'rgba(0,0,0,.55)' : '#0b2a5b'; g.lineWidth = 1.3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(7.5, 6.5); g.lineTo(7.5, 9.5); g.moveTo(16.5, 6.5); g.lineTo(16.5, 9.5); g.stroke();
+    g.beginPath(); g.moveTo(6.5, 16); g.quadraticCurveTo(12, 19.5, 17.5, 16); g.stroke();
+  }
+  if (kind === 'linux') {
+    const ink = mono ?? '#111', belly = mono ? 'rgba(0,0,0,.18)' : '#f5f5f5', beak = mono ? 'rgba(0,0,0,.35)' : '#f5a623';
+    g.fillStyle = beak; // feet behind the body
+    g.beginPath(); g.ellipse(7.6, 22.6, 3.6, 1.6, -.15, 0, TAU); g.ellipse(16.4, 22.6, 3.6, 1.6, .15, 0, TAU); g.fill();
+    g.fillStyle = ink; g.fill(p.linux);
+    g.fillStyle = belly; g.beginPath(); g.ellipse(12, 16.4, 5.2, 6.4, 0, 0, TAU); g.ellipse(12, 8.4, 3.4, 3, 0, 0, TAU); g.fill();
+    g.fillStyle = mono ? 'rgba(0,0,0,.6)' : '#fff'; g.beginPath(); g.ellipse(10.3, 6.2, 1.3, 1.6, 0, 0, TAU); g.ellipse(13.7, 6.2, 1.3, 1.6, 0, 0, TAU); g.fill();
+    g.fillStyle = mono ? '#000' : '#111'; g.beginPath(); g.arc(10.6, 6.6, .6, 0, TAU); g.arc(13.4, 6.6, .6, 0, TAU); g.fill();
+    g.fillStyle = beak; g.beginPath(); g.moveTo(9.9, 8.6); g.quadraticCurveTo(12, 7.4, 14.1, 8.6); g.quadraticCurveTo(12, 10.6, 9.9, 8.6); g.fill();
+  }
+  g.restore();
+}
+/** A light band sweeping across the logo once per loop. */
+function sheen(g: G, kind: Logo, x: number, y: number, size: number, t: number, alpha = .55) {
+  const p = logoPaths(), k = size / 24, sx = -size + t * size * 3;
+  g.save(); g.translate(x - size / 2, y - size / 2); g.scale(k, k); g.clip(p[kind]); g.scale(1 / k, 1 / k);
+  const gr = g.createLinearGradient(sx, 0, sx + size * .5, size * .5);
+  gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${alpha})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, size, size); g.restore();
+}
+const LOGO_NAME: Record<Logo, string> = { apple: 'Apple', mac: 'Mac face', windows: 'Windows', linux: 'Linux penguin' };
+// Colour backgrounds: two gradient stops whose hue drifts over the loop.
+const LOGO_HUE: Record<Logo, [number, number]> = { apple: [280, 200], mac: [205, 250], windows: [200, 220], linux: [35, 15] };
+const RAINBOW = ['#61bb46', '#fdb827', '#f5821f', '#e03a3e', '#963d97', '#009ddc'];
+
+function logoSample(kind: Logo, look: 'color' | 'black' | 'white'): Sample {
+  const size = kind === 'windows' ? 74 : 84, name = `${LOGO_NAME[kind]} on ${look === 'color' ? 'colour' : look}`;
+  return { id: `logo-${kind}-${look}`, name, group: 'os', frames: 48, delayMs: 70, draw: (g, t) => {
+    const fy = H / 2 - 6 + Math.sin(t * TAU) * 5;
+    if (look === 'color') {
+      const [a, b] = LOGO_HUE[kind], d = Math.sin(t * TAU) * 18;
+      bg(g, `hsl(${a + d},85%,58%)`, `hsl(${b - d},80%,38%)`);
+      const mono = kind === 'apple' || kind === 'windows' ? '#fff' : undefined;
+      g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 14; g.shadowOffsetY = 6; logo(g, kind, W / 2, fy, size, mono); g.restore();
+      sheen(g, kind, W / 2, fy, size, t);
+    } else if (look === 'black') {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      const halo = { apple: '#ffffff', mac: '#4aa8ff', windows: '#2b9bff', linux: '#ffc24a' }[kind];
+      g.save(); g.shadowColor = halo; g.shadowBlur = 10 + 10 * (.5 + .5 * Math.sin(t * TAU));
+      logo(g, kind, W / 2, fy, size, kind === 'apple' ? '#f5f5f7' : undefined); g.restore();
+      if (kind === 'linux') { g.save(); g.globalAlpha = .9; logo(g, kind, W / 2, fy, size); g.restore(); }
+      sheen(g, kind, W / 2, fy, size, t, .35);
+    } else {
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(W / 2, H / 2 + size / 2 + 8, size * (.36 - Math.sin(t * TAU) * .04), 4, 0, 0, TAU); g.fill();
+      logo(g, kind, W / 2, fy, size);
+    }
+  } };
+}
+const LOGO_SAMPLES: Sample[] = [
+  ...(['apple', 'mac', 'windows', 'linux'] as Logo[]).flatMap((k) => (['color', 'black', 'white'] as const).map((l) => logoSample(k, l))),
+  { id: 'logo-apple-rainbow', name: 'Rainbow Apple', group: 'os', frames: 48, delayMs: 70, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const size = 84, x = W / 2, y = H / 2 - 6 + Math.sin(t * TAU) * 5, k = size / 24;
+    g.save(); g.translate(x - size / 2, y - size / 2); g.scale(k, k); g.clip(logoPaths().apple);
+    RAINBOW.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, 2 + i * 22 / 6, 24, 22 / 6 + .1); });
+    g.restore(); sheen(g, 'apple', x, y, size, t, .4);
+  } },
+  { id: 'logo-windows-classic', name: 'Four-colour Windows', group: 'os', frames: 48, delayMs: 70, draw: (g, t) => {
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    const size = 74, y = H / 2 - 6, k = size / 24;
+    ['#f25022', '#7fba00', '#00a4ef', '#ffb900'].forEach((c, i) => {
+      const lift = Math.max(0, Math.sin((t - i / 4) * TAU)) * 6;
+      g.fillStyle = c; g.fillRect(W / 2 - size / 2 + ((i % 2) * 12.6 + .5) * k, y - size / 2 + (Math.floor(i / 2) * 12.6 + .5) * k - lift, 10.9 * k, 10.9 * k);
+    });
+  } },
+];
+SAMPLES.push(...LOGO_SAMPLES);
 
 /** Renders a sample to frames at the screen's native size. */
 export function renderSample(s: Sample): RgbaFrame[] {

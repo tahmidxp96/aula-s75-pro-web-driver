@@ -297,11 +297,11 @@ export function App() {
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
         {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
-        <TipsToggle />
-        {/* Next to tips, so github, support and the theme switch stay put when it comes and goes. */}
+        {/* Just before tips, so github, support and the theme switch stay put when it comes and goes. */}
         {conn
           ? <button onClick={disconnect}>Disconnect</button>
           : !(cur.needsKeyboard) && <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
+        <TipsToggle />
         <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
           <Icon name="github" size={18} /><span class="long">github</span></a>
         <SupportButton />
@@ -387,7 +387,7 @@ export function App() {
         <p class="foot feedback">Something confusing, missing or broken on the {cur.label} page?{' '}
           <a href={`${REPO}/issues/new?title=${encodeURIComponent(`${cur.label}: `)}`} target="_blank" rel="noopener noreferrer">Tell us on GitHub</a>.</p>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search, links you paste, and SupportKori's support panel, which loads in the background so it opens instantly.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA, S75 Pro and the computer logos in the screen library are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then
