@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SAMPLES, type Sample } from '../media';
-import { SAMPLE_GROUPS } from '../media/samples';
+import { NAME_KEY, SAMPLE_GROUPS, nameSamples } from '../media/samples';
 import { SCREEN_H, SCREEN_W } from '../protocol/s75pro/screen';
 
 export type LibrarySource = 'builtin' | 'giphy' | 'url';
-interface Props { src: LibrarySource; sample: string | null; onSample: (id: string) => void; onFile: (f: File) => void }
+interface Props { src: LibrarySource; sample: string | null; onSample: (s: Sample) => void; onFile: (f: File) => void }
 const GROUP_KEY = 'kbwd.sampleGroup';
 
 const KEY_STORE = 'kbwd.giphyKey';
@@ -38,23 +38,35 @@ function Thumb({ s, active }: { s: Sample; active: boolean }) {
 }
 
 /** The built-in animations: one category at a time, picked with chips. */
-function Builtin({ sample, onSample }: { sample: string | null; onSample: (id: string) => void }) {
+function Builtin({ sample, onSample }: { sample: string | null; onSample: (s: Sample) => void }) {
   const [group, setGroup] = useState<string>(() => {
-    const own = SAMPLES.find((x) => x.id === sample)?.group;
+    const own = sample?.startsWith('name-') ? 'name' : SAMPLES.find((x) => x.id === sample)?.group;
     try { return own ?? localStorage.getItem(GROUP_KEY) ?? 'puns'; } catch { return own ?? 'puns'; }
   });
+  const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } });
   const pick = (g: string) => { setGroup(g); try { localStorage.setItem(GROUP_KEY, g); } catch {} };
-  const items = SAMPLES.filter((x) => (x.group ?? 'puns') === group);
+  const named = nameSamples(name);
+  // Typing a new name updates the picked style too, once typing pauses.
+  useEffect(() => {
+    try { localStorage.setItem(NAME_KEY, name); } catch {}
+    if (!sample?.startsWith('name-')) return;
+    const t = setTimeout(() => { const x = named.find((v) => v.id === sample); if (x) onSample(x); }, 400);
+    return () => clearTimeout(t);
+  }, [name]);
+  const count = (gid: string) => (gid === 'name' ? named.length : SAMPLES.filter((x) => (x.group ?? 'puns') === gid).length);
+  const items = group === 'name' ? named : SAMPLES.filter((x) => (x.group ?? 'puns') === group);
   return <>
     <div class="chips" role="group" aria-label="Animation category">
       {SAMPLE_GROUPS.map(([gid, label]) => (
         <button key={gid} class={`chip-btn${group === gid ? ' on' : ''}`} aria-pressed={group === gid} onClick={() => pick(gid)}>
-          {label} <span class="chip-n">{SAMPLES.filter((x) => (x.group ?? 'puns') === gid).length}</span></button>
+          {label} <span class="chip-n">{count(gid)}</span></button>
       ))}
     </div>
+    {group === 'name' && <label class="field"><span>Your name or initials</span>
+      <input class="text" value={name} maxLength={24} placeholder="S75" onInput={(e) => setName((e.target as HTMLInputElement).value)} /></label>}
     <div class="sample-grid" key={group}>
       {items.map((x) => (
-        <button key={x.id} class={`sample${sample === x.id ? ' on' : ''}`} aria-pressed={sample === x.id} onClick={() => onSample(x.id)}>
+        <button key={x.id + (group === 'name' ? name : '')} class={`sample${sample === x.id ? ' on' : ''}`} aria-pressed={sample === x.id} onClick={() => onSample(x)}>
           <Thumb s={x} active={sample === x.id} /><span>{x.name}</span>
         </button>
       ))}

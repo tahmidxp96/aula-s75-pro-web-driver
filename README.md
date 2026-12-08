@@ -40,7 +40,7 @@ No keyboard nearby? Click **Try a demo** to look around with a pretend one.
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |
-| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 64 original animations (keyboard puns, roasts of big-brand habits and membrane keyboards, calm scenes like a sunrise and a misty forest, psychedelic loops, and abstract pieces on black), GIPHY search, and loading from a link. |
+| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 76 original animations made for the small screen (keyboard scenes, computer logos, code, games and AI, pixel art, symbols, calm scenes, psychedelic loops and abstract pieces on black), plus your name in three styles, GIPHY search, and loading from a link. |
 | Factory animation | Puts AULA's original boot animation back on the screen in one click. |
 | Guide | Every Fn shortcut from the manual on a clickable keyboard, for the Windows, macOS, iOS and Android modes, plus pairing steps. Works without a keyboard. |
 | Diagnostics | Switch tester for dead keys and chatter, rollover test, and polling rate compared with the spec. Works with any keyboard. |

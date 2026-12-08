@@ -1,5 +1,5 @@
-// Original keyboard puns, memes and roasts, drawn in the browser at the screen's
-// native 135×240. The roasts poke at generic habits, not named companies.
+// Original animations drawn in the browser at the screen's native 135×240. Picked to read
+// well on a small 16-bit screen seen from an angle: big shapes, few words, slow loops.
 // The calm set is slow, seamless loops for a quiet desk. No downloads and no third-party GIFs, so there's nothing to license
 // and the page keeps working offline. Emoji use the visitor's own system font.
 // The computer logos are the one exception: they're trademarks of their owners, drawn here
@@ -11,8 +11,8 @@ import type { RgbaFrame } from './types';
 export type G = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 type Draw = (g: G, t: number) => void; // t: 0 → 1 over one loop
 
-export type SampleGroup = 'puns' | 'os' | 'brands' | 'membrane' | 'calm' | 'trippy' | 'noir';
-export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Keyboard puns'], ['os', 'Computer logos'], ['brands', 'Big-brand roasts'], ['membrane', 'Membrane roasts'], ['calm', 'Calm scenes'], ['trippy', 'Psychedelic loops'], ['noir', 'Abstract on black']];
+export type SampleGroup = 'puns' | 'os' | 'tech' | 'pixel' | 'symbols' | 'name' | 'calm' | 'trippy' | 'noir';
+export const SAMPLE_GROUPS: [SampleGroup, string][] = [['puns', 'Keyboard'], ['os', 'Computer logos'], ['tech', 'Code, games & AI'], ['pixel', 'Pixel art'], ['symbols', 'Symbols'], ['name', 'Your name'], ['calm', 'Calm scenes'], ['trippy', 'Psychedelic loops'], ['noir', 'Abstract on black']];
 export interface Sample { id: string; name: string; frames: number; delayMs: number; draw: Draw; group?: SampleGroup }
 
 const TAU = Math.PI * 2;
@@ -73,18 +73,6 @@ function txt(g: G, s: string, x: number, y: number, size: number, color: string,
   g.font = `${weight} ${size}px ${mono ? 'ui-monospace, Menlo, monospace' : SANS}`; g.fillStyle = color;
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y);
 }
-/** A swinging price tag. */
-function priceTag(g: G, x: number, y: number, s: string, rot: number) {
-  g.save(); g.translate(x, y); g.rotate(rot);
-  g.strokeStyle = '#e5e7eb'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -18); g.lineTo(0, -4); g.stroke();
-  g.fillStyle = '#fef08a'; rr(g, -26, -4, 52, 26, 5); g.fill();
-  g.fillStyle = '#1d1d1f'; g.beginPath(); g.arc(0, 2, 2.5, 0, TAU); g.fill();
-  txt(g, s, 0, 13, 13, '#b91c1c', 900); g.restore();
-}
-function bar(g: G, x: number, y: number, w: number, h: number, p: number, fg: string) {
-  g.fillStyle = 'rgba(255,255,255,.18)'; rr(g, x, y, w, h, h / 2); g.fill();
-  g.fillStyle = fg; rr(g, x, y, Math.max(h, w * p), h, h / 2); g.fill();
-}
 
 // ── Helpers for the calm set ──
 function sky(g: G, top: string, bottom: string) {
@@ -137,15 +125,6 @@ export const SAMPLES: Sample[] = [
     key(g, W / 2 + dx, 120, 100, 50, '⇧ Shift', '#fbbf24', 0, 15);
     cap(g, 'SHIFT', 40, 30); cap(g, 'HAPPENS', 200, 26, '#fde047');
   } },
-  { id: 'ctrl-alt-delight', name: 'Ctrl Alt Delight', frames: 30, delayMs: 60, draw: (g, t) => {
-    bg(g, '#831843', '#f472b6');
-    const k = Math.floor(t * 4);
-    key(g, 30, 110, 44, 40, 'Ctrl', '#f5f5f7', k >= 1 ? 1 : 0, 12);
-    key(g, 70, 110, 36, 40, 'Alt', '#f5f5f7', k >= 2 ? 1 : 0, 12);
-    key(g, 108, 110, 40, 40, 'Del', '#fb7185', k >= 3 ? 1 : 0, 12);
-    if (k >= 3) for (let i = 0; i < 8; i++) emo(g, '✨', W / 2 + Math.cos(i + t * 9) * 55, 110 + Math.sin(i * 2 + t * 9) * 50, 14);
-    cap(g, 'CTRL + ALT +', 44, 18); cap(g, k >= 3 ? 'DELIGHT' : '…', 180, 30, '#fde047');
-  } },
   { id: 'escape-plan', name: 'Escape Plan', frames: 32, delayMs: 50, draw: (g, t) => {
     bg(g, '#14532d', '#4ade80');
     const x = -30 + ease(t * 1.2) * (W + 60), hop = bounce(t * 8) * 8;
@@ -167,33 +146,6 @@ export const SAMPLES: Sample[] = [
     g.fillStyle = '#22c55e'; g.beginPath(); g.arc(W / 2 + 34 + sh, 116, 3, 0, TAU); g.fill();
     cap(g, 'WHY ARE', 36, 24, '#fff', -.05 + sh * .01); cap(g, 'WE YELLING', 64, 22, '#fff', .04);
     cap(g, 'I\'M NOT. YOU ARE.', 205, 14, '#fecaca');
-  } },
-  { id: 'any-key', name: 'Where\'s the Any Key?', frames: 36, delayMs: 60, draw: (g, t) => {
-    bg(g, '#0f172a', '#334155');
-    const labels = ['Q', 'W', 'E', 'A', 'S', 'D', 'Z', 'X', 'C'];
-    labels.forEach((l, i) => key(g, 30 + (i % 3) * 38, 100 + Math.floor(i / 3) * 38, 32, 30, l, '#e2e8f0', 0, 12));
-    const a = t * TAU; emo(g, '🔍', W / 2 + Math.cos(a) * 34, 138 + Math.sin(a * 2) * 30, 30);
-    cap(g, 'PRESS ANY KEY', 36, 16, '#38bdf8'); cap(g, 'WHERE\'S THE', 196, 15); cap(g, 'ANY KEY?!', 220, 20, '#fde047');
-  } },
-  { id: 'backspace', name: 'Backspace to Reality', frames: 40, delayMs: 70, draw: (g, t) => {
-    g.fillStyle = '#0b1020'; g.fillRect(0, 0, W, H);
-    const msg = 'I WILL FINISH THIS TODAY', n = t < .45 ? msg.length : Math.max(0, Math.round(msg.length * (1 - (t - .45) / .4)));
-    g.font = `700 14px ui-monospace, Menlo, monospace`; g.fillStyle = '#4ade80'; g.textAlign = 'left'; g.textBaseline = 'top';
-    const rows = ['I WILL', 'FINISH THIS', 'TODAY'];
-    let left = n, last = 0, lastW = 0;
-    rows.forEach((r, i) => {
-      const part = r.slice(0, Math.max(0, left)); left -= r.length + 1;
-      if (part) { g.fillText(part, 10, 30 + i * 20); last = i; lastW = g.measureText(part).width; }
-    });
-    if (Math.floor(t * 12) % 2) g.fillRect(10 + lastW + 2, 30 + last * 20, 8, 16);
-    key(g, W / 2, 150, 104, 40, '⌫ Backspace', '#94a3b8', t > .45 && t < .85 ? Math.floor(t * 30) % 2 : 0, 13);
-    cap(g, 'BACKSPACE TO', 200, 15); cap(g, 'REALITY', 222, 20, '#f472b6');
-  } },
-  { id: 'no-keys-given', name: 'No Keys Given', frames: 30, delayMs: 50, draw: (g, t) => {
-    bg(g, '#fef3c7', '#f59e0b');
-    'ASDFGHJKL'.split('').forEach((l, i) => { const y = ((t + rnd(i)) % 1) * (H + 60) - 30; key(g, 18 + rnd(i + 4) * 100, y, 26, 24, l, '#ffffff', 0, 11); });
-    emo(g, '🤷', W / 2, 120, 64);
-    cap(g, 'NO KEYS', 36, 26); cap(g, 'GIVEN', 205, 28, '#fff');
   } },
   { id: 'keyboard-warrior', name: 'Keyboard Warrior', frames: 16, delayMs: 50, draw: (g, t) => {
     bg(g, '#450a0a', '#b91c1c');
@@ -237,28 +189,11 @@ export const SAMPLES: Sample[] = [
     key(g, W / 2, 125, 56, 52, 'Fn', '#1d1d1f', bounce(t * 4) > .95 ? 1 : 0, 20);
     cap(g, 'I\'M', 40, 22); cap(g, 'FN-TASTIC', 200, 26);
   } },
-  { id: 'insert-coin', name: 'Insert Coin', frames: 30, delayMs: 50, draw: (g, t) => {
-    bg(g, '#18181b', '#3f3f46'); stars(g, t, 12);
-    const y = 40 + ease(t * 1.4) * 80;
-    if (t < .7) emo(g, '🪙', W / 2, y, 26, t * TAU * 3);
-    key(g, W / 2, 150, 60, 44, 'Ins', '#facc15', t > .7 && t < .8 ? 1 : 0, 16);
-    cap(g, t > .72 ? 'PLAYER 1 READY' : 'INSERT COIN', 210, 16, t > .72 ? '#4ade80' : '#facc15');
-  } },
   { id: 'type-a', name: 'Type A Personality', frames: 24, delayMs: 50, draw: (g, t) => {
     bg(g, '#f1f5f9', '#94a3b8');
     key(g, W / 2, 120, 64, 60, 'A', '#2563eb', Math.floor(t * 12) % 2, 30);
     emo(g, '💼', 30, 180, 22); emo(g, '📈', 105, 180, 22); emo(g, '☕', 68, 182, 20, Math.sin(t * TAU * 4) * .1);
     cap(g, 'TOTALLY A', 36, 18); cap(g, 'TYPE A', 62, 26, '#bfdbfe'); cap(g, 'PERSONALITY', 220, 16);
-  } },
-  { id: 'clickbait', name: 'Clickbait', frames: 30, delayMs: 50, draw: (g, t) => {
-    bg(g, '#082f49', '#0ea5e9');
-    const y = 200 - ease((t - .2) / .6) * 110;
-    g.strokeStyle = '#e2e8f0'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(W / 2 + 30, 0); g.lineTo(W / 2 + 30, y - 22); g.stroke();
-    emo(g, '🪝', W / 2 + 30, y - 22, 16);
-    key(g, W / 2 + 30, y, 40, 34, 'Click', '#f97316', 0, 11);
-    emo(g, '🎣', 30, 40, 34);
-    g.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 0; i < 4; i++) g.fillRect(0, 190 + i * 12 + Math.sin(t * TAU + i) * 2, W, 2);
-    cap(g, 'TOTAL', 88, 16); cap(g, 'CLICKBAIT', 112, 22, '#fde047');
   } },
   { id: 'home', name: 'Home Sweet Home', frames: 24, delayMs: 60, draw: (g, t) => {
     bg(g, '#fff7ed', '#fdba74');
@@ -306,153 +241,6 @@ export const SAMPLES: Sample[] = [
     key(g, W / 2, 140 - ease(t * 1.3) * 40, 60, 44, 'PgUp', '#93c5fd', 0, 15);
     emo(g, '🏆', W / 2, 52 - ease(t * 1.3) * 10, 26);
     cap(g, 'PGUP', 200, 26, '#fde047'); cap(g, 'YOUR GAME', 224, 18);
-  } },
-  { id: 'wallet', name: 'Me vs My Wallet', frames: 30, delayMs: 60, draw: (g, t) => {
-    bg(g, '#1c1917', '#44403c');
-    cap(g, 'ME: JUST ONE', 26, 15); cap(g, 'MORE KEYBOARD', 46, 15);
-    for (let i = 0; i < 4; i++) { const p = (t + i / 4) % 1; emo(g, '⌨️', 20 + p * 100, 80 + Math.sin(p * TAU) * 10, 20, p * 3); }
-    cap(g, 'MY WALLET:', 130, 16, '#fca5a5');
-    emo(g, '👛', W / 2 - 18, 185, 38, Math.sin(t * TAU * 6) * .12); emo(g, '💀', W / 2 + 24, 182, 30);
-    emo(g, '💧', W / 2 - 30, 168 + (t * 40) % 30, 10);
-  } },
-  { id: 'endgame', name: 'My Endgame Keyboard', frames: 40, delayMs: 70, draw: (g, t) => {
-    bg(g, '#0b1020', '#312e81');
-    const n = 1 + Math.floor(t * 8);
-    key(g, W / 2, 120, 90, 56, `#${n}`, `#${['f87171', 'fb923c', 'facc15', '4ade80', '22d3ee', '60a5fa', 'a78bfa', 'f472b6'][n - 1]}`, 0, 22);
-    cap(g, 'MY ENDGAME', 36, 20); cap(g, 'KEYBOARD', 60, 20, '#fde047');
-    cap(g, n > 6 ? 'THIS ONE FOR SURE' : 'FINAL ONE. REALLY.', 205, 13, '#c7d2fe');
-  } },
-  { id: 'lube', name: 'Lubed and Loving It', frames: 24, delayMs: 50, draw: (g, t) => {
-    bg(g, '#ecfeff', '#38bdf8');
-    emo(g, '🖌️', 40 + Math.sin(t * TAU) * 20, 70, 34, Math.sin(t * TAU) * .4);
-    for (let i = 0; i < 3; i++) key(g, 30 + i * 38, 140, 32, 30, ['J', 'K', 'L'][i], '#ffffff', 0, 13);
-    for (let i = 0; i < 5; i++) emo(g, '✨', 15 + rnd(i) * 105, 110 + rnd(i + 3) * 60, 10, 0, 1, 1, .4 + .6 * Math.abs(Math.sin(t * TAU * 2 + i)));
-    cap(g, '3 HOURS. 87 SWITCHES.', 200, 13, '#fff'); cap(g, 'WORTH IT', 224, 22);
-  } },
-
-  // ── Big-brand roasts (generic, no names) ──
-  { id: 'rgb-tax', name: 'The RGB Tax', group: 'brands', frames: 30, delayMs: 50, draw: (g, t) => {
-    bg(g, '#0a0a0a', '#262626');
-    key(g, W / 2, 120, 84, 50, 'RGB', `#${[0xef4444, 0xf59e0b, 0x22c55e, 0x3b82f6, 0xa855f7][Math.floor(t * 10) % 5].toString(16).padStart(6, '0')}`, 0, 18);
-    priceTag(g, W / 2 + 34, 70, `$${149 + Math.floor(t * 6) * 25}`, Math.sin(t * TAU * 2) * .25);
-    cap(g, 'THE RGB TAX', 30, 20, '#fde047');
-    cap(g, '+40 FPS*', 186, 22, '#4ade80'); cap(g, '*NOT HOW FPS WORKS', 214, 11, '#d4d4d8');
-  } },
-  { id: 'bloatware', name: '2 GB to Change a Color', group: 'brands', frames: 40, delayMs: 70, draw: (g, t) => {
-    bg(g, '#111827', '#374151');
-    txt(g, 'INSTALLING DRIVER…', W / 2, 56, 11, '#e5e7eb', 700, true);
-    const p = Math.min(.99, ease(t * 1.6));
-    bar(g, 14, 70, W - 28, 10, p, '#60a5fa');
-    txt(g, `${Math.round(p * 100)}%  ·  2.1 GB`, W / 2, 94, 11, '#9ca3af', 700, true);
-    if (t > .6) emo(g, '💀', W / 2, 130, 30, Math.sin(t * TAU * 4) * .1);
-    cap(g, 'BLOATWARE', 24, 20, '#f87171');
-    cap(g, 'ALL THIS TO', 190, 15); cap(g, 'CHANGE ONE COLOR', 212, 15, '#fde047');
-  } },
-  { id: 'account', name: 'Log In to Type', group: 'brands', frames: 30, delayMs: 60, draw: (g, t) => {
-    bg(g, '#f8fafc', '#cbd5e1');
-    g.fillStyle = '#fff'; rr(g, 14, 62, W - 28, 96, 10); g.fill(); g.strokeStyle = '#94a3b8'; g.lineWidth = 1; g.stroke();
-    txt(g, 'Sign in', W / 2, 78, 12, '#0f172a');
-    g.fillStyle = '#e2e8f0'; rr(g, 24, 90, W - 48, 16, 4); g.fill(); rr(g, 24, 112, W - 48, 16, 4); g.fill();
-    txt(g, '•'.repeat(Math.floor(t * 10)), W / 2, 121, 10, '#334155');
-    g.fillStyle = '#2563eb'; rr(g, 34, 134, W - 68, 16, 8); g.fill(); txt(g, 'Log in', W / 2, 142, 9, '#fff');
-    emo(g, '🤨', 112, 50, 22);
-    cap(g, 'CREATE AN ACCOUNT', 26, 13); cap(g, 'TO USE YOUR', 186, 16); cap(g, 'KEYBOARD', 210, 22, '#fde047');
-  } },
-  { id: 'firmware', name: 'Update 1 of 47', group: 'brands', frames: 40, delayMs: 60, draw: (g, t) => {
-    bg(g, '#1e1b4b', '#4338ca');
-    const n = 1 + Math.floor(t * 12);
-    txt(g, `UPDATE ${n} OF 47`, W / 2, 70, 13, '#e0e7ff', 800, true);
-    bar(g, 14, 84, W - 28, 10, (t * 12) % 1, '#a5b4fc');
-    emo(g, '🔌', W / 2, 135, 40, Math.sin(t * TAU * 8) * .08);
-    g.strokeStyle = '#ef4444'; g.lineWidth = 4; g.beginPath(); g.arc(W / 2, 135, 26, 0, TAU); g.moveTo(W / 2 - 18, 117); g.lineTo(W / 2 + 18, 153); g.stroke();
-    cap(g, 'FIRMWARE TIME', 30, 17); cap(g, 'DO NOT UNPLUG', 192, 16, '#fca5a5'); cap(g, 'EVER.', 216, 20, '#fde047');
-  } },
-  { id: 'rebrand', name: 'New Logo, Same Keyboard', group: 'brands', frames: 32, delayMs: 70, draw: (g, t) => {
-    bg(g, '#18181b', '#52525b');
-    const i = Math.floor(t * 4);
-    key(g, W / 2, 112, 70, 56, '', '#27272a', 0);
-    emo(g, ['🐍', '🦂', '🐉', '🦅'][i], W / 2, 108, 30);
-    priceTag(g, W / 2 + 36, 66, `$${[99, 129, 159, 199][i]}`, Math.sin(t * TAU * 4) * .2);
-    cap(g, `"ALL-NEW" ${2024 + i}`, 28, 15, '#d4d4d8');
-    cap(g, 'NEW LOGO', 184, 22, '#fde047'); cap(g, 'SAME KEYBOARD', 210, 17);
-  } },
-  { id: 'gold-usb', name: 'Gold-Plated Bits', group: 'brands', frames: 24, delayMs: 50, draw: (g, t) => {
-    bg(g, '#1c1917', '#78350f');
-    g.fillStyle = '#a8a29e'; rr(g, W / 2 - 18, 70, 36, 58, 6); g.fill();
-    const gold = g.createLinearGradient(W / 2 - 14, 0, W / 2 + 14, 0); gold.addColorStop(0, '#b45309'); gold.addColorStop(.5, '#fde68a'); gold.addColorStop(1, '#b45309');
-    g.fillStyle = gold; g.fillRect(W / 2 - 13, 46, 26, 26);
-    for (let i = 0; i < 6; i++) emo(g, '✨', W / 2 + Math.cos(t * TAU + i) * 36, 60 + Math.sin(t * TAU + i) * 26, 12);
-    emo(g, '💰', 30, 150 + bounce(t * 2) * -6, 22); emo(g, '💰', 105, 150 + bounce(t * 2 + .5) * -6, 22);
-    cap(g, 'GOLD-PLATED USB', 24, 14, '#fde68a');
-    cap(g, 'YOUR BITS', 192, 18); cap(g, 'ARRIVE RICHER', 214, 16, '#fde047');
-  } },
-  { id: 'tray-apps', name: 'Seven Tray Apps', group: 'brands', frames: 40, delayMs: 60, draw: (g, t) => {
-    bg(g, '#0f172a', '#1e293b');
-    g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(0, 96, W, 26);
-    const icons = ['⌨️', '🖱️', '🎧', '🌈', '⚙️', '📡', '🛰️'], n = 1 + Math.floor(t * 7.99);
-    for (let i = 0; i < n; i++) emo(g, icons[i], 10 + i * 18.5, 109, 14);
-    txt(g, `RAM used: ${(0.3 * n).toFixed(1)} GB`, W / 2, 140, 11, n > 5 ? '#f87171' : '#94a3b8', 700, true);
-    cap(g, 'ONE KEYBOARD', 40, 18); cap(g, 'SEVEN', 182, 22, '#fde047'); cap(g, 'TRAY APPS', 206, 18);
-  } },
-
-  // ── Membrane roasts ──
-  { id: 'sponge-cake', name: 'Typing on Sponge Cake', group: 'membrane', frames: 30, delayMs: 60, draw: (g, t) => {
-    bg(g, '#fff7ed', '#fdba74');
-    const sink = bounce(t * 2);
-    g.fillStyle = '#fde68a'; rr(g, 16, 128 + sink * 4, W - 32, 34 - sink * 4, 10); g.fill();
-    g.fillStyle = '#fbcfe8'; rr(g, 16, 124 + sink * 4, W - 32, 8, 4); g.fill();
-    key(g, W / 2, 110 + sink * 18, 50, 36, 'A', '#e5e7eb', 0, 15);
-    emo(g, '👆', W / 2 + 14, 78 + sink * 18, 24, .3);
-    txt(g, '*squish*', W / 2, 186, 12, '#9a3412', 800);
-    cap(g, 'MEMBRANE USERS', 26, 15); cap(g, 'TYPING ON', 46, 15);
-    cap(g, 'SPONGE CAKE', 218, 20, '#fde047');
-  } },
-  { id: 'boop', name: 'Boop vs Clack', group: 'membrane', frames: 24, delayMs: 60, draw: (g, t) => {
-    g.fillStyle = '#e5e7eb'; g.fillRect(0, 0, W, H / 2); g.fillStyle = '#111827'; g.fillRect(0, H / 2, W, H / 2);
-    const tap = Math.floor(t * 4) % 2;
-    txt(g, 'MEMBRANE', W / 2, 18, 11, '#6b7280', 800);
-    key(g, W / 2, 62, 40, 32, 'K', '#d1d5db', tap ? .3 : 0, 13);
-    txt(g, tap ? '*boop*' : '', W / 2, 100, 10, '#9ca3af', 500);
-    txt(g, 'MECHANICAL', W / 2, 136, 11, '#9ca3af', 800);
-    const sh = tap ? Math.sin(t * TAU * 16) * 3 : 0;
-    key(g, W / 2 + sh, 176, 40, 32, 'K', '#f472b6', tap ? 1 : 0, 13);
-    if (tap) { cap(g, 'CLACK!', W / 2 + 8, 22, '#fde047', -.2, 100); cap(g, 'THOCK!', 214, 18, '#fde047', .15, 36); }
-  } },
-  { id: 'ghosted', name: 'Ghosted', group: 'membrane', frames: 32, delayMs: 60, draw: (g, t) => {
-    bg(g, '#1e1b4b', '#0f172a');
-    ['W', 'A', 'D'].forEach((l, i) => key(g, 30 + i * 38, 130, 32, 30, l, i === 0 ? '#4ade80' : '#e5e7eb', 1, 13));
-    for (const [i, x] of [[1, 68], [2, 106]] as const) emo(g, '👻', x, 104 - ease(t * 1.4 - i * .1) * 70, 22, Math.sin(t * TAU * 2 + i) * .3, 1, 1, Math.max(0, 1 - t * 1.2));
-    cap(g, 'PRESSED 3 KEYS', 192, 15); cap(g, '2 GHOSTED ME', 216, 17, '#c4b5fd');
-  } },
-  { id: 'participation', name: 'Participation Trophy', group: 'membrane', frames: 24, delayMs: 60, draw: (g, t) => {
-    bg(g, '#f1f5f9', '#94a3b8');
-    emo(g, '🏆', W / 2, 100, 60, Math.sin(t * TAU) * .06);
-    g.fillStyle = '#475569'; g.beginPath(); g.ellipse(W / 2, 68, 16, 8 + bounce(t * 2) * 2, 0, Math.PI, 0); g.fill();
-    cap(g, 'RUBBER DOME:', 26, 18); cap(g, 'THE PARTICIPATION', 180, 14, '#fde047'); cap(g, 'TROPHY OF', 200, 14, '#fde047'); cap(g, 'KEYBOARDS', 222, 18);
-  } },
-  { id: 'came-free', name: 'Came Free With the PC', group: 'membrane', frames: 24, delayMs: 70, draw: (g, t) => {
-    bg(g, '#cbd5e1', '#64748b');
-    emo(g, '🖥️', W / 2, 80, 50); emo(g, '⌨️', W / 2, 128, 40, Math.sin(t * TAU) * .05);
-    priceTag(g, 108, 118, 'FREE', Math.sin(t * TAU * 2) * .2);
-    cap(g, 'YOUR KEYBOARD', 24, 16); cap(g, 'CAME FREE WITH', 176, 15); cap(g, 'THE PC', 196, 15); cap(g, 'AND IT SHOWS', 222, 16, '#fde047');
-  } },
-  { id: 'first-thock', name: 'First Thock', group: 'membrane', frames: 30, delayMs: 50, draw: (g, t) => {
-    bg(g, '#4c1d95', '#db2777');
-    const boom = ease(t * 2);
-    g.save(); g.translate(W / 2, 110); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 2;
-    for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t; g.beginPath(); g.moveTo(Math.cos(a) * 34, Math.sin(a) * 34); g.lineTo(Math.cos(a) * (40 + boom * 30), Math.sin(a) * (40 + boom * 30)); g.stroke(); }
-    g.restore();
-    emo(g, t < .25 ? '🙂' : '🤯', W / 2, 110, 50 + boom * 8);
-    cap(g, 'MEMBRANE USER\'S', 26, 15); cap(g, 'FIRST THOCK', 206, 22, '#fde047');
-  } },
-  { id: 'press-harder', name: 'Did It Register?', group: 'membrane', frames: 32, delayMs: 50, draw: (g, t) => {
-    bg(g, '#fefce8', '#a3a3a3');
-    const hit = Math.floor(t * 8), ok = hit >= 6, p = bounce(t * 4);
-    key(g, W / 2, 130, 54, 42, 'R', ok ? '#4ade80' : '#d4d4d8', ok ? 1 : p * .25, 18);
-    emo(g, '👇', W / 2 + 6, 86 + p * 12, 30);
-    txt(g, ok ? 'r' : '_', W / 2, 60, 16, '#1d1d1f', 700, true);
-    cap(g, ok ? 'FINALLY' : 'PRESS HARDER', 28, 17, ok ? '#4ade80' : '#fff');
-    cap(g, 'DID IT REGISTER?', 210, 15, '#fde047');
   } },
   // ── Calm scenes (slow, seamless loops) ──
   { id: 'sunrise', name: 'Sunrise', group: 'calm', frames: 60, delayMs: 100, draw: (g, t) => {
@@ -848,6 +636,298 @@ const LOGO_SAMPLES: Sample[] = [
   } },
 ];
 SAMPLES.push(...LOGO_SAMPLES);
+
+// ── Keyboard scenes, pixel art and symbols ──
+// Pixel art: each sprite is rows of palette letters ('.' is empty), drawn as solid squares.
+function pix(g: G, rows: string[], pal: Record<string, string>, x: number, y: number, s: number) {
+  rows.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = pal[r[i]]; if (c) { g.fillStyle = c; g.fillRect(Math.round(x + i * s), Math.round(y + j * s), s, s); } } });
+}
+const CAT = [
+  '..........b..b..',
+  '.........bbbbbb.',
+  '.........bwbbwb.',
+  '..bbbbbbbbbbpbb.',
+  '.bbbbbbbbbbbbbb.',
+  'bbbbbbbbbbbbbbb.',
+  'bbbbbbbbbbbbbbb.',
+  'bbbbbbbbbbbbbb..',
+  '.bbbbbbbbbbbb...',
+  'tttt............',
+];
+const SHIP = [
+  '.....ww.....',
+  '....wwww....',
+  '....wbbw....',
+  '...wwbbww...',
+  '...wwwwww...',
+  '..wwwwwwww..',
+  '.rwwwwwwwwr.',
+  'rrwwwwwwwwrr',
+  'rr.ww..ww.rr',
+  '....o..o....',
+];
+const CUP = [
+  '.wwwwwwwww...',
+  '.wcccccccw...',
+  '.wwwwwwwwwww.',
+  '.wwwwwwwwww.w',
+  '.wwwwwwwwww.w',
+  '.wwwwwwwwwww.',
+  '.wwwwwwwww...',
+  '..wwwwwww....',
+  'sssssssssss..',
+];
+const HEART = [
+  '.rr...rr.',
+  'rwrr.rrrr',
+  'rwrrrrrrr',
+  'rrrrrrrrr',
+  '.rrrrrrr.',
+  '..rrrrr..',
+  '...rrr...',
+  '....r....',
+];
+/** A small pixel 'z' that drifts up and fades. */
+function zee(g: G, x: number, y: number, s: number, a: number) {
+  g.globalAlpha = a; pix(g, ['ppp', '..p', '.p.', 'p..', 'ppp'], { p: '#c4b5fd' }, x, y, s); g.globalAlpha = 1;
+}
+function starPath(g: G, x: number, y: number, r: number) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr2 = i % 2 ? r * .45 : r; g.lineTo(x + Math.cos(a) * rr2, y + Math.sin(a) * rr2); }
+  g.closePath();
+}
+function heartPath(g: G, x: number, y: number, r: number) {
+  g.beginPath(); g.moveTo(x, y + r * .9);
+  g.bezierCurveTo(x - r * 1.5, y - r * .1, x - r * .9, y - r * 1.2, x, y - r * .45);
+  g.bezierCurveTo(x + r * .9, y - r * 1.2, x + r * 1.5, y - r * .1, x, y + r * .9); g.closePath();
+}
+/** A big glowing symbol on black that breathes once per loop. */
+function glowSymbol(id: string, name: string, color: string, paint: (g: G, k: number) => void): Sample {
+  return { id, name, group: 'symbols', frames: 40, delayMs: 80, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const k = .5 + .5 * Math.sin(t * TAU);
+    g.save(); g.shadowColor = color; g.shadowBlur = 8 + 16 * k; g.fillStyle = color; g.strokeStyle = color; paint(g, k); g.restore();
+  } };
+}
+const SYM_FONT = '"SF Pro Display","Segoe UI Symbol","Apple Symbols","Noto Sans Symbols 2",system-ui,sans-serif';
+
+const EXTRA_SAMPLES: Sample[] = [
+  { id: 'slow-press', name: 'Slow Press', frames: 40, delayMs: 60, draw: (g, t) => {
+    bg(g, '#111827', '#030712');
+    const p = ease(Math.max(0, Math.sin(t * TAU))), r = 30 + p * 40;
+    g.strokeStyle = `rgba(248,113,113,${.6 * p})`; g.lineWidth = 3; g.beginPath(); g.arc(W / 2, H / 2, r, 0, TAU); g.stroke();
+    key(g, W / 2, H / 2, 72, 66, 'Esc', '#f87171', p, 20);
+  } },
+  { id: 'switch', name: 'Inside a Switch', frames: 40, delayMs: 60, draw: (g, t) => {
+    bg(g, '#0f172a', '#1e1b4b');
+    const p = ease(Math.max(0, Math.sin(t * TAU))) * 26, cx = W / 2;
+    g.fillStyle = '#334155'; rr(g, cx - 46, 150, 92, 46, 6); g.fill();               // bottom housing
+    g.strokeStyle = '#facc15'; g.lineWidth = 3; g.beginPath();                        // spring
+    const top = 118 + p, bot = 176, n = 7;
+    for (let i = 0; i <= n; i++) g.lineTo(cx + (i % 2 ? 14 : -14), top + (bot - top) * i / n);
+    g.stroke();
+    g.fillStyle = '#ef4444'; rr(g, cx - 9, 70 + p, 18, 52, 3); g.fill();            // stem
+    rr(g, cx - 20, 70 + p, 40, 9, 3); g.fill(); rr(g, cx - 4, 58 + p, 8, 20, 2); g.fill();
+    g.fillStyle = 'rgba(148,163,184,.35)'; rr(g, cx - 50, 96, 100, 60, 8); g.fill(); // clear top housing
+    g.strokeStyle = 'rgba(226,232,240,.6)'; g.lineWidth = 1.5; rr(g, cx - 50, 96, 100, 60, 8); g.stroke();
+    txt(g, p > 22 ? 'thock' : '', cx, 222, 18, '#fde68a', 800);
+  } },
+  { id: 'key-ripple', name: 'Key Ripple', frames: 48, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#05050a'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 6; x++) {
+      const px = 13 + x * 22, py = 12 + y * 21.5, d = Math.hypot(px - W / 2, py - H / 2);
+      const k = Math.max(0, Math.sin(d / 18 - t * TAU));
+      g.fillStyle = `hsl(${(d * 2 + t * 360) % 360},85%,${12 + k * 50}%)`; rr(g, px - 9, py - 8 + k * 2, 18, 16, 4); g.fill();
+    }
+  } },
+
+  { id: 'pixel-cat', name: 'Sleepy Cat', group: 'pixel', frames: 40, delayMs: 100, draw: (g, t) => {
+    g.fillStyle = '#1e1b4b'; g.fillRect(0, 0, W, H);
+    pix(g, ['...yy..', '..y....', '..y....', '...yy..'], { y: '#fde68a' }, 96, 22, 4);   // moon
+    for (let i = 0; i < 12; i++) { g.fillStyle = `rgba(255,255,255,${.3 + .6 * (Math.sin(t * TAU + i) > .6 ? 1 : 0)})`; g.fillRect(Math.round(rnd(i) * 120) + 6, Math.round(rnd(i + 9) * 90) + 6, 3, 3); }
+    g.fillStyle = '#7c2d12'; g.fillRect(10, 176, 115, 10);                            // shelf
+    const breathe = Math.sin(t * TAU) > 0 ? 0 : 1;
+    pix(g, CAT, { b: '#f97316', w: '#1c1917', p: '#fda4af', t: '#ea580c' }, 20, 128 + breathe * 2, 6);
+    for (let i = 0; i < 3; i++) { const u = (t + i / 3) % 1; zee(g, 96 + u * 14, 118 - u * 70, 3, 1 - u); }
+  } },
+  { id: 'pixel-ship', name: 'Pixel Rocket', group: 'pixel', frames: 32, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#020617'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) { const y = (rnd(i + 3) * H + t * H * (1 + (i % 3))) % H; g.fillStyle = i % 3 ? '#475569' : '#e2e8f0'; g.fillRect(Math.round(rnd(i) * 130), Math.round(y), 3, 3 + (i % 3) * 3); }
+    const f = Math.floor(t * 8) % 2;
+    pix(g, SHIP, { w: '#e2e8f0', b: '#38bdf8', r: '#ef4444', o: '#f59e0b' }, 31, 84, 6);
+    pix(g, f ? ['oyyo', '.oo.', '.o..'] : ['oyyo', 'oyyo', '.oo.', '..o.'], { o: '#f97316', y: '#fde047' }, 55, 144, 6);
+  } },
+  { id: 'pixel-coffee', name: 'Coffee Break', group: 'pixel', frames: 32, delayMs: 90, draw: (g, t) => {
+    g.fillStyle = '#292524'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 6; j++) {
+      const ph = t * TAU + j * .8 + i * 2, x = 34 + i * 18 + Math.round(Math.sin(ph) * 1.5) * 4, y = 120 - j * 10 - ((t * 60 + i * 20) % 10);
+      g.fillStyle = `rgba(231,229,228,${.15 + .1 * (6 - j) / 6})`; g.fillRect(x, Math.round(y), 6, 6);
+    }
+    pix(g, CUP, { w: '#f5f5f4', c: '#78350f', s: '#a8a29e' }, 25, 132, 7);
+  } },
+  { id: 'pixel-heart', name: 'Pixel Heart', group: 'pixel', frames: 24, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#0a0a0a'; g.fillRect(0, 0, W, H);
+    const beat = t < .15 || (t > .3 && t < .42) ? 13 : 11, w = 9 * beat;
+    pix(g, HEART, { r: '#ef4444', w: '#fecaca' }, Math.round((W - w) / 2), Math.round(H / 2 - 4 * beat), beat);
+  } },
+
+  glowSymbol('sym-cmd', 'Command', '#60a5fa', (g, k) => { g.font = `300 ${100 + k * 6}px ${SYM_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⌘', W / 2, H / 2); }),
+  glowSymbol('sym-opt', 'Option', '#34d399', (g, k) => { g.font = `300 ${140 + k * 8}px ${SYM_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⌥', W / 2, H / 2); }),
+  glowSymbol('sym-moon', 'Moon', '#fde68a', (g) => {
+    g.beginPath(); g.arc(W / 2, H / 2, 44, 0, TAU); g.fill();
+    g.shadowBlur = 0; g.fillStyle = '#000'; g.beginPath(); g.arc(W / 2 + 22, H / 2 - 16, 40, 0, TAU); g.fill();
+  }),
+  glowSymbol('sym-heart', 'Heart', '#f43f5e', (g, k) => { heartPath(g, W / 2, H / 2 + 6, 40 + k * 4); g.fill(); }),
+  glowSymbol('sym-star', 'Star', '#facc15', (g, k) => { g.translate(W / 2, H / 2); g.rotate(k * .3); starPath(g, 0, 0, 52); g.fill(); }),
+];
+
+SAMPLES.unshift(...EXTRA_SAMPLES.filter((x) => !x.group));
+SAMPLES.push(...EXTRA_SAMPLES.filter((x) => x.group));
+
+// ── Code, games and AI (abstract, no characters) ──
+const CODE_COLORS = ['#c084fc', '#60a5fa', '#34d399', '#fbbf24', '#f472b6', '#94a3b8'];
+const TECH_SAMPLES: Sample[] = [
+  { id: 'code-scroll', name: 'Code Scroll', group: 'tech', frames: 48, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#0d1117'; g.fillRect(0, 0, W, H);
+    const lh = 10, n = 30, off = t * n * lh;
+    for (let i = 0; i < n + 26; i++) {
+      const y = i * lh - (off % (n * lh)) + 6, k = i % n;
+      if (y < -lh || y > H) continue;
+      g.fillStyle = '#30363d'; g.fillRect(6, y, 8, 5);                                // line number
+      let x = 20 + (Math.floor(rnd(k + 7) * 4)) * 8;                                  // indent
+      const parts = 1 + Math.floor(rnd(k) * 4);
+      for (let j = 0; j < parts && x < W - 8; j++) { const w = 8 + rnd(k * 5 + j) * 30; g.fillStyle = CODE_COLORS[Math.floor(rnd(k * 3 + j) * 6)]; rr(g, x, y, Math.min(w, W - 6 - x), 5, 2); g.fill(); x += w + 4; }
+    }
+    if (Math.floor(t * 8) % 2) { g.fillStyle = '#e6edf3'; g.fillRect(W - 20, H - 24, 7, 12); }
+  } },
+  { id: 'prompt', name: 'Blinking Prompt', group: 'tech', frames: 24, delayMs: 80, draw: (g, t) => {
+    g.fillStyle = '#020a05'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 3) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, y, W, 1); }   // scanlines
+    g.save(); g.shadowColor = '#22c55e'; g.shadowBlur = 14; g.fillStyle = '#4ade80';
+    g.font = `800 64px ui-monospace, Menlo, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('>', W / 2 - 22, H / 2);
+    if (t < .5) g.fillRect(W / 2 + 4, H / 2 + 18, 34, 9);
+    g.restore();
+  } },
+  { id: 'brackets', name: 'Curly Braces', group: 'tech', frames: 40, delayMs: 70, draw: (g, t) => {
+    bg(g, '#1e1b4b', '#0f172a');
+    const k = .5 + .5 * Math.sin(t * TAU), gap = 18 + k * 14;
+    g.save(); g.shadowColor = '#a78bfa'; g.shadowBlur = 12; g.fillStyle = '#ddd6fe';
+    g.font = `300 96px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('{', W / 2 - gap, H / 2 - 6); g.fillText('}', W / 2 + gap, H / 2 - 6);
+    g.fillStyle = '#f0abfc'; g.beginPath(); g.arc(W / 2, H / 2, 3 + k * 4, 0, TAU); g.fill(); g.restore();
+  } },
+  { id: 'git-graph', name: 'Branches', group: 'tech', frames: 48, delayMs: 70, draw: (g, t) => {
+    g.fillStyle = '#0b0f14'; g.fillRect(0, 0, W, H);
+    const lanes = [38, 68, 98], col = ['#60a5fa', '#f472b6', '#34d399'], step = 40, off = t * step * 3;
+    g.lineWidth = 4; g.lineCap = 'round';
+    for (let L = 0; L < 3; L++) { g.strokeStyle = col[L]; g.globalAlpha = L ? .9 : 1; g.beginPath(); g.moveTo(lanes[L], 0); g.lineTo(lanes[L], H); g.stroke(); }
+    g.globalAlpha = 1;
+    for (let i = -1; i < 9; i++) {
+      const y = i * step + (off % (step * 3)) - step, L = ((i % 3) + 3) % 3;
+      if (L) { g.strokeStyle = col[L]; g.beginPath(); g.moveTo(lanes[0], y - 30); g.bezierCurveTo(lanes[0], y - 12, lanes[L], y - 18, lanes[L], y); g.stroke(); }
+      g.fillStyle = '#0b0f14'; g.strokeStyle = col[L]; g.lineWidth = 3; g.beginPath(); g.arc(lanes[L], y, 6, 0, TAU); g.fill(); g.stroke(); g.lineWidth = 4;
+    }
+  } },
+  { id: 'xp-bar', name: 'Level Up', group: 'tech', frames: 40, delayMs: 60, draw: (g, t) => {
+    bg(g, '#18181b', '#09090b');
+    const fill = Math.min(1, t / .75), done = t > .75;
+    txt(g, done ? 'LEVEL UP' : 'XP', W / 2, 92, done ? 24 : 18, done ? '#fde047' : '#a1a1aa', 900);
+    g.fillStyle = '#27272a'; rr(g, 14, 116, W - 28, 18, 9); g.fill();
+    const gr = g.createLinearGradient(14, 0, W - 14, 0); gr.addColorStop(0, '#22d3ee'); gr.addColorStop(1, '#a855f7');
+    g.fillStyle = gr; rr(g, 14, 116, Math.max(18, (W - 28) * fill), 18, 9); g.fill();
+    if (done) for (let i = 0; i < 10; i++) { const a = i / 10 * TAU, r = 20 + (t - .75) * 200; g.fillStyle = '#fde047'; g.fillRect(W / 2 + Math.cos(a) * r, 125 + Math.sin(a) * r, 3, 3); }
+    for (let i = 0; i < 5; i++) pix(g, ['.r.r.', 'rrrrr', 'rrrrr', '.rrr.', '..r..'], { r: i < 3 + (done ? 2 : 0) ? '#ef4444' : '#3f3f46' }, 14 + i * 22, 160, 3);
+  } },
+  { id: 'pixel-hills', name: '8-bit Hills', group: 'tech', frames: 48, delayMs: 70, draw: (g, t) => {
+    g.fillStyle = '#38bdf8'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fef08a'; g.fillRect(90, 26, 20, 20);
+    const layer = (base: number, amp: number, speed: number, color: string, seed: number) => {
+      g.fillStyle = color;
+      for (let x = 0; x < W; x += 5) { const u = x + t * speed * 135; const h = base - Math.round((Math.sin(u / 23 + seed) * amp + Math.sin(u / 9 + seed * 2) * amp * .3) / 5) * 5; g.fillRect(x, h, 5, H - h); }
+    };
+    layer(150, 26, 1, '#6366f1', 1); layer(185, 18, 2, '#16a34a', 4); layer(215, 8, 3, '#854d0e', 7);
+  } },
+  { id: 'neural-net', name: 'Neural Net', group: 'tech', frames: 48, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#05010f'; g.fillRect(0, 0, W, H);
+    const layers = [3, 5, 5, 2].map((n, L) => Array.from({ length: n }, (_, i) => [20 + L * 32, H / 2 + (i - (n - 1) / 2) * 34] as [number, number]));
+    for (let L = 0; L < 3; L++) for (const a of layers[L]) for (const b of layers[L + 1]) {
+      g.strokeStyle = 'rgba(167,139,250,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+    }
+    const phase = (t * 3) % 1, L = Math.floor(t * 3);
+    for (const a of layers[L]) for (const b of layers[L + 1]) { g.fillStyle = '#e9d5ff'; g.beginPath(); g.arc(a[0] + (b[0] - a[0]) * phase, a[1] + (b[1] - a[1]) * phase, 1.8, 0, TAU); g.fill(); }
+    layers.forEach((ns, i) => ns.forEach(([x, y], j) => {
+      const lit = i === L + 1 && phase > .8 || (i === L && phase < .2) ? 1 : .35 + .2 * rnd(i * 9 + j);
+      g.save(); g.shadowColor = '#a78bfa'; g.shadowBlur = 12 * lit; g.fillStyle = `rgba(196,181,253,${lit})`; g.beginPath(); g.arc(x, y, 6, 0, TAU); g.fill(); g.restore();
+    }));
+  } },
+  { id: 'ai-sparkle', name: 'Sparkle', group: 'tech', frames: 48, delayMs: 60, draw: (g, t) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    const spark = (x: number, y: number, r: number, rot: number, a: number) => {
+      g.save(); g.translate(x, y); g.rotate(rot); g.globalAlpha = a; g.beginPath();
+      for (let i = 0; i < 4; i++) { const q = i * Math.PI / 2; g.quadraticCurveTo(Math.cos(q + Math.PI / 4) * r * .12, Math.sin(q + Math.PI / 4) * r * .12, Math.cos(q + Math.PI / 2) * r, Math.sin(q + Math.PI / 2) * r); }
+      g.closePath(); g.fill(); g.restore();
+    };
+    const gr = g.createLinearGradient(20, 60, 115, 180); gr.addColorStop(0, `hsl(${200 + Math.sin(t * TAU) * 30},90%,65%)`); gr.addColorStop(1, `hsl(${290 + Math.sin(t * TAU) * 30},85%,65%)`);
+    g.fillStyle = gr; g.shadowColor = '#c4b5fd'; g.shadowBlur = 16;
+    spark(W / 2 - 6, H / 2 + 8, 48 + Math.sin(t * TAU) * 4, 0, 1);
+    spark(W / 2 + 34, H / 2 - 42, 16, 0, .4 + .6 * Math.abs(Math.sin(t * TAU + 1)));
+    spark(W / 2 + 30, H / 2 + 52, 10, 0, .4 + .6 * Math.abs(Math.sin(t * TAU + 2.5)));
+    g.shadowBlur = 0;
+  } },
+  { id: 'thinking', name: 'Thinking…', group: 'tech', frames: 30, delayMs: 60, draw: (g, t) => {
+    bg(g, '#0f172a', '#020617');
+    g.fillStyle = '#1e293b'; rr(g, 16, 96, W - 32, 50, 25); g.fill();
+    g.beginPath(); g.moveTo(30, 140); g.lineTo(22, 160); g.lineTo(46, 144); g.fill();
+    for (let i = 0; i < 3; i++) { const b = Math.max(0, Math.sin((t - i * .15) * TAU)); g.fillStyle = `rgba(226,232,240,${.4 + .6 * b})`; g.beginPath(); g.arc(46 + i * 21, 121 - b * 7, 6, 0, TAU); g.fill(); }
+  } },
+];
+SAMPLES.push(...TECH_SAMPLES);
+
+// ── Your name ── (made on the fly from what the visitor types)
+export const NAME_KEY = 'kbwd.screenName';
+/** Lines of text, as big as fits in a w × h box. */
+function fitLines(g: G, lines: string[], max: number, w: number, h: number) {
+  let size = max;
+  const widest = () => Math.max(...lines.map((l) => g.measureText(l).width));
+  g.font = `900 ${size}px ${SANS}`;
+  while ((widest() > w || size * lines.length * 1.05 > h) && size > 12) g.font = `900 ${--size}px ${SANS}`;
+  return size;
+}
+/** Paints the name as large as it fits. One word that would come out small runs up the
+ *  screen instead, using the 240 px height. */
+function nameText(g: G, text: string, max: number, paint: (line: string, y: number) => void) {
+  const lines = text.trim().split(/\s+/).slice(0, 3);
+  let size = fitLines(g, lines, max, W - 14, H - 30), turn = false;
+  if (lines.length === 1 && size < 44) { const s2 = fitLines(g, lines, 110, H - 24, W - 20); turn = s2 > size; size = turn ? s2 : fitLines(g, lines, max, W - 14, H - 30); }
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (turn) { g.translate(W / 2, H / 2); g.rotate(-Math.PI / 2); g.translate(-W / 2, -H / 2); }
+  lines.forEach((l, i) => paint(l, H / 2 + (i - (lines.length - 1) / 2) * size * 1.05));
+  g.restore();
+}
+export function nameSamples(raw: string): Sample[] {
+  const text = (raw.trim() || 'S75').slice(0, 24);
+  return [
+    { id: 'name-neon', name: `${text}: neon`, group: 'name', frames: 40, delayMs: 70, draw: (g, t) => {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+      const k = .5 + .5 * Math.sin(t * TAU);
+      g.save(); g.shadowColor = '#e879f9'; g.shadowBlur = 8 + 14 * k; g.fillStyle = '#fdf4ff';
+      nameText(g, text, 72, (l, y) => g.fillText(l, W / 2, y)); g.restore();
+    } },
+    { id: 'name-gradient', name: `${text}: colour`, group: 'name', frames: 48, delayMs: 70, draw: (g, t) => {
+      const h = t * 360; bg(g, `hsl(${h},80%,55%)`, `hsl(${h + 70},80%,35%)`);
+      g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 10; g.shadowOffsetY = 4; g.fillStyle = '#fff';
+      nameText(g, text, 72, (l, y) => g.fillText(l, W / 2, y + Math.sin(t * TAU) * 4)); g.restore();
+    } },
+    { id: 'name-outline', name: `${text}: outline`, group: 'name', frames: 40, delayMs: 60, draw: (g, t) => {
+      g.fillStyle = '#0b0b0f'; g.fillRect(0, 0, W, H);
+      g.lineJoin = 'round';
+      nameText(g, text, 72, (l, y) => {
+        g.lineWidth = 3; g.strokeStyle = '#0ea5e9'; g.strokeText(l, W / 2, y);
+        g.lineWidth = 3; g.strokeStyle = '#e0f2fe'; g.setLineDash([14, 50]); g.lineDashOffset = -t * 64; g.strokeText(l, W / 2, y); g.setLineDash([]);
+      });
+    } },
+  ];
+}
 
 /** Renders a sample to frames at the screen's native size. */
 export function renderSample(s: Sample): RgbaFrame[] {

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { uploadScreen } from '../core/screen';
 import { MAX_DELAY_MS, MAX_FRAMES, SCREEN_H, SCREEN_W, chunkCount } from '../protocol/s75pro/screen';
-import { DEFAULT_OPTIONS, SAMPLES, encodeGif, prepareInWorker, sampleFile, screenImage, type PrepareOptions, type PrepareStats, type RgbaFrame } from '../media';
+import { DEFAULT_OPTIONS, encodeGif, prepareInWorker, sampleFile, screenImage, type PrepareOptions, type PrepareStats, type RgbaFrame, type Sample } from '../media';
 import { loadJson, saveJson } from './storage';
 import { Icon } from './icons';
 import { ColorField } from './ColorField';
@@ -49,7 +49,7 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [sample, setSample] = useState<string | null>(null);
   const [name, setName] = useState('');
-  const pickSample = (id: string) => { const x = SAMPLES.find((v) => v.id === id)!; setSample(id); setName(x.name); setMsg(''); setFile(sampleFile(x)); };
+  const pickSample = (x: Sample) => { setSample(x.id); setName(x.name); setMsg(''); setFile(sampleFile(x)); };
   const pickFile = (f: File) => { setSample(null); setName(f.name); setMsg(''); setFile(f); };
   const [quality, setQuality] = useState<Quality>('balanced');
   const [factory, setFactory] = useState<'checking' | 'saved' | 'bundled' | 'missing'>('checking');
@@ -86,7 +86,9 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
     const t = setTimeout(async () => {
       setWorking('Processing…');
       try {
-        const opts = sample === FACTORY ? factoryOptions(quality) : sample ? { ...o, trimBorders: false } : o;
+        // Built-ins are drawn at the screen's size, frame by frame: your own pictures' adjustments don't apply,
+        // and merging similar frames would freeze slow motion (Orbits went from 60 frames to 6). Dithering stays on.
+        const opts = sample === FACTORY ? factoryOptions(quality) : sample ? { ...DEFAULT_OPTIONS, trimBorders: false, dedupe: 0, dither: true } : o;
         const r = await prepareInWorker(file, opts, (stage, d, n) => live && setWorking(`${stage} ${d}/${n}…`));
         if (live) { setResult(r); setMsg((m) => (m.startsWith('Couldn\'t process') ? '' : m)); }
       } catch (e) { if (live) setMsg('Couldn\'t process that file: ' + (e as Error).message); }
