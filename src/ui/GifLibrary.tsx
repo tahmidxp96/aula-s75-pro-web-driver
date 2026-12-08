@@ -41,7 +41,7 @@ function Thumb({ s, active }: { s: Sample; active: boolean }) {
 function Builtin({ sample, onSample }: { sample: string | null; onSample: (s: Sample) => void }) {
   const [group, setGroup] = useState<string>(() => {
     const own = sample?.startsWith('name-') ? 'name' : SAMPLES.find((x) => x.id === sample)?.group;
-    try { return own ?? localStorage.getItem(GROUP_KEY) ?? 'puns'; } catch { return own ?? 'puns'; }
+    try { const saved = localStorage.getItem(GROUP_KEY); return own ?? (SAMPLE_GROUPS.some(([g]) => g === saved) ? saved! : 'game'); } catch { return own ?? 'game'; }
   });
   const [name, setName] = useState(() => { try { return localStorage.getItem(NAME_KEY) ?? ''; } catch { return ''; } });
   const pick = (g: string) => { setGroup(g); try { localStorage.setItem(GROUP_KEY, g); } catch {} };
@@ -53,8 +53,8 @@ function Builtin({ sample, onSample }: { sample: string | null; onSample: (s: Sa
     const t = setTimeout(() => { const x = named.find((v) => v.id === sample); if (x) onSample(x); }, 400);
     return () => clearTimeout(t);
   }, [name]);
-  const count = (gid: string) => (gid === 'name' ? named.length : SAMPLES.filter((x) => (x.group ?? 'puns') === gid).length);
-  const items = group === 'name' ? named : SAMPLES.filter((x) => (x.group ?? 'puns') === group);
+  const count = (gid: string) => (gid === 'name' ? named.length : SAMPLES.filter((x) => (x.group ?? 'game') === gid).length);
+  const items = group === 'name' ? named : SAMPLES.filter((x) => (x.group ?? 'game') === group);
   return <>
     <div class="chips" role="group" aria-label="Animation category">
       {SAMPLE_GROUPS.map(([gid, label]) => (
