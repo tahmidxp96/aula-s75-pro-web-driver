@@ -90,6 +90,7 @@ export function App() {
   const info = (text: string, dir: LogEntry['dir'] = 'info') => push({ t: Date.now(), dir, text });
 
   const [waking, setWaking] = useState(false);
+  const [reloading, setReloading] = useState(false);
   // Advanced → Developer tools stays open for the rest of the visit once opened.
   const [devOpen, setDevOpenState] = useState(() => { try { return sessionStorage.getItem('kbwd.devOpen') === '1'; } catch { return false; } });
   const setDevOpen = (o: boolean) => { setDevOpenState(o); try { sessionStorage.setItem('kbwd.devOpen', o ? '1' : ''); } catch {} };
@@ -387,7 +388,11 @@ export function App() {
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then
-        <button class="primary" onClick={update.apply}>Reload</button></p>}
+        <button class="primary" disabled={reloading} onClick={() => {
+          // Show that the click registered; re-enable if the page is still here (for example
+          // after cancelling the browser's "Leave site?" question during a long job).
+          setReloading(true); setTimeout(() => setReloading(false), 8000); update.apply();
+        }}>{reloading ? 'Reloading…' : 'Reload'}</button></p>}
       {waking && <p class="toast" role="status"><span class="spinner" />The keyboard seems to be asleep. Press any key on it to continue.</p>}
     </div>
   );

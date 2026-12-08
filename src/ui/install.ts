@@ -11,6 +11,24 @@ export const isInstalled = () => matchMedia('(display-mode: standalone)').matche
 
 // A new deploy installs in the background and waits; this is the waiting worker.
 let waiting: ServiceWorker | null = null;
+let registration: ServiceWorkerRegistration | null = null;
+
+/** How long to wait for the new version to take over before reloading anyway. */
+export const RELOAD_FALLBACK_MS = 4000;
+
+/**
+ * What the Reload button does. It asks the worker waiting *now* to take over; the one seen
+ * earlier may be gone (a newer deploy replaced it) or already active (Reload was pressed in
+ * another window of the app). With nothing waiting, the new version is already running, so
+ * reload straight away. Otherwise reload after a few seconds even if the switch never comes.
+ */
+export function reloadToUpdate(reg: { waiting: ServiceWorker | null } | null, reload: () => void,
+  later: (fn: () => void, ms: number) => unknown = setTimeout) {
+  const w = reg?.waiting;
+  if (!w) { reload(); return null; }
+  w.postMessage('activate-update');
+  return later(reload, RELOAD_FALLBACK_MS);
+}
 
 export function startInstall() {
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e as InstallEvent; notify(); });
@@ -18,6 +36,7 @@ export function startInstall() {
   // Register the offline cache in production builds only; the dev server serves no sw.js.
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   navigator.serviceWorker.register('./sw.js').then((reg) => {
+    registration = reg;
     // A worker that is waiting while this page is already controlled is an update. (On a
     // first visit the page gains a controller only after the first worker activates, so
     // checking here, not once at load, also catches updates in a tab left open since then.)
@@ -31,10 +50,20 @@ export function startInstall() {
     setInterval(() => reg.update().catch(() => {}), 30 * 60 * 1000);
     addEventListener('focus', () => reg.update().catch(() => {}));
   }).catch(() => {});
-  // Reload once the new worker takes over, but only after the user asked for it.
+  // Reload once the new worker takes over, but only after the user asked for it. When another
+  // window starts the new version, this one keeps its banner; its Reload then reloads at once.
   let asked = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (asked) location.reload(); });
-  applyUpdate = () => { asked = true; waiting?.postMessage('activate-update'); };
+  let fallback: ReturnType<typeof setTimeout> | null = null;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!asked) return;
+    if (fallback) clearTimeout(fallback);
+    location.reload();
+  });
+  applyUpdate = () => {
+    asked = true;
+    if (fallback) clearTimeout(fallback);
+    fallback = reloadToUpdate(registration, () => location.reload()) as ReturnType<typeof setTimeout> | null;
+  };
 }
 
 let applyUpdate = () => {};
