@@ -4,6 +4,7 @@ import { encodeGif, type RgbaFrame } from '../media';
 import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { Tip } from './tips';
+import { setBusy } from '../core/pwa';
 
 // Draw your own screen animation: brush, eraser, text and pictures, frame by frame.
 // AULA's editor allows 30–500 ms per frame; the keyboard stores delays in 2 ms steps.
@@ -169,10 +170,10 @@ export function ScreenEditor({ blocked, send }: Props) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const upload = async () => {
-    setMsg(''); setPlaying(false);
+    setMsg(''); setPlaying(false); setBusy('screen-editor', true);
     try { await send(out(), (d, n) => setProgress([d, n])); setMsg('Uploaded. If the screen didn\'t change, switch the keyboard\'s screen to GIF mode.'); }
     catch (e) { setMsg('Upload failed: ' + (e as Error).message); }
-    finally { setProgress(null); }
+    finally { setProgress(null); setBusy('screen-editor', false); }
   };
 
   const total = frames.reduce((a, f) => a + f.delay, 0);

@@ -1,4 +1,6 @@
+import { useEffect } from 'preact/hooks';
 import type { Transport } from '../transport/types';
+import { batteryBadge } from '../core/pwa';
 import { OS_NAMES, useOS } from '../core/platform';
 import { useBattery } from './useBattery';
 import { fmtHours, hoursLeft } from '../devices/s75pro-manual';
@@ -10,6 +12,7 @@ interface Props { transport?: Transport; label?: string; screen?: boolean }
 export function StatusPills({ transport, label, screen }: Props) {
   const os = useOS();
   const { level, supported } = useBattery(transport);
+  useEffect(() => batteryBadge(transport && supported ? level : null), [transport, supported, level]);
   const link = !transport ? 'Not connected' : transport.kind === 'usb' ? 'USB cable' : '2.4 GHz';
   const battery = !transport ? '—' : !supported ? 'Wired' : level === null ? '…' : `${level}%`;
   const light = loadJson<{ mode: number; brightness: number } | null>('kbwd.lighting', null);

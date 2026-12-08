@@ -1,5 +1,6 @@
 import { Tip } from './tips';
-import { useEffect, useMemo, useReducer, useState } from 'preact/hooks';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
+import { canCaptureShortcuts, enterCapture, exitCapture, useFullscreen } from '../core/capture';
 import { DiagEngine, estimatePollingHz } from '../diag/engine';
 import { ANSI75, EXTRA_LABELS, layoutCodes } from '../devices/layouts/ansi75';
 import type { KeyDef } from '../devices/layouts/types';
@@ -19,18 +20,24 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
   const engine = useMemo(() => new DiagEngine(), []);
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const [capture, setCapture] = useState(true);
+  const card = useRef<HTMLElement>(null);
+  const full = useFullscreen();
+  const fullRef = useRef(full);
+  fullRef.current = full;
 
   useEffect(() => {
     if (!capture) return;
+    // In full screen the keyboard is locked to the page, so every key is the tester's.
+    const block = (e: KeyboardEvent) => fullRef.current ? e.code !== 'Escape' : shouldBlock(e);
     const down = (e: KeyboardEvent) => {
       if (isField(e.target)) return;
-      if (shouldBlock(e)) e.preventDefault();
+      if (block(e)) e.preventDefault();
       engine.keyDown(e.code || e.key, e.timeStamp, e.repeat);
       rerender(0);
     };
     const up = (e: KeyboardEvent) => {
       if (isField(e.target)) return;
-      if (shouldBlock(e)) e.preventDefault();
+      if (block(e)) e.preventDefault();
       const code = e.code || e.key;
       engine.keyUp(code, e.timeStamp);
       // macOS drops key-ups for other keys while ⌘ is held.
@@ -69,7 +76,7 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
 
   return (
     <>
-      <section class="card">
+      <section class="card capture-host" ref={card}>
         <header class="row wrap">
           <h2>Key tester</h2>
           <Tip label="About the key tester">This reads key presses through the browser, so it tests any keyboard, connected to this page or not.</Tip>
@@ -80,7 +87,11 @@ export function Diagnostics({ connection }: { connection?: TransportKind }) {
               onInput={(e) => { engine.chatterMs = Number((e.target as HTMLInputElement).value) || 30; rerender(0); }} /> ms
           </label>
           <button onClick={() => { engine.reset(); rerender(0); }}>Reset</button>
+          {canCaptureShortcuts() && (full
+            ? <button onClick={exitCapture}>Exit full screen</button>
+            : <button onClick={() => card.current && enterCapture(card.current)} title="Lets the tester see browser shortcuts such as Ctrl+W">Full screen</button>)}
         </header>
+        {full && <p class="banner small" role="status">Full screen: browser shortcuts such as Ctrl+W and ⌘W go to the tester too. Hold Esc to leave.</p>}
         <p class="muted small">Works with any keyboard, and you don't need to connect it. Press every key: green means tested, blue means held, and a red outline means chatter.</p>
 
         <KeyboardView layout={layout} classFor={keyClass}

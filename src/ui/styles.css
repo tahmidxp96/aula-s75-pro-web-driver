@@ -533,3 +533,19 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .frame-strip button { flex: none; display: grid; gap: 2px; justify-items: center; padding: 4px; min-height: 0; border-radius: 8px; font-size: 11px; font-weight: 400; text-transform: none; }
 .frame-strip button.sel { border: 2px solid var(--accent); }
 .frame-strip canvas { width: 34px; height: 60px; image-rendering: pixelated; background: #000; border-radius: 3px; }
+
+/* Soft "install the app" suggestion on features that work better in their own window. */
+.install-hint { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; margin: 10px 0; padding: 10px 14px; border-radius: var(--r); border: 1.5px dashed var(--accent); color: var(--ink); }
+.install-hint > span:first-of-type { flex: 1 1 260px; }
+.install-hint svg { color: var(--accent); flex: none; }
+
+/* Key tester and macro recorder in full screen (keyboard lock). */
+.capture-host:fullscreen { overflow: auto; padding: 32px; background: var(--card); }
+.capture-host:fullscreen .kb { max-width: 1100px; margin: 18px auto; }
+
+/* Permissions card */
+.perms { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 12px 18px; margin: 12px 0 0; }
+.perms dt { font-weight: 700; }
+.perms dd { margin: 0; }
+.perms ul { margin: 6px 0 0; padding-left: 18px; }
+@media (max-width: 640px) { .perms { grid-template-columns: 1fr; gap: 4px; } .perms dd { margin-bottom: 10px; } }

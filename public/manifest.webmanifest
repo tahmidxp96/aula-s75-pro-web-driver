@@ -1,7 +1,7 @@
 {
   "name": "AULA S75 Pro Web Driver",
   "short_name": "S75 Pro Driver",
-  "description": "Set up the AULA S75 Pro from your browser: lighting, keys, macros, settings and the screen.",
+  "description": "Unofficial app for the AULA S75 Pro: lighting, per-key colours, music and screen lighting, keys, macros, settings and the screen.",
   "start_url": "./",
   "scope": "./",
   "id": "./",
@@ -9,9 +9,32 @@
   "background_color": "#101010",
   "theme_color": "#c9211e",
   "categories": ["utilities", "productivity"],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Lighting", "short_name": "Lighting", "description": "Effects, per-key colours, music and screen lighting", "url": "./?tab=lighting", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Screen", "short_name": "Screen", "description": "Put a GIF or picture on the keyboard's screen", "url": "./?tab=screen", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Key tester", "short_name": "Key tester", "description": "Check every switch for dead keys and chatter", "url": "./?tab=diagnostics", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Guide", "short_name": "Guide", "description": "Every Fn shortcut from the manual", "url": "./?tab=guide", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "file_handlers": [
+    {
+      "action": "./?tab=screen",
+      "accept": {
+        "image/gif": [".gif"],
+        "image/png": [".png"],
+        "image/jpeg": [".jpg", ".jpeg"],
+        "image/webp": [".webp"]
+      },
+      "launch_type": "single-client"
+    }
+  ],
+  "screenshots": [
+    { "src": "screenshots/guide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Every Fn shortcut from the manual on a clickable keyboard" },
+    { "src": "screenshots/key-tester.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "Key tester for dead keys, chatter and rollover" }
   ]
 }

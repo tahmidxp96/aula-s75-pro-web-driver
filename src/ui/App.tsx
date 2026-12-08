@@ -30,6 +30,9 @@ import { REPO } from './BuildInfo';
 import { PageTips, Tip, TipsToggle } from './tips';
 import { useInstall, useUpdate } from './install';
 import { lazyPage } from './lazy';
+import { onPwaChange, tabFromUrl, takeWantedTab } from '../core/pwa';
+import { askToRelease, claimKeyboard, onReleaseRequest, releaseKeyboard } from '../core/single';
+import { Permissions } from './Permissions';
 
 // The Screen page carries the GIF pipeline and 64 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
@@ -57,6 +60,10 @@ type Tab = (typeof TABS)[number]['id'];
 const TAB_KEY = 'kbwd.tab';
 const loadTab = (): Tab => {
   // Remembered per browser tab only: a reload keeps your place, a new visit opens on Lighting.
+  // A dock shortcut or opened file asks for a tab in the address (?tab=screen); drop it afterwards.
+  const asked = tabFromUrl();
+  if (asked) history.replaceState(null, '', location.pathname + location.hash);
+  if (TABS.some((x) => x.id === asked)) { try { sessionStorage.setItem(TAB_KEY, asked!); } catch {} return asked as Tab; }
   try { localStorage.removeItem(TAB_KEY); const t = sessionStorage.getItem(TAB_KEY); return TABS.some((x) => x.id === t) ? (t as Tab) : 'lighting'; } catch { return 'lighting'; }
 };
 
@@ -71,6 +78,8 @@ export function App() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [err, setErr] = useState('');
   const [tab, setTabState] = useState<Tab>(loadTab);
+  // Set when another window or tab of this app holds the keyboard; retry connects here.
+  const [elsewhere, setElsewhere] = useState<(() => Promise<void>) | null>(null);
   const setTab = (t: Tab) => { if (t !== tab) window.scrollTo({ top: 0 }); setTabState(t); try { sessionStorage.setItem(TAB_KEY, t); } catch {} };
 
   const push = (e: LogEntry) => setLog((l) => [...l.slice(-MAX_LOG + 1), e]);
@@ -89,6 +98,12 @@ export function App() {
   }, [conn]);
 
   const attach = async (transport: Transport, label: string, device?: HIDDevice, screen?: HIDDevice) => {
+    if (!transport.mock && !(await claimKeyboard())) {
+      info('The keyboard is in use in another window or tab of this app.');
+      setElsewhere(() => () => attach(transport, label, device, screen));
+      return;
+    }
+    setElsewhere(null);
     await connRef.current?.transport.close();
     transport.onLog(push);
     await transport.open();
@@ -139,7 +154,22 @@ export function App() {
     }
   });
   const mock = (k: TransportKind) => guard(async () => { const t = new MockTransport(k); await attach(t, t.name); });
-  const disconnect = guard(async () => { await conn?.transport.close(); setConn(null); info('Disconnected'); });
+  const disconnect = guard(async () => { await conn?.transport.close(); setConn(null); releaseKeyboard(); info('Disconnected'); });
+  // Another window asked for the keyboard ("Use it here" there): let go of it.
+  useEffect(() => onReleaseRequest(async () => {
+    await connRef.current?.transport.close().catch(() => {});
+    setConn(null); releaseKeyboard();
+    info('Disconnected: the keyboard is now used in another window');
+    setErr('The keyboard is now used in another window or tab of this app. Click Connect to use it here again.');
+  }), []);
+  const useHere = async () => {
+    const retry = elsewhere;
+    askToRelease();
+    if (retry && (await claimKeyboard(4000))) { setElsewhere(null); await guard(retry)(); }
+    else setErr('The other window didn\'t let go of the keyboard. Close it, then click Connect here.');
+  };
+  // Dock shortcuts and opened files can ask for a tab while the app is already open.
+  useEffect(() => onPwaChange(() => { const t = takeWantedTab(); if (TABS.some((x) => x.id === t)) setTab(t as Tab); }), [tab]);
 
   const inspectAny = guard(async () => {
     const [d] = await requestAnyDevice();
@@ -159,7 +189,7 @@ export function App() {
       .then((c) => fromHid(c, true))
       .catch((e) => info(`Auto-reconnect failed: ${(e as Error).message}`, 'error'));
     const onDisc = (e: HIDConnectionEvent) => {
-      setConn((c) => (c?.device === e.device ? (info('Keyboard unplugged', 'error'), null) : c));
+      setConn((c) => (c?.device === e.device ? (info('Keyboard unplugged', 'error'), releaseKeyboard(), null) : c));
       setInspect((d) => (d === e.device ? null : d));
     };
     // Plugging in the cable or receiver again reconnects without a click.
@@ -234,6 +264,8 @@ export function App() {
 
       <main class="content">
         {!supported && <p class="banner" role="note">This browser has no WebHID, so it can't talk to the keyboard. Open this page in desktop Chrome, Edge or Opera. You can still explore with a mock keyboard.</p>}
+        {elsewhere && <div class="notice" role="status"><span>This app is already connected to the keyboard in another window or tab. Only one can talk to it at a time.</span>
+          <button class="primary" onClick={useHere}>Use it here</button></div>}
         {err && <div class="notice" role="alert"><span>{err}</span><button class="x" aria-label="Dismiss" onClick={() => setErr('')}>✕</button></div>}
 
         <div class="panel" key={tab} id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} data-tab={tab}>
@@ -291,6 +323,7 @@ export function App() {
               {inspect && <DeviceInfo device={inspect} />}
             </section>
             <InstallCard state={install.state} onInstall={install.install} />
+            <Permissions />
             <Log entries={log} onClear={() => setLog([])} />
             <BuildInfo />
           </>}

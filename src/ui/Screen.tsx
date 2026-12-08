@@ -10,6 +10,9 @@ import { ColorField } from './ColorField';
 import { GifLibrary } from './GifLibrary';
 import { forgetFactoryGif, getFactoryGif, saveFactoryGif } from './factoryGif';
 import { ScreenEditor } from './ScreenEditor';
+import { InstallHint } from './InstallHint';
+import { onPwaChange, setBusy, takePendingImage } from '../core/pwa';
+import { getOS } from '../core/platform';
 
 interface Props { transport: Transport; screen?: HIDDevice; onGrant: () => void }
 const OPTS_KEY = 'kbwd.screenOptions';
@@ -41,6 +44,12 @@ export function Screen({ transport, screen, onGrant }: Props) {
   const [quality, setQuality] = useState<Quality>('balanced');
   const [factory, setFactory] = useState<'checking' | 'saved' | 'bundled' | 'missing'>('checking');
   useEffect(() => { getFactoryGif().then((g) => setFactory(g?.from ?? 'missing')); }, []);
+  // A picture opened with the installed app ("Open with" in the file manager) lands here.
+  useEffect(() => {
+    const take = () => { const f = takePendingImage(); if (f) { pickFile(f); setMsg(`Opened ${f.name}.`); } };
+    take();
+    return onPwaChange(take);
+  }, []);
   const loadFactory = async () => {
     const g = await getFactoryGif();
     if (!g) { setFactory('missing'); return; }
@@ -99,12 +108,12 @@ export function Screen({ transport, screen, onGrant }: Props) {
 
   const upload = async () => {
     if (!screen || !result) return;
-    setMsg(''); setProgress([0, result.stats.output.chunks]);
+    setMsg(''); setProgress([0, result.stats.output.chunks]); setBusy('screen', true);
     try {
       await uploadScreen(transport, screen, screenImage(result.frames), (d, n) => setProgress([d, n]));
       setMsg('Uploaded. If the screen didn\'t change, switch the keyboard\'s screen to GIF mode.');
     } catch (e) { setMsg('Upload failed: ' + (e as Error).message); }
-    finally { setProgress(null); }
+    finally { setProgress(null); setBusy('screen', false); }
   };
 
   const s = result?.stats;
@@ -128,6 +137,8 @@ export function Screen({ transport, screen, onGrant }: Props) {
       {transport.kind === 'usb' && !screen && !transport.mock && (
         <p class="banner">This page can't reach the keyboard's screen interface yet. <button onClick={onGrant}>Grant screen access</button> and pick the keyboard again.</p>
       )}
+
+      <InstallHint id="screen-files">Installed, this app shows up under "Open with" for pictures and GIFs in {getOS() === 'mac' ? 'Finder' : getOS() === 'windows' ? 'File Explorer' : 'your file manager'}, so you can send one to the screen without dragging it in.</InstallHint>
 
       <GifLibrary sample={sample} onSample={pickSample} onFile={pickFile} />
 

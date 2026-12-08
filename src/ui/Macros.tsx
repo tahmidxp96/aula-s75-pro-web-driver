@@ -2,6 +2,7 @@ import { Tip } from './tips';
 import { Status } from './Status';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
+import { canCaptureShortcuts, enterCapture, exitCapture, useFullscreen } from '../core/capture';
 import { byCode, kbLabel } from '../protocol/keycodes';
 import { MACRO_CAPACITY, MAX_DELAY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, unbalanced, usbMacroPackets, type Macro, type Step } from '../protocol/s75pro/macros';
 import { runUsb } from '../protocol/s75pro/session';
@@ -19,6 +20,10 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
   const lastT = useRef(0);
   const dongle = transport.kind === 'dongle';
 
+  const card = useRef<HTMLElement>(null);
+  const full = useFullscreen();
+  // Leave full screen when recording stops.
+  useEffect(() => { if (!recording && full) void exitCapture(); }, [recording]);
   const setMacros = (m: Macro[]) => { setMacrosState(m); saveMacros(m); };
   const cur = macros[sel];
   const update = (steps: Step[]) => setMacros(macros.map((m, i) => (i === sel ? { ...m, steps } : m)));
@@ -83,7 +88,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
   const stepLabel = (s: Step) => (s.t === 'delay' ? '' : `${s.t === 'down' ? '↓' : '↑'} ${kbLabel(s.hid)}`);
 
   return (
-    <section class="card">
+    <section class="card capture-host" ref={card}>
       <header class="row wrap">
         <h2>Macros</h2>
         <Tip label="About macros">A macro replays key presses with the pauses between them. The keyboard stores up to 100, and the byte counter shows how much space they use.</Tip>
@@ -113,7 +118,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
               <button onClick={() => update([])} disabled={recording || !cur.steps.length}>Clear</button>
               <button onClick={remove} disabled={recording}>Delete</button>
             </div>
-            {recording && <p class="banner rec" role="status">● Recording. Type the sequence now; each press, release and the time between them is added to the end. Click Stop when done. Browser shortcuts such as ⌘W or Ctrl+W still reach the browser.</p>}
+            {recording && <p class="banner rec" role="status">● Recording. Type the sequence now; each press, release and the time between them is added to the end. Click Stop when done.{full ? ' Browser shortcuts such as ⌘W or Ctrl+W are recorded too. Hold Esc to leave full screen.' : ' Browser shortcuts such as ⌘W or Ctrl+W still reach the browser.'}{' '}{!full && canCaptureShortcuts() && <button onClick={() => card.current && enterCapture(card.current)}>Record in full screen</button>}</p>}
             <ol class="steps">
               {cur.steps.length === 0 && <li class="muted">No steps yet. Click Record and type.</li>}
               {cur.steps.map((s, i) => (

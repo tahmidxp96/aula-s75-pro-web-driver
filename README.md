@@ -51,6 +51,19 @@ New visitors see **tips**: a few numbered steps at the top of each page and smal
 
 Chrome and Edge offer to install the site as an app: use **install app** in the header, the install icon in the address bar, or **Advanced → Install as an app**. It then opens in its own window and works offline, since everything runs in the browser anyway. When a new version is published, the app downloads it in the background and shows a **Reload** button. Nothing changes until you click it, so an upload or a settings write in progress is never cut off. Your saved lighting, macros and preferences carry over.
 
+Everything works in a normal tab too. The installed app adds:
+
+- **Its own window** for music and screen lighting, which only runs while the app is open. You can keep it beside a game instead of among your tabs. The app suggests installing when you open that feature; dismiss it and it won't ask again.
+- **Open with** for pictures and GIFs in Finder or File Explorer: the picture opens on the **Screen** tab.
+- **Shortcuts** on the dock or taskbar icon (right-click): Lighting, Screen, Key tester and Guide.
+- **One window at a time.** Launching the app again brings back the open window. If the app is open in a tab as well, only one of them talks to the keyboard; the other offers **Use it here**.
+- **A low-battery badge** on the app icon, over the 2.4 GHz receiver (on macOS only if you allow the app's notifications).
+- **Data the browser keeps.** The app asks the browser not to clear your macros, colours and drawings when the disk runs low.
+
+**Permissions.** The app asks for each permission only when you use the feature that needs it: the keyboard when you click Connect, the microphone when you start music lighting with it, and screen or tab sharing each time you start screen colours or tab sound. **Advanced → Permissions** shows what's allowed and lets you remove the keyboard's access. Web apps can't ask for permissions at install time, and this one never asks for location, camera, contacts or the clipboard.
+
+**Browser shortcuts in the key tester and macro recorder.** Shortcuts such as Ctrl+W normally go to the browser, in a tab or in the installed app. Use **Full screen** in the key tester, or **Record in full screen** for macros: the page then receives them too. Hold Esc to leave.
+
 ## Browser and OS support
 
 WebHID, the browser feature this app needs, exists only in Chromium-based desktop browsers. Firefox, Safari and mobile browsers can't talk to the keyboard.

@@ -11,6 +11,9 @@ import type { KeyColors, Rgb } from '../protocol/s75pro/perkey';
 import { sendLiveFrame, setLiveStopper, stopLive } from '../core/live';
 import { loadJson, saveJson } from './storage';
 import { hsl } from './PerKey';
+import { InstallHint } from './InstallHint';
+import { micBlockedHelp } from './Permissions';
+import { setBusy } from '../core/pwa';
 
 const KEYS = keyPositions(S75PRO);
 const ROWS = S75PRO.rows.length;
@@ -87,6 +90,10 @@ export function LiveLight({ transport }: { transport: Transport }) {
   const start = async () => {
     setMsg('');
     await stopLive();
+    if (o.source === 'mic') {
+      const st = await navigator.permissions?.query({ name: 'microphone' as PermissionName }).catch(() => null);
+      if (st?.state === 'denied') { setMsg('Failed: ' + micBlockedHelp()); return; }
+    }
     let stream: MediaStream;
     try {
       if (o.source === 'mic') stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
@@ -94,7 +101,10 @@ export function LiveLight({ transport }: { transport: Transport }) {
         ? { video: true, audio: true } as DisplayMediaStreamOptions
         : { video: { frameRate: 15 }, audio: false });
     } catch (e) {
-      setMsg((e as Error).name === 'NotAllowedError' ? 'Failed: permission was not given.' : 'Failed: ' + (e as Error).message);
+      const denied = (e as Error).name === 'NotAllowedError';
+      setMsg(!denied ? 'Failed: ' + (e as Error).message
+        : o.source === 'mic' ? 'Failed: ' + micBlockedHelp()
+        : 'Stopped: sharing was cancelled. Start again and pick a screen, window or tab.');
       return;
     }
     if (o.source === 'tab' && !stream.getAudioTracks().length) {
@@ -130,11 +140,26 @@ export function LiveLight({ transport }: { transport: Transport }) {
         return musicFrame(optsRef.current, levels, overall);
       };
     } else {
-      video.muted = true; video.playsInline = true; video.srcObject = stream;
-      await video.play();
       const cv = Object.assign(document.createElement('canvas'), { width: GRID_W, height: GRID_H });
       const g = cv.getContext('2d', { willReadFrequently: true })!;
-      read = () => { g.drawImage(video, 0, 0, GRID_W, GRID_H); return screenFrame(optsRef.current, g.getImageData(0, 0, GRID_W, GRID_H).data); };
+      // Chrome can pause a hidden <video> when the page isn't visible; reading frames from the
+      // track itself keeps the colours coming while you're in another window or tab.
+      const Processor = (globalThis as { MediaStreamTrackProcessor?: new (o: { track: MediaStreamTrack }) => { readable: ReadableStream<VideoFrame> } }).MediaStreamTrackProcessor;
+      if (Processor) {
+        const reader = new Processor({ track: stream.getVideoTracks()[0] }).readable.getReader();
+        void (async () => {
+          for (;;) {
+            const { value, done } = await reader.read().catch(() => ({ value: undefined, done: true }));
+            if (done || !value) break;
+            g.drawImage(value, 0, 0, GRID_W, GRID_H);
+            value.close();
+          }
+        })();
+      } else {
+        video.muted = true; video.playsInline = true; video.srcObject = stream;
+        await video.play();
+      }
+      read = () => { if (!Processor) g.drawImage(video, 0, 0, GRID_W, GRID_H); return screenFrame(optsRef.current, g.getImageData(0, 0, GRID_W, GRID_H).data); };
     }
 
     // Stream frames until stopped. HID calls are awaited back to back (no timers), so the
@@ -162,12 +187,14 @@ export function LiveLight({ transport }: { transport: Transport }) {
       video.srcObject = null;
       await ctx?.close();
       stopRef.current = null;
+      setBusy('live', false);
       setRunning(false); setFps(0);
     };
     stopRef.current = stop;
     setLiveStopper(stop);
     stream.getTracks().forEach((t) => t.addEventListener('ended', () => { void stopLive(); setMsg('Sharing ended, so live lighting stopped.'); }));
     loop.then(() => { if (live) void stopLive(); });
+    setBusy('live', true);
     setRunning(true);
     setMsg(o.source === 'screen' ? 'Running. The keys follow your screen.' : 'Running. Play some music.');
   };
@@ -190,6 +217,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
       </header>
       <p class="muted small">Make the keys react to sound or follow the colours on your screen. Needs the USB cable.</p>
       {!usb && <p class="banner">Live lighting needs the USB cable. The receiver is too slow for it.</p>}
+      <InstallHint id="live">Live lighting runs only while this page stays open. As an installed app it gets its own window, so you can keep it beside a game without losing it among your tabs or closing it by accident.</InstallHint>
 
       <figure class="deck static" aria-hidden="true" style="--lb:1">
         <KeyboardView layout={S75PRO} varsFor={(d) => { const c = d.idx !== undefined ? colors[d.idx] : undefined; return `--kc:${c ? hexColor(c) : '#000'}`; }} />
@@ -231,7 +259,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
 
       <div class="row wrap">
         <span class="spacer" />
-        <Status msg={msg} fallback={running ? '' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
+        <Status msg={msg} fallback={running ? 'Closing or reloading this page stops it; the browser asks first.' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
         {running && <span class="muted small">{fps} frames/s</span>}
         {running
           ? <button class="primary big" onClick={stop}>Stop</button>
