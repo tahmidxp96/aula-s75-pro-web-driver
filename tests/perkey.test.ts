@@ -1,3 +1,4 @@
+import type { Transport } from '../src/transport/types';
 import { describe, expect, it } from 'vitest';
 import {
   donglePerKeyFrames, liveBlock, parseKeyColors, perKeyBlock, perKeyModePayload, usbLivePackets, usbPerKeyPackets, PER_KEY_MODE,
@@ -79,11 +80,43 @@ describe('live frames', () => {
     const t = new MockTransport('usb');
     const logged: unknown[] = [];
     t.onLog((e) => logged.push(e));
-    await sendLiveFrame(t, C, true);
+    expect(await sendLiveFrame(t, C, true)).toEqual({ accepted: true, reply: 1 });
     expect(logged).toEqual([]); // kept out of the traffic log
     const data = usbLivePackets(C)[1].bytes;
     expect((await t.request(data, { data: true, noReplyGapMs: 0 })).length).toBe(0); // no reply read
     await expect(sendLiveFrame(new MockTransport('dongle'), C)).rejects.toThrow(/USB/);
+  });
+  // A keyboard whose header replies come from a script, to test what the driver does on busy or refused.
+  const scripted = (replies: number[]) => {
+    const sent: Uint8Array[] = [];
+    const t = { kind: 'usb', name: 'test', mock: true, open: async () => {}, close: async () => {}, onLog: () => () => {},
+      request: async (b: Uint8Array, o: { data?: boolean } = {}) => {
+        sent.push(b);
+        if (o.data) return new Uint8Array(0);
+        const r = b.slice(); r[3] = b[1] === 0x20 ? replies.shift() ?? 1 : 1; return r;
+      } } as unknown as Transport;
+    return { t, sent };
+  };
+  it('sends the header again once when the keyboard is busy (ff), like the driver', async () => {
+    const { t, sent } = scripted([0xff, 0x01]);
+    expect(await sendLiveFrame(t, C)).toEqual({ accepted: true, reply: 1 });
+    expect(sent.filter((b) => b[1] === 0x20 && b[0] === 4).length).toBe(2);
+    expect(sent.length).toBe(11); // 2 headers, 8 data, 04 02
+  });
+  it('skips a refused frame without sending its colours', async () => {
+    const { t, sent } = scripted([0x00]);
+    expect(await sendLiveFrame(t, C)).toEqual({ accepted: false, reply: 0 });
+    expect(sent.length).toBe(1);
+    const busy = scripted([0xff, 0xff]);
+    expect(await sendLiveFrame(busy.t, C)).toEqual({ accepted: false, reply: 0xff });
+    expect(busy.sent.length).toBe(2); // only one retry
+  });
+  it('can put a frame in the traffic log', async () => {
+    const t = new MockTransport('usb');
+    const logged: unknown[] = [];
+    t.onLog((e) => logged.push(e));
+    await sendLiveFrame(t, C, true, true);
+    expect(logged.length).toBeGreaterThanOrEqual(10);
   });
   it('stop switch runs the registered stopper once', async () => {
     let n = 0;

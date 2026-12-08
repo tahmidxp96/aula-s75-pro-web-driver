@@ -15,10 +15,13 @@ import { InstallHint } from './InstallHint';
 import { micBlockedHelp } from './Permissions';
 import { setBusy } from '../core/pwa';
 import { setLiveOn } from '../core/lightOn';
+import { sleep } from '../util/hex';
 
 const KEYS = keyPositions(S75PRO);
 const ROWS = S75PRO.rows.length;
 const OPTS = 'kbwd.live';
+/** Stop after this long without one frame accepted (the keyboard unplugged, or it refuses live colours). */
+const GIVE_UP_MS = 3000;
 
 type Source = 'mic' | 'tab' | 'screen';
 type Style = 'bars' | 'pulse';
@@ -79,6 +82,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
   const [running, setRunning] = useState(false);
   const [colors, setColors] = useState<KeyColors>({});
   const [fps, setFps] = useState(0);
+  const [skipped, setSkipped] = useState(0);
   const [msg, setMsg] = useState('');
   const optsRef = useRef(o);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
@@ -120,6 +124,9 @@ export function LiveLight({ transport }: { transport: Transport }) {
     const video = document.createElement('video');
     if (music) {
       ctx = new AudioContext();
+      // Created after the permission prompt, so Chrome may start it paused, and a paused
+      // context reports silence. Resume it explicitly.
+      await ctx.resume().catch(() => {});
       const an = ctx.createAnalyser();
       an.fftSize = 2048; an.smoothingTimeConstant = 0.6;
       ctx.createMediaStreamSource(stream).connect(an);
@@ -165,17 +172,34 @@ export function LiveLight({ transport }: { transport: Transport }) {
 
     // Stream frames until stopped. HID calls are awaited back to back (no timers), so the
     // loop keeps running while the page is in the background, for example during a game.
-    let live = true, frames = 0, last = performance.now();
+    // Like AULA's driver, a frame the keyboard refuses is skipped; only a run of failures
+    // lasting GIVE_UP_MS stops it. The first frame goes to the traffic log for bug reports.
+    let live = true, frames = 0, sent = 0, last = performance.now(), failingSince = 0;
     const loop = (async () => {
       // `live` is cleared by stop(), from outside this loop.
       // oxlint-disable-next-line no-unmodified-loop-condition
       while (live) {
         const c = read();
-        try { await sendLiveFrame(transport, c, optsRef.current.fast); }
-        catch (e) { if (live) setMsg('Failed: ' + (e as Error).message + '. Live lighting stopped.'); break; }
+        let problem = '';
+        try {
+          const r = await sendLiveFrame(transport, c, optsRef.current.fast, sent === 0);
+          if (!r.accepted) problem = `the keyboard refused the colours (reply ${r.reply.toString(16).padStart(2, '0')})`;
+        } catch (e) { problem = (e as Error).message.replace(/\.$/, ''); }
+        sent++;
+        const now = performance.now();
+        if (problem) {
+          failingSince ||= now;
+          setSkipped((n) => n + 1);
+          if (now - failingSince >= GIVE_UP_MS) {
+            if (live) setMsg(`Failed: ${problem}. Live lighting stopped. The first frame is in the traffic log under Advanced.`);
+            break;
+          }
+          await sleep(50);
+          continue;
+        }
+        failingSince = 0;
         setColors(c);
         frames++;
-        const now = performance.now();
         if (now - last >= 1000) { setFps(Math.round((frames * 1000) / (now - last))); frames = 0; last = now; }
         await Promise.resolve();
       }
@@ -189,7 +213,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
       await ctx?.close();
       stopRef.current = null;
       setBusy('live', false); setLiveOn(false);
-      setRunning(false); setFps(0);
+      setRunning(false); setFps(0); setSkipped(0);
     };
     stopRef.current = stop;
     setLiveStopper(stop);
@@ -261,7 +285,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
       <div class="row wrap apply-bar">
         <span class="spacer" />
         <Status msg={msg} fallback={running ? 'Closing or reloading this page stops it; the browser asks first.' : !usb ? 'Start needs the USB cable.' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
-        {running && <span class="muted small">{fps} frames/s</span>}
+        {running && <span class="muted small">{fps} frames/s{skipped > 0 && `, ${skipped} skipped`}</span>}
         {running
           ? <button class="primary big" onClick={stop}>Stop</button>
           : <button class="primary big" onClick={start} disabled={!usb}>Start</button>}
