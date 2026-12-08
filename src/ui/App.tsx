@@ -34,7 +34,7 @@ import { askToRelease, claimKeyboard, onReleaseRequest, releaseKeyboard } from '
 import { Permissions } from './Permissions';
 import { SupportButton } from './Support';
 
-// The Screen page carries the GIF pipeline and 78 animations; load it only when opened.
+// The Screen page carries the GIF pipeline and 116 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
 import { getAutoClock, syncClock } from '../core/clock';
 
@@ -387,7 +387,7 @@ export function App() {
         <p class="foot feedback">Something confusing, missing or broken on the {cur.label} page?{' '}
           <a href={`${REPO}/issues/new?title=${encodeURIComponent(`${cur.label}: `)}`} target="_blank" rel="noopener noreferrer">Tell us on GitHub</a>.</p>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search, links you paste, and SupportKori's support panel, which loads in the background so it opens instantly.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA, S75 Pro and the computer logos in the screen library are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA, S75 Pro and the brand and tool logos in the screen library are trademarks of their owners; no affiliation is implied. provided as is, with no warranty.</p>
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then

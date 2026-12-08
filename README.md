@@ -40,7 +40,7 @@ No keyboard nearby? Click **Try a demo** to look around with a pretend one.
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |
-| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 78 original animations made for the small screen (game HUDs and arcade screens, code and tech, AI, movie and retro homages, computer logos, pixel art, symbols, calm scenes, psychedelic loops and abstract pieces on black), plus your name in three styles, GIPHY search, and loading from a link. |
+| Screen | Put any GIF or picture on the 135×240 display (USB only). Includes a frame-by-frame editor with brush, eraser, text and pictures, and 116 original animations made for the small screen (game HUDs and arcade screens, animated tech brand and programming tool logos, AI, scenes inspired by animated films, pixel art, symbols, calm scenes, psychedelic loops and abstract pieces on black), plus your name in three styles, GIPHY search, and loading from a link. |
 | Factory animation | Puts AULA's original boot animation back on the screen in one click. |
 | Guide | Every Fn shortcut from the manual on a clickable keyboard, for the Windows, macOS, iOS and Android modes, plus pairing steps. Works without a keyboard. |
 | Diagnostics | Switch tester for dead keys and chatter, rollover test, and polling rate compared with the spec. Works with any keyboard. |
@@ -214,7 +214,7 @@ The project's source code is released under the [MIT license](LICENSE). How much
 
 ## Disclaimer
 
-**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with. Apple, Mac, Windows and Linux logos in the screen library are trademarks of their owners, offered so you can show which computer the keyboard is paired with. The project isn't affiliated with any of them.
+**Unofficial project.** AULA S75 Pro Web Driver is not made, endorsed or supported by AULA. AULA, S75 Pro and related names and logos are trademarks of their owners and are used here only to say which keyboard the app works with. The brand, operating system and programming tool logos in the screen library are trademarks of their owners. They're simplified drawings, offered so you can show the computer and tools you use, and the project isn't affiliated with or endorsed by any of them. The film scenes are original drawings with no characters, titles or logos.
 
 **Factory animation.** `public/factory/aula-s75pro-0.gif` is AULA's copyrighted work, taken unmodified from AULA's own Windows driver. It is not covered by this project's MIT license and no rights to it are granted. It is included only so owners of the keyboard can put back the animation their keyboard shipped with. If you are AULA or act for AULA and want it removed, [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new) and it will be taken down promptly; the app keeps working without it.
 
