@@ -45,7 +45,7 @@ export function Console({ transport }: { transport: Transport }) {
           ? 'Wired: 64-byte feature report, zero-padded. Reply is read ~35 ms later.'
           : 'Receiver: 32-byte frame [cmd, len, seq, data×28, checksum].'}
       </p>
-      <textarea rows={2} value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} spellcheck={false} />
+      <textarea rows={2} aria-label="Bytes to send, in hex" value={text} onInput={(e) => setText((e.target as HTMLTextAreaElement).value)} spellcheck={false} />
       <p class="small"><span class="muted">{preview}</span>
         {bytes && transport.kind === 'dongle' && autoSum && <> · checksum <code>{toHex(bytes.subarray(31))}</code></>}
       </p>

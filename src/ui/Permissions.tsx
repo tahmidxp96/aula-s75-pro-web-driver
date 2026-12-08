@@ -10,11 +10,11 @@ type State = PermissionState | 'unsupported';
 function usePermission(name: 'microphone' | 'notifications'): State {
   const [s, setS] = useState<State>('prompt');
   useEffect(() => {
-    let st: PermissionStatus | null = null;
+    let st: PermissionStatus | null = null, alive = true;
     const on = () => st && setS(st.state);
-    navigator.permissions?.query({ name: name as PermissionName }).then((x) => { st = x; on(); x.addEventListener('change', on); })
-      .catch(() => setS('unsupported'));
-    return () => st?.removeEventListener('change', on);
+    navigator.permissions?.query({ name: name as PermissionName }).then((x) => { if (!alive) return; st = x; on(); x.addEventListener('change', on); })
+      .catch(() => alive && setS('unsupported'));
+    return () => { alive = false; st?.removeEventListener('change', on); };
   }, [name]);
   return s;
 }

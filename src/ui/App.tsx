@@ -44,16 +44,16 @@ import { getAutoClock, syncClock } from '../core/clock';
 const TABS = [
   { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, your own colour for every key, and lighting that follows music or your screen.',
     steps: ['Choose what lights the keys: a built-in effect, your own colour per key, or music and screen.', 'Set it up. The keyboard picture shows roughly how it will look.', 'Click Apply to keyboard (or Start for music and screen). Nothing changes on the keyboard until you do.'] },
+  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: false, sub: 'Put a GIF or picture on the 135 × 240 screen.',
+    steps: ['Choose what to show: a built-in animation, your own file, GIPHY, a link, a drawing or the factory animation.', 'Check the preview. For your own pictures, pick Fill, Whole or Stretch.', 'Connect the USB cable and click Upload.'] },
   { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Change what any key does, on the normal layer and while holding Fn.',
     steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
   { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record a key sequence once, then run it from any key.',
     steps: ['Click + New macro, then Record, and type the sequence.', 'Adjust the timing in the delay boxes, or add a pause after any key with +⏱.', 'Write the macros over the USB cable, then bind each one to a key in Keymap.'] },
-  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
-    steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
-  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: false, sub: 'Put a GIF or picture on the 135 × 240 screen.',
-    steps: ['Choose what to show: a built-in animation, your own file, GIPHY, a link, a drawing or the factory animation.', 'Check the preview. For your own pictures, pick Fill, Whole or Stretch.', 'Connect the USB cable and click Upload.'] },
   { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
+  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
+    steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
   { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',
     steps: ['Press every key. Each one turns green once it registers.', 'Roll your fingers across many keys at once to estimate the polling rate.', 'A red outline means a key fired twice; that switch may be dirty or worn.'] },
   { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help, permissions and the installed app, with developer tools at the bottom.',
@@ -170,9 +170,12 @@ export function App() {
     } catch (e) {
       if ((e as DOMException).name !== 'NotFoundError') info(`Connect failed: ${(e as Error).message}`, 'error');
       throw e;
-    }
+    } finally { wantBoot.current = false; } // a cancelled picker mustn't make a later auto-reconnect play it
   });
-  const mock = (k: TransportKind) => guard(async () => { wantBoot.current = true; const t = new MockTransport(k); await attach(t, t.name); });
+  const mock = (k: TransportKind) => guard(async () => {
+    wantBoot.current = true;
+    try { const t = new MockTransport(k); await attach(t, t.name); } finally { wantBoot.current = false; }
+  });
   const disconnect = guard(async () => { await conn?.transport.close(); setConn(null); releaseKeyboard(); info('Disconnected'); });
   // Another window asked for the keyboard ("Use it here" there): let go of it.
   useEffect(() => onReleaseRequest(async () => {
@@ -256,7 +259,8 @@ export function App() {
   };
   // Keep the selected tab visible in the scrolling bottom tab bar.
   useEffect(() => { tabRefs.current[tab]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [tab]);
-  const showCard = cur.needsKeyboard && (!conn || booting);
+  const powering = booting && !!conn; // not if it was unplugged during the sweep
+  const showCard = cur.needsKeyboard && (!conn || powering);
   // The lighting last applied, for the glow under the selected tab and the power-on sweep.
   const light = keyLight();
   const navGlow = light && !light.off ? `--kbd-glow:${light.rainbow ? '#8a7dff' : light.color}` : undefined;
@@ -273,7 +277,7 @@ export function App() {
         <nav role="tablist" aria-label="Sections" aria-orientation="vertical" onKeyDown={onTabKey}>
           {TABS.map((t, i) => (
             <Fragment key={t.id}>
-              {i === 5 && <div class="sep" role="presentation" />}
+              {t.id === 'settings' && <div class="sep" role="presentation" />}
               <button id={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls="panel"
                 tabIndex={tab === t.id ? 0 : -1} ref={(el) => { tabRefs.current[t.id] = el; }}
                 onClick={() => setTab(t.id)} class={`el${t.needsKeyboard && !conn ? ' dim' : ''}${IN_MORE.includes(t.id) ? ' in-more' : ''}`}>
@@ -336,12 +340,12 @@ export function App() {
           </div>
           <PageTips steps={cur.steps} />
           {showCard ? (
-            <section class={booting ? 'card empty booting' : 'card empty'}>
-              <Board3D class={booting ? `power${light?.rainbow ? ' rainbow' : ''}` : 'standby'} style={`--lc:${light && !light.off ? light.color : '#fff'}`}
+            <section class={powering ? 'card empty booting' : 'card empty'}>
+              <Board3D class={powering ? `power${light?.rainbow ? ' rainbow' : ''}` : 'standby'} style={`--lc:${light && !light.off ? light.color : '#fff'}`}
                 vars={(_d, x, y) => `--d:${Math.hypot(x, y * 0.45).toFixed(3)}`} />
-              <h3>{booting ? 'Connected' : 'Connect your keyboard'}</h3>
-              <p class="muted">{booting ? `${conn?.label}. Opening ${cur.label}…` : 'Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can\'t change settings over it.'}</p>
-              <div class="row wrap" style={`justify-content:center${booting ? ';visibility:hidden' : ''}`} inert={booting}>
+              <h3>{powering ? 'Connected' : 'Connect your keyboard'}</h3>
+              <p class="muted">{powering ? `${conn?.label}. Opening ${cur.label}…` : 'Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can\'t change settings over it.'}</p>
+              <div class="row wrap" style={`justify-content:center${powering ? ';visibility:hidden' : ''}`} inert={powering}>
                 <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
                 <Tip label="About connecting">Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
                 <button onClick={mock('usb')}>Try a demo (no keyboard)</button>

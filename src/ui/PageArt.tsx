@@ -76,7 +76,6 @@ export function PageArt({ tab }: { tab: string }) {
   );
 }
 
-export const hasPageArt = (tab: string) => tab in ARTS;
 
 const SHOW_MS = 5000;
 

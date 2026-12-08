@@ -576,6 +576,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   .card { padding: 18px 14px; }
   .el-big { width: 54px; height: 54px; font-size: 22px; }
   .apply-bar { bottom: calc(82px + env(safe-area-inset-bottom)); margin: 14px -6px -6px; }
+  .apply-bar:not(.screen-bar) { flex-wrap: wrap; row-gap: 8px; }
   /* Bottom bar: the main tabs plus More, so nothing hides off the side. */
   .side { overflow: visible; justify-content: center; gap: 5px; }
   .el.in-more { display: none; }
@@ -639,7 +640,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .dev-body { display: grid; gap: 16px; margin-top: 16px; }
 
 /* Screen page: one workspace. Preview on the left (stays in view), sources on the right. */
-.screen-card { display: grid; gap: 14px; }
+.screen-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .screen-tabs { align-items: center; gap: 10px; }
 .screen-work { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
 .screen-side { display: grid; gap: 12px; justify-items: center; position: sticky; top: 76px; width: 270px; }
@@ -784,7 +785,9 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .deck.rainbow::before { background: linear-gradient(90deg, hsl(0 95% 60%), hsl(70 95% 55%), hsl(160 95% 50%), hsl(230 95% 62%), hsl(310 95% 60%)); }
 /* Music and screen: the average colour of the keys, and nothing until it starts. */
 .deck.live::before { background: var(--aura, transparent); }
-.deck.off::before { opacity: 0; }
+.deck.off::before, .deck.perkey::before { opacity: 0; }
+/* Outside the sticky Lighting preview the card is the backdrop, so keep the aura above it. */
+.card:has(> .deck.live) { isolation: isolate; }
 .deck.breath::before { animation: aura-breath var(--dur) ease-in-out infinite; }
 .deck:is(.wave, .radial, .sparkle, .react)::before { animation: aura-pulse calc(var(--dur) * 1.5) ease-in-out infinite; }
 /* Spectrum: the aura turns through the hues. */
