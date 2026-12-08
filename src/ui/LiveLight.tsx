@@ -292,7 +292,6 @@ export function LiveLight({ transport }: { transport: Transport }) {
       <header class="row">
         <h2>Music and screen lighting</h2>
         <Tip label="About live lighting">The page works out a colour for every key many times a second and streams it to the keyboard, the same way AULA's Windows app does its music mode. Nothing is saved on the keyboard, and it only runs while this page is open.</Tip>
-        <span class="badge" title="Command read from AULA's driver; not yet confirmed on a real keyboard">experimental</span>
       </header>
       <p class="muted small">Make the keys react to sound or follow the colours on your screen. Needs the USB cable.</p>
       {!usb && <p class="banner">Live lighting needs the USB cable. The receiver is too slow for it.</p>}
