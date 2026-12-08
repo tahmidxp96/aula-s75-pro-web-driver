@@ -1,4 +1,6 @@
+import { useEffect, useRef } from 'preact/hooks';
 import type { KeyDef } from '../devices/layouts/types';
+import { SCREEN_H, SCREEN_W } from '../protocol/s75pro/screen';
 import { Board3D, SCREEN_FOCUS, type Focus } from './Board3D';
 
 // Each page header shows the part of the keyboard that page is about, cropped and faded
@@ -15,6 +17,8 @@ interface Art {
   class?: string;
   style?: string;
   idle?: boolean;
+  /** Plays the built-in animations on the keyboard's screen. */
+  gifs?: boolean;
   vars?: (d: KeyDef, x: number, y: number) => string;
   keyClass?: (d: KeyDef, x: number, y: number) => string;
 }
@@ -28,8 +32,8 @@ const ARTS: Record<string, Art> = {
     vars: (d) => { const i = TAP.indexOf(d.code ?? ''); return i < 0 ? '' : `--seq:${i}`; },
     keyClass: (d) => (TAP.includes(d.code ?? '') ? 'press' : ''),
   },
-  // The screen corner showing the clock, with light sliding across the glass.
-  screen: { focus: { ...SCREEN_FOCUS, x: SCREEN_FOCUS.x - 0.8, span: 5.5 }, class: 'glare', style: '--lc:#fff;--lb:.3' },
+  // The screen corner playing the built-in animations, a random one every few seconds.
+  screen: { focus: { ...SCREEN_FOCUS, x: SCREEN_FOCUS.x - 0.8, span: 5.5 }, class: 'glare', style: '--lc:#fff;--lb:.3', gifs: true },
   // The F row lit, each key flashing in turn as if being remapped.
   keymap: {
     focus: { x: 7.5, y: 1.4, span: 8 }, style: '--cycle:7.2s;--step:.55s',
@@ -66,9 +70,58 @@ export function PageArt({ tab }: { tab: string }) {
   if (!a) return null;
   return (
     <div class="page-art">
-      <Board3D focus={a.focus} class={a.class} style={a.style} idle={a.idle} vars={a.vars} keyClass={a.keyClass} />
+      <Board3D focus={a.focus} class={a.class} style={a.style} idle={a.idle} vars={a.vars} keyClass={a.keyClass}
+        screen={a.gifs ? <ShuffledGifs /> : undefined} />
     </div>
   );
 }
 
 export const hasPageArt = (tab: string) => tab in ARTS;
+
+const SHOW_MS = 5000;
+
+/**
+ * The built-in screen animations, a random one every few seconds. The library loads on
+ * demand (it is shared with the Screen page), frames are drawn at each animation's own
+ * speed, and drawing stops while the header is off screen. With reduced motion it shows
+ * one still frame.
+ */
+function ShuffledGifs() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = ref.current, g = c?.getContext('2d');
+    if (!c || !g) return;
+    let raf = 0, timer = 0, alive = true, last = -1;
+    let io: IntersectionObserver | undefined;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    import('../media/samples').then(({ SAMPLES }) => {
+      if (!alive) return;
+      const pool = SAMPLES.filter((x) => x.group !== 'name');
+      let s = pool[Math.floor(Math.random() * pool.length)], t0 = performance.now();
+      const draw = (frame: number) => { g.clearRect(0, 0, SCREEN_W, SCREEN_H); s.draw(g, frame / s.frames); };
+      if (still) { draw(Math.floor(s.frames * .35)); return; }
+      const loop = (now: number) => {
+        const f = Math.floor((now - t0) / s.delayMs) % s.frames;
+        if (f !== last) { last = f; draw(f); }
+        raf = requestAnimationFrame(loop);
+      };
+      const pick = () => {
+        // Fade out, swap to a different animation, fade back in.
+        c.style.opacity = '0';
+        timer = window.setTimeout(() => {
+          let n = s;
+          while (pool.length > 1 && n === s) n = pool[Math.floor(Math.random() * pool.length)];
+          s = n; t0 = performance.now(); last = -1;
+          c.style.opacity = '1';
+          timer = window.setTimeout(pick, SHOW_MS);
+        }, 300);
+      };
+      const start = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); clearTimeout(timer); timer = window.setTimeout(pick, SHOW_MS); };
+      const stop = () => { cancelAnimationFrame(raf); clearTimeout(timer); c.style.opacity = '1'; };
+      io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()));
+      io.observe(c);
+    });
+    return () => { alive = false; cancelAnimationFrame(raf); clearTimeout(timer); io?.disconnect(); };
+  }, []);
+  return <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} />;
+}
