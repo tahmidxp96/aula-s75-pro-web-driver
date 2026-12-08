@@ -9,6 +9,7 @@
   <a href="https://github.com/tahmidxp96/aula-s75-pro-web-driver/actions/workflows/deploy.yml"><img alt="Deploy status" src="https://github.com/tahmidxp96/aula-s75-pro-web-driver/actions/workflows/deploy.yml/badge.svg"></a>
   <img alt="Works in Chrome, Edge and Opera" src="https://img.shields.io/badge/browser-Chrome%20%7C%20Edge%20%7C%20Opera-1a1a1a">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1a1a1a"></a>
+  <a href="https://www.supportkori.com/tahmidxp96"><img alt="Support tahmidxp96" src="https://img.shields.io/badge/support-tahmidxp96-FFDD00?logo=buymeacoffee&logoColor=000&labelColor=1a1a1a"></a>
 </p>
 
 <p align="center">
@@ -121,6 +122,7 @@ When you report a bug, include the version from **Advanced → About this build*
 ## Privacy and safety
 
 - The app is static files on GitHub Pages with a strict content security policy: no trackers, no analytics, no third-party scripts.
+- The **support** button in the header opens SupportKori's page in a panel. It loads only when you open it, and it runs in a separate frame that can't reach the app or your keyboard.
 - Your settings, GIPHY key and saved layouts stay in your browser's local storage.
 - Every packet the app sends passes an allowlist of known commands. Anything unknown, including all firmware commands, is refused unless you turn on raw mode in the console on the **Advanced** tab.
 
@@ -189,6 +191,12 @@ innoextract -I app/gif AULA_S75_Pro_Driver.exe
 
 The live site includes it at `public/factory/aula-s75pro-0.gif`. A copy of the app without the file asks for `0.gif` once and keeps it in the browser. The animation is AULA's work, included only so owners can restore their keyboard, and AULA can ask for it to be removed.
 </details>
+
+## Support the project
+
+If this saved you from installing the vendor app, you can support the work on [SupportKori](https://www.supportkori.com/tahmidxp96). The site has the same option under **support** in the header.
+
+<a href="https://www.supportkori.com/tahmidxp96"><img alt="Support tahmidxp96 on SupportKori" src="https://img.shields.io/badge/support%20tahmidxp96-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000"></a>
 
 ## Contributing
 

@@ -4,12 +4,14 @@ import preact from '@preact/preset-vite';
 import pkg from './package.json' with { type: 'json' };
 
 // Production-only Content Security Policy. No third-party scripts. The only network
-// use is opt-in: GIPHY search, and loading an image from a link the user pastes.
+// use is opt-in: GIPHY search, loading an image from a link the user pastes, and the
+// SupportKori panel (a cross-origin iframe, loaded when opened). frame-src allows any
+// https page because the payment gateway takes over that iframe during a payment.
 // Inline styles are needed for CSS custom properties.
 const CSP = [
   "default-src 'self'", "script-src 'self'", "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'", "img-src 'self' blob: data: https://*.giphy.com",
-  "connect-src 'self' https:", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
+  "connect-src 'self' https:", "frame-src https:", "manifest-src 'self'", "object-src 'none'", "base-uri 'self'", "form-action 'none'",
 ].join('; ');
 const csp = (): Plugin => ({
   name: 'csp', apply: 'build',

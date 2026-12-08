@@ -20,5 +20,5 @@ Examples worth reporting:
 ## What's in place
 
 - Every packet passes an allowlist of known commands ([`safety.ts`](src/protocol/s75pro/safety.ts)). Firmware commands are never on it. The console's raw mode skips the allowlist only after the user types "raw".
-- The site is static files on GitHub Pages with a strict content security policy and no third-party scripts, trackers or analytics.
+- The site is static files on GitHub Pages with a strict content security policy and no third-party scripts, trackers or analytics. The support panel is SupportKori's page in a cross-origin iframe, loaded only when opened; it can't reach the page or WebHID.
 - The GIPHY API key, if you add one, is stored as plain text in your browser's local storage and sent only to GIPHY.

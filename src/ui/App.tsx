@@ -32,6 +32,7 @@ import { lazyPage } from './lazy';
 import { onPwaChange, tabFromUrl, takeWantedTab } from '../core/pwa';
 import { askToRelease, claimKeyboard, onReleaseRequest, releaseKeyboard } from '../core/single';
 import { Permissions } from './Permissions';
+import { SupportButton } from './Support';
 
 // The Screen page carries the GIF pipeline and 64 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
@@ -292,13 +293,14 @@ export function App() {
       </aside>
 
       <header class="bar">
-        <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>s75 pro driver</span>
+        <span class="bar-brand" aria-hidden="true"><span class="logo"><Icon name="keyboard" size={16} /></span>s75 pro<span class="bb-long"> driver</span></span>
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
         {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
         <TipsToggle />
         <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
           <Icon name="github" size={18} /><span class="long">github</span></a>
+        <SupportButton />
         <ThemeToggle />
         {conn
           ? <button onClick={disconnect}>Disconnect</button>
@@ -383,7 +385,7 @@ export function App() {
         </a>
         <p class="foot feedback">Something confusing, missing or broken on the {cur.label} page?{' '}
           <a href={`${REPO}/issues/new?title=${encodeURIComponent(`${cur.label}: `)}`} target="_blank" rel="noopener noreferrer">Tell us on GitHub</a>.</p>
-        <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
+        <p class="foot">everything runs in your browser. the page goes online only for GIPHY search, links you paste, and the support panel when you open it.<br />
           open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
@@ -405,7 +407,7 @@ function InstallCard({ state, onInstall }: { state: 'installed' | 'ready' | 'una
       <header class="row"><h2>Install as an app</h2><span class="spacer" />
         {state === 'ready' && <button class="primary" onClick={onInstall}><Icon name="download" size={16} /> Install app</button>}</header>
       {state === 'installed'
-        ? <p class="muted small">You're using the installed app. It opens in its own window and works offline, except GIPHY search and links you paste.</p>
+        ? <p class="muted small">You're using the installed app. It opens in its own window and works offline, except GIPHY search, links you paste and the support panel.</p>
         : <p class="muted small">Installing adds AULA S75 Pro Web Driver to your dock, taskbar or app list, opens it in its own window and lets it start without a connection.
           {state === 'ready' ? ' Click Install app.' : ' In Chrome or Edge, click the install icon at the right end of the address bar, or look for Install in the browser menu.'}
           {' '}When a new version is out, a Reload button appears. Nothing changes until you click it.</p>}
