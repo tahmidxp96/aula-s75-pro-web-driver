@@ -14,7 +14,7 @@ import { ScreenEditor } from './ScreenEditor';
 import { InstallHint } from './InstallHint';
 import { onPwaChange, setBusy, takePendingImage } from '../core/pwa';
 import { getOS } from '../core/platform';
-import { Board3D, ViewSwitch, useBoardView } from './Board3D';
+import { Board3D, SCREEN_FOCUS, ViewSwitch, useBoardView } from './Board3D';
 
 // Works without a keyboard too (prepare, edit, download); uploading needs one over USB.
 interface Props { transport?: Transport; screen?: HIDDevice; onGrant: () => void; onConnect: () => void }
@@ -195,7 +195,7 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
             <label class="preview drop" onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer?.files[0]; if (f) { setSrc('file'); pickFile(f); } }}>
               <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} aria-label="Screen preview" hidden={on3d} />
-              {on3d && <Board3D focus="screen" screen={<canvas ref={mini} width={SCREEN_W} height={SCREEN_H} />} />}
+              {on3d && <Board3D focus={SCREEN_FOCUS} class="framed" screen={<canvas ref={mini} width={SCREEN_W} height={SCREEN_H} />} />}
               {!result && <span class="muted small">Pick something on the right,<br />or drop a picture here</span>}
               {working && <span class="working small">{working}</span>}
               {fileInput}

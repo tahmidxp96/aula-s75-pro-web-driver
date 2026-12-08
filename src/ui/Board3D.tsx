@@ -77,9 +77,15 @@ interface Props {
   idle?: boolean;
   /** What the screen shows; the time when left out. */
   screen?: ComponentChildren;
-  /** 'screen' zooms in on the screen corner, for the Screen page. */
-  focus?: 'screen';
+  /** Zoom in on one spot: x/y in key units from the top-left key, span = key units across the view. */
+  focus?: Focus;
+  /** Extra classes per key, for page-specific touches (a key mid-press). */
+  keyClass?: (d: KeyDef, x: number, y: number) => string;
 }
+
+export interface Focus { x: number; y: number; span: number }
+/** The screen corner, for the Screen page. */
+export const SCREEN_FOCUS: Focus = { x: SCREEN_AREA.x + SCREEN_AREA.w / 2, y: SCREEN_AREA.row + SCREEN_AREA.rows / 2, span: 3 };
 
 /**
  * The S75 Pro drawn in 3D with CSS only: a tilted case, keycaps floating over their
@@ -87,7 +93,7 @@ interface Props {
  * Decorative, so hidden from screen readers. Animations run only while the board is on
  * screen, and neither they nor the pointer tilt run when reduced motion is on.
  */
-export function Board3D({ class: cls = '', style, vars, idle, screen, focus }: Props) {
+export function Board3D({ class: cls = '', style, vars, idle, screen, focus, keyClass }: Props) {
   const os = useOS();
   const wrap = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -112,9 +118,10 @@ export function Board3D({ class: cls = '', style, vars, idle, screen, focus }: P
   }, []);
 
   const s = SCREEN_AREA;
-  const classes = ['b3d', idle && 'idle', focus && `focus-${focus}`, cls].filter(Boolean).join(' ');
+  const classes = ['b3d', idle && 'idle', focus && 'focus', cls].filter(Boolean).join(' ');
+  const fstyle = focus ? `--cx:${focus.x};--cy:${focus.y};--span:${focus.span}` : '';
   return (
-    <div class={classes} style={style} ref={wrap} aria-hidden="true">
+    <div class={classes} style={[fstyle, style].filter(Boolean).join(';')} ref={wrap} aria-hidden="true">
       <div class="b3d-stage" ref={stage}>
         <div class="b3d-shadow" />
         <div class="b3d-glow" />
@@ -127,7 +134,8 @@ export function Board3D({ class: cls = '', style, vars, idle, screen, focus }: P
             const pos = `--x:${cx.toFixed(3)};left:calc(var(--u)*(var(--pad) + ${x}));top:calc(var(--u)*(var(--pad) + ${row}));width:calc(var(--u)*${w})`
               + (vars ? ';' + vars(d, cx, cy) : '');
             if (d.round) return <div key={`${row}-${x}`} class="b3d-knob" style={pos}><i /></div>;
-            return <div key={`${row}-${x}`} class="b3d-k" style={pos}><span class="b3d-cap">{keycapLabel(d.code, d.label, os)}</span></div>;
+            const extra = keyClass?.(d, cx, cy);
+            return <div key={`${row}-${x}`} class={extra ? `b3d-k ${extra}` : 'b3d-k'} style={pos}><span class="b3d-cap">{keycapLabel(d.code, d.label, os)}</span></div>;
           })}
           <div class="b3d-screen" style={`left:calc(var(--u)*(var(--pad) + ${s.x}));top:calc(var(--u)*(var(--pad) + ${s.row}));width:calc(var(--u)*${s.w});height:calc(var(--u)*${s.rows})`}>
             <div class={screen ? 'b3d-lcd custom' : 'b3d-lcd'}>{screen ?? <Clock />}</div>

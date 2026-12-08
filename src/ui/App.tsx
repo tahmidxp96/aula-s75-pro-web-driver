@@ -15,6 +15,8 @@ import { Actions } from './Actions';
 import { Console } from './Console';
 import { DeviceInfo } from './DeviceInfo';
 import { Board3D } from './Board3D';
+import { PageArt } from './PageArt';
+import { keyLight } from './keyLight';
 import { Log } from './Log';
 import { LightingPage } from './LightingPage';
 import { onDraftsChange, unsentTabs } from '../core/drafts';
@@ -98,6 +100,10 @@ export function App() {
   const setDevOpen = (o: boolean) => { setDevOpenState(o); try { sessionStorage.setItem('kbwd.devOpen', o ? '1' : ''); } catch {} };
   const connRef = useRef(conn);
   connRef.current = conn;
+  // After you connect from the Connect card, the card stays a moment while the board lights up.
+  const [booting, setBooting] = useState(false);
+  const wantBoot = useRef(false);
+  useEffect(() => { if (!booting) return; const t = setTimeout(() => setBooting(false), 1600); return () => clearTimeout(t); }, [booting]);
 
   // Expose upload to the headless API while a USB keyboard with screen access is connected.
   useEffect(() => {
@@ -118,6 +124,8 @@ export function App() {
     transport.onLog(push);
     await transport.open();
     setConn({ transport, device, label, screen });
+    if (wantBoot.current && !matchMedia('(prefers-reduced-motion: reduce)').matches) setBooting(true);
+    wantBoot.current = false;
     info(`Connected: ${label}`);
     if (getAutoClock()) {
       syncClock(transport, new Date(), true)
@@ -153,6 +161,7 @@ export function App() {
     (d.opened ? ' (open)' : '');
 
   const connect = guard(async () => {
+    wantBoot.current = true;
     try {
       const { conn: c, devices } = await requestKeyboard();
       if (!devices.length) return; // picker cancelled
@@ -163,7 +172,7 @@ export function App() {
       throw e;
     }
   });
-  const mock = (k: TransportKind) => guard(async () => { const t = new MockTransport(k); await attach(t, t.name); });
+  const mock = (k: TransportKind) => guard(async () => { wantBoot.current = true; const t = new MockTransport(k); await attach(t, t.name); });
   const disconnect = guard(async () => { await conn?.transport.close(); setConn(null); releaseKeyboard(); info('Disconnected'); });
   // Another window asked for the keyboard ("Use it here" there): let go of it.
   useEffect(() => onReleaseRequest(async () => {
@@ -247,11 +256,15 @@ export function App() {
   };
   // Keep the selected tab visible in the scrolling bottom tab bar.
   useEffect(() => { tabRefs.current[tab]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }, [tab]);
+  const showCard = cur.needsKeyboard && (!conn || booting);
+  // The lighting last applied, for the glow under the selected tab and the power-on sweep.
+  const light = keyLight();
+  const navGlow = light && !light.off ? `--kbd-glow:${light.rainbow ? '#8a7dff' : light.color}` : undefined;
   const osName = getOS() === 'mac' ? 'macOS' : getOS() === 'linux' ? 'Linux' : 'Windows';
 
   return (
     <div class="app">
-      <aside class="side" aria-label="Sections">
+      <aside class="side" aria-label="Sections" style={navGlow}>
         <div class="brand">
           <span class="logo" aria-hidden="true"><Icon name="keyboard" size={20} /></span>
           <h1>aula<br />s75 pro<br />driver</h1>
@@ -317,16 +330,18 @@ export function App() {
 
         <div class="panel" key={tab} id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} data-tab={tab}>
           <div class="page-head">
+            {!showCard && <PageArt tab={tab} />}
             <span class="el-big" aria-hidden="true"><span class="el-n">{TABS.indexOf(cur) + 1}</span>{cur.sym}</span>
             <div><h2 class="page-title">{cur.label}</h2><p class="muted">{cur.sub}</p></div>
           </div>
           <PageTips steps={cur.steps} />
-          {cur.needsKeyboard && !conn ? (
-            <section class="card empty">
-              <Board3D idle />
-              <h3>Connect your keyboard</h3>
-              <p class="muted">Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can't change settings over it.</p>
-              <div class="row wrap" style="justify-content:center">
+          {showCard ? (
+            <section class={booting ? 'card empty booting' : 'card empty'}>
+              <Board3D class={booting ? `power${light?.rainbow ? ' rainbow' : ''}` : 'standby'} style={`--lc:${light && !light.off ? light.color : '#fff'}`}
+                vars={(_d, x, y) => `--d:${Math.hypot(x, y * 0.45).toFixed(3)}`} />
+              <h3>{booting ? 'Connected' : 'Connect your keyboard'}</h3>
+              <p class="muted">{booting ? `${conn?.label}. Opening ${cur.label}…` : 'Plug in the USB cable or the 2.4 GHz receiver, then choose Connect Keyboard. Bluetooth works for typing, but a browser can\'t change settings over it.'}</p>
+              <div class="row wrap" style={`justify-content:center${booting ? ';visibility:hidden' : ''}`} inert={booting}>
                 <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
                 <Tip label="About connecting">Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
                 <button onClick={mock('usb')}>Try a demo (no keyboard)</button>
