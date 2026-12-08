@@ -145,7 +145,7 @@ describe('layout positions', () => {
 });
 
 describe('live lighting maths', () => {
-  const o = { source: 'mic' as const, style: 'bars' as const, scheme: 'single' as const, color: '#ff0000', sensitivity: 5, level: 100, background: false, boost: false, fast: false };
+  const o = { source: 'mic' as const, style: 'bars' as const, scheme: 'single' as const, color: '#ff0000', sensitivity: 5, level: 100, background: false, boost: false, fast: false, micId: '' };
   it('bars light the bottom rows first', () => {
     const f = musicFrame(o, new Array(16).fill(0.2), 0);
     const keys = keyPositions(S75PRO);

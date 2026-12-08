@@ -26,8 +26,51 @@ const GIVE_UP_MS = 3000;
 type Source = 'mic' | 'tab' | 'screen';
 type Style = 'bars' | 'pulse';
 type Scheme = 'gyr' | 'rainbow' | 'single';
-interface Opts { source: Source; style: Style; scheme: Scheme; color: string; sensitivity: number; level: number; background: boolean; boost: boolean; fast: boolean }
-const DEFAULTS: Opts = { source: 'mic', style: 'bars', scheme: 'gyr', color: '#00c8ff', sensitivity: 5, level: 100, background: true, boost: true, fast: false };
+interface Opts { source: Source; style: Style; scheme: Scheme; color: string; sensitivity: number; level: number; background: boolean; boost: boolean; fast: boolean;
+  /** chosen microphone's deviceId; '' is the system default */ micId: string }
+const DEFAULTS: Opts = { source: 'mic', style: 'bars', scheme: 'gyr', color: '#00c8ff', sensitivity: 5, level: 100, background: true, boost: true, fast: false, micId: '' };
+
+/** Lists microphones. Names stay empty until the site has microphone access. */
+async function listMics(): Promise<MediaDeviceInfo[]> {
+  const all = await navigator.mediaDevices?.enumerateDevices().catch(() => []) ?? [];
+  return all.filter((d) => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.deviceId !== 'communications');
+}
+
+const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+
+/** Microphone stream, falling back to the default when the saved one is unplugged. */
+async function openMic(id: string): Promise<MediaStream> {
+  if (!id) return navigator.mediaDevices.getUserMedia({ audio: RAW_AUDIO });
+  try {
+    return await navigator.mediaDevices.getUserMedia({ audio: { ...RAW_AUDIO, deviceId: { exact: id } } });
+  } catch (e) {
+    if ((e as Error).name !== 'OverconstrainedError' && (e as Error).name !== 'NotFoundError') throw e;
+    return navigator.mediaDevices.getUserMedia({ audio: RAW_AUDIO });
+  }
+}
+
+type Controller = { setFocusBehavior(b: 'focus-captured-surface' | 'no-focus-change'): void };
+const CaptureCtl = (globalThis as { CaptureController?: new () => Controller }).CaptureController;
+
+/**
+ * Asks to share a tab, window or screen. Chrome normally brings a shared tab or window to the
+ * front, which hides this page; the CaptureController asks it to leave focus here instead.
+ */
+async function share(sound: boolean): Promise<MediaStream> {
+  const controller = CaptureCtl ? new CaptureCtl() : undefined;
+  const opts = {
+    // Open the picker on Tabs: on a Mac a tab is the only thing whose sound Chrome can share.
+    video: sound ? { displaySurface: 'browser' } : { frameRate: 15 },
+    audio: sound ? { ...RAW_AUDIO, suppressLocalAudioPlayback: false } : false,
+    ...(sound ? { systemAudio: 'include', windowAudio: 'system' } : {}),
+    selfBrowserSurface: 'exclude', surfaceSwitching: 'include',
+    ...(controller ? { controller } : {}),
+  } as DisplayMediaStreamOptions;
+  const stream = await navigator.mediaDevices.getDisplayMedia(opts);
+  // Must run straight after the promise settles. Screens can't take focus, so it may throw there.
+  try { controller?.setFocusBehavior('no-focus-change'); } catch {}
+  return stream;
+}
 
 const scale = (c: Rgb, f: number): Rgb => [c[0] * f, c[1] * f, c[2] * f].map((v) => Math.round(Math.min(255, Math.max(0, v)))) as Rgb;
 
@@ -83,6 +126,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
   const [colors, setColors] = useState<KeyColors>({});
   const [fps, setFps] = useState(0);
   const [skipped, setSkipped] = useState(0);
+  const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
   const [msg, setMsg] = useState('');
   const optsRef = useRef(o);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
@@ -91,6 +135,14 @@ export function LiveLight({ transport }: { transport: Transport }) {
   const music = o.source !== 'screen';
 
   useEffect(() => () => { void stopRef.current?.(); }, []);
+  useEffect(() => {
+    if (o.source !== 'mic' || !navigator.mediaDevices) return;
+    const load = () => void listMics().then(setMics);
+    load();
+    navigator.mediaDevices.addEventListener('devicechange', load);
+    return () => navigator.mediaDevices.removeEventListener('devicechange', load);
+  }, [o.source]);
+  const named = mics.some((m) => m.label);
 
   const start = async () => {
     setMsg('');
@@ -101,10 +153,8 @@ export function LiveLight({ transport }: { transport: Transport }) {
     }
     let stream: MediaStream;
     try {
-      if (o.source === 'mic') stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-      else stream = await navigator.mediaDevices.getDisplayMedia(o.source === 'tab'
-        ? { video: true, audio: true } as DisplayMediaStreamOptions
-        : { video: { frameRate: 15 }, audio: false });
+      stream = o.source === 'mic' ? await openMic(o.micId) : await share(o.source === 'tab');
+      if (o.source === 'mic') void listMics().then(setMics); // names are readable now
     } catch (e) {
       const denied = (e as Error).name === 'NotAllowedError';
       setMsg(!denied ? 'Failed: ' + (e as Error).message
@@ -114,7 +164,11 @@ export function LiveLight({ transport }: { transport: Transport }) {
     }
     if (o.source === 'tab' && !stream.getAudioTracks().length) {
       stream.getTracks().forEach((t) => t.stop());
-      setMsg('Failed: no sound was shared. Choose a tab and turn on "Share tab audio" (or "Share system audio" on Windows).');
+      const surface = (stream.getVideoTracks()[0]?.getSettings() as { displaySurface?: string } | undefined)?.displaySurface;
+      const mac = /Mac/.test(navigator.platform);
+      setMsg('Failed: no sound was shared. ' + (surface && surface !== 'browser' && mac
+        ? 'On a Mac, Chrome can only share sound from a tab. Start again, choose the Chrome Tab option, pick the tab playing music and keep "Also share tab audio" on.'
+        : 'Start again, pick the tab playing music and keep "Also share tab audio" on. On Windows you can also share the entire screen with "Also share system audio".'));
       return;
     }
 
@@ -254,6 +308,16 @@ export function LiveLight({ transport }: { transport: Transport }) {
             {opt('source', 'mic', 'Microphone')}{opt('source', 'tab', 'Tab or system sound')}{opt('source', 'screen', 'Screen colours')}
           </div>
         </div>
+        {o.source === 'mic' && (
+          <label class="field"><span>Microphone</span>
+            <select value={mics.some((m) => m.deviceId === o.micId) ? o.micId : ''} disabled={running}
+              onChange={(e) => set({ micId: (e.target as HTMLSelectElement).value })}>
+              <option value="">System default</option>
+              {mics.map((m, i) => <option key={m.deviceId} value={m.deviceId}>{m.label || `Microphone ${i + 1}`}</option>)}
+            </select>
+            {!named && mics.length > 0 && <span class="muted small">Names appear once you allow microphone access (click Start once).</span>}
+          </label>
+        )}
         {music && <>
           <div class="field"><span>Style</span>
             <div class="seg" role="radiogroup" aria-label="Style">{opt('style', 'bars', 'Spectrum bars')}{opt('style', 'pulse', 'Pulse')}</div>
@@ -278,7 +342,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
       </div>
       <p class="muted small">
         {o.source === 'mic' && 'Uses your microphone, so it hears the room as well as your speakers.'}
-        {o.source === 'tab' && 'Your browser asks what to share: pick a tab with sound and turn on "Share tab audio". Windows can also share all system sound; macOS can only share a tab.'}
+        {o.source === 'tab' && 'Your browser asks what to share. Pick the tab playing music and keep "Also share tab audio" on. On a Mac only tabs can share sound; Windows can also share all system sound.'}
         {o.source === 'screen' && 'Your browser asks which screen or window to share, and shows that it is being shared while this runs.'}
         {' '}Sound and pictures stay on this computer.</p>
 
