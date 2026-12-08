@@ -1,0 +1,242 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { Transport } from '../transport/types';
+import { S75PRO } from '../devices/layouts/s75pro';
+import { keyPositions, type KeyPos } from '../devices/layouts/positions';
+import { KeyboardView } from './KeyboardView';
+import { ColorField } from './ColorField';
+import { Status } from './Status';
+import { Tip } from './tips';
+import { hexColor, parseColor } from '../protocol/s75pro/lighting';
+import type { KeyColors, Rgb } from '../protocol/s75pro/perkey';
+import { sendLiveFrame, setLiveStopper, stopLive } from '../core/live';
+import { loadJson, saveJson } from './storage';
+import { hsl } from './PerKey';
+
+const KEYS = keyPositions(S75PRO);
+const ROWS = S75PRO.rows.length;
+const OPTS = 'kbwd.live';
+
+type Source = 'mic' | 'tab' | 'screen';
+type Style = 'bars' | 'pulse';
+type Scheme = 'gyr' | 'rainbow' | 'single';
+interface Opts { source: Source; style: Style; scheme: Scheme; color: string; sensitivity: number; level: number; background: boolean; boost: boolean; fast: boolean }
+const DEFAULTS: Opts = { source: 'mic', style: 'bars', scheme: 'gyr', color: '#00c8ff', sensitivity: 5, level: 100, background: true, boost: true, fast: false };
+
+const scale = (c: Rgb, f: number): Rgb => [c[0] * f, c[1] * f, c[2] * f].map((v) => Math.round(Math.min(255, Math.max(0, v)))) as Rgb;
+
+/** Colour for a point in the music display; t is height (0 bottom, 1 top), x is across. */
+function schemeColor(o: Opts, x: number, t: number): Rgb {
+  if (o.scheme === 'rainbow') return hsl(x * 330, 1, 0.5);
+  if (o.scheme === 'single') return parseColor(o.color);
+  return hsl(120 - Math.min(1, t) * 120, 1, 0.5); // green → yellow → red
+}
+
+/** Frequency band edges, log spaced from 40 Hz to 12 kHz, one band per key column. */
+const COLUMNS = 16;
+const EDGES = Array.from({ length: COLUMNS + 1 }, (_, i) => 40 * Math.pow(12000 / 40, i / COLUMNS));
+
+export function musicFrame(o: Opts, bands: number[], overall: number): KeyColors {
+  const out: KeyColors = {};
+  const f = o.level / 100;
+  for (const k of KEYS) {
+    const height = 1 - (k.row + 0.5) / ROWS; // bottom row ≈ 0.08, top row ≈ 0.92
+    if (o.style === 'pulse') {
+      out[k.idx] = scale(schemeColor(o, k.x, overall), f * (o.background ? 0.08 + 0.92 * overall : overall));
+      continue;
+    }
+    const lvl = bands[Math.min(COLUMNS - 1, Math.floor(k.x * COLUMNS))] ?? 0;
+    const lit = lvl >= height - 0.5 / ROWS;
+    const c = schemeColor(o, k.x, height);
+    out[k.idx] = lit ? scale(c, f) : o.background ? scale(c, f * 0.08) : [0, 0, 0];
+  }
+  return out;
+}
+
+const GRID_W = 32, GRID_H = 12;
+export function screenFrame(o: Opts, px: Uint8ClampedArray, keys: KeyPos[] = KEYS): KeyColors {
+  const out: KeyColors = {};
+  const f = o.level / 100;
+  for (const k of keys) {
+    const cx = Math.min(GRID_W - 2, Math.floor(k.x * GRID_W)), cy = Math.min(GRID_H - 2, Math.floor(k.y * GRID_H));
+    const c = [0, 0, 0];
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+      const i = ((cy + dy) * GRID_W + cx + dx) * 4;
+      c[0] += px[i]; c[1] += px[i + 1]; c[2] += px[i + 2];
+    }
+    let rgb = c.map((v) => v / 4);
+    if (o.boost) { const m = (rgb[0] + rgb[1] + rgb[2]) / 3; rgb = rgb.map((v) => m + (v - m) * 1.7); }
+    out[k.idx] = scale(rgb as Rgb, f);
+  }
+  return out;
+}
+
+export function LiveLight({ transport }: { transport: Transport }) {
+  const [o, setO] = useState<Opts>(() => loadJson(OPTS, DEFAULTS));
+  const [running, setRunning] = useState(false);
+  const [colors, setColors] = useState<KeyColors>({});
+  const [fps, setFps] = useState(0);
+  const [msg, setMsg] = useState('');
+  const optsRef = useRef(o);
+  const stopRef = useRef<(() => Promise<void>) | null>(null);
+  const set = (p: Partial<Opts>) => setO((x) => { const n = { ...x, ...p }; saveJson(OPTS, n); optsRef.current = n; return n; });
+  const usb = transport.kind === 'usb';
+  const music = o.source !== 'screen';
+
+  useEffect(() => () => { void stopRef.current?.(); }, []);
+
+  const start = async () => {
+    setMsg('');
+    await stopLive();
+    let stream: MediaStream;
+    try {
+      if (o.source === 'mic') stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+      else stream = await navigator.mediaDevices.getDisplayMedia(o.source === 'tab'
+        ? { video: true, audio: true } as DisplayMediaStreamOptions
+        : { video: { frameRate: 15 }, audio: false });
+    } catch (e) {
+      setMsg((e as Error).name === 'NotAllowedError' ? 'Failed: permission was not given.' : 'Failed: ' + (e as Error).message);
+      return;
+    }
+    if (o.source === 'tab' && !stream.getAudioTracks().length) {
+      stream.getTracks().forEach((t) => t.stop());
+      setMsg('Failed: no sound was shared. Choose a tab and turn on "Share tab audio" (or "Share system audio" on Windows).');
+      return;
+    }
+
+    // Set up the source.
+    let read: () => KeyColors;
+    let ctx: AudioContext | null = null;
+    const video = document.createElement('video');
+    if (music) {
+      ctx = new AudioContext();
+      const an = ctx.createAnalyser();
+      an.fftSize = 2048; an.smoothingTimeConstant = 0.6;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const bins = new Uint8Array(an.frequencyBinCount);
+      const hz = ctx.sampleRate / an.fftSize;
+      const levels = new Array(COLUMNS).fill(0);
+      let overall = 0;
+      read = () => {
+        an.getByteFrequencyData(bins);
+        const gain = 0.4 + optsRef.current.sensitivity * 0.18;
+        for (let c = 0; c < COLUMNS; c++) {
+          const a = Math.max(1, Math.floor(EDGES[c] / hz)), b = Math.max(a + 1, Math.floor(EDGES[c + 1] / hz));
+          let sum = 0; for (let i = a; i < b; i++) sum += bins[i];
+          const v = Math.min(1, Math.max(0, (sum / (b - a) / 255 - 0.15) * 1.6 * gain));
+          levels[c] = v > levels[c] ? v : levels[c] * 0.82 + v * 0.18; // fast rise, slow fall
+        }
+        const bass = (levels[0] + levels[1] + levels[2] + levels[3]) / 4;
+        overall = bass > overall ? bass : overall * 0.85 + bass * 0.15;
+        return musicFrame(optsRef.current, levels, overall);
+      };
+    } else {
+      video.muted = true; video.playsInline = true; video.srcObject = stream;
+      await video.play();
+      const cv = Object.assign(document.createElement('canvas'), { width: GRID_W, height: GRID_H });
+      const g = cv.getContext('2d', { willReadFrequently: true })!;
+      read = () => { g.drawImage(video, 0, 0, GRID_W, GRID_H); return screenFrame(optsRef.current, g.getImageData(0, 0, GRID_W, GRID_H).data); };
+    }
+
+    // Stream frames until stopped. HID calls are awaited back to back (no timers), so the
+    // loop keeps running while the page is in the background, for example during a game.
+    let live = true, frames = 0, last = performance.now();
+    const loop = (async () => {
+      // `live` is cleared by stop(), from outside this loop.
+      // oxlint-disable-next-line no-unmodified-loop-condition
+      while (live) {
+        const c = read();
+        try { await sendLiveFrame(transport, c, optsRef.current.fast); }
+        catch (e) { if (live) setMsg('Failed: ' + (e as Error).message + '. Live lighting stopped.'); break; }
+        setColors(c);
+        frames++;
+        const now = performance.now();
+        if (now - last >= 1000) { setFps(Math.round((frames * 1000) / (now - last))); frames = 0; last = now; }
+        await Promise.resolve();
+      }
+    })();
+    const stop = async () => {
+      if (!live) return;
+      live = false;
+      await loop;
+      stream.getTracks().forEach((t) => t.stop());
+      video.srcObject = null;
+      await ctx?.close();
+      stopRef.current = null;
+      setRunning(false); setFps(0);
+    };
+    stopRef.current = stop;
+    setLiveStopper(stop);
+    stream.getTracks().forEach((t) => t.addEventListener('ended', () => { void stopLive(); setMsg('Sharing ended, so live lighting stopped.'); }));
+    loop.then(() => { if (live) void stopLive(); });
+    setRunning(true);
+    setMsg(o.source === 'screen' ? 'Running. The keys follow your screen.' : 'Running. Play some music.');
+  };
+
+  const stop = async () => {
+    await stopLive();
+    setMsg('Stopped. If the keys keep the last colours, apply an effect or your per-key colours again.');
+  };
+
+  const opt = <K extends keyof Opts>(k: K, v: Opts[K], label: string) => (
+    <button key={String(v)} role="radio" aria-checked={o[k] === v} disabled={running && k === 'source'} onClick={() => set({ [k]: v } as Partial<Opts>)}>{label}</button>
+  );
+
+  return (
+    <section class="card">
+      <header class="row">
+        <h2>Music and screen lighting</h2>
+        <Tip label="About live lighting">The page works out a colour for every key many times a second and streams it to the keyboard, the same way AULA's Windows app does its music mode. Nothing is saved on the keyboard, and it only runs while this page is open.</Tip>
+        <span class="badge" title="Command read from AULA's driver; not yet confirmed on a real keyboard">experimental</span>
+      </header>
+      <p class="muted small">Make the keys react to sound or follow the colours on your screen. Needs the USB cable.</p>
+      {!usb && <p class="banner">Live lighting needs the USB cable. The receiver is too slow for it.</p>}
+
+      <figure class="deck static" aria-hidden="true" style="--lb:1">
+        <KeyboardView layout={S75PRO} varsFor={(d) => { const c = d.idx !== undefined ? colors[d.idx] : undefined; return `--kc:${c ? hexColor(c) : '#000'}`; }} />
+      </figure>
+
+      <div class="controls">
+        <div class="field"><span>Source</span>
+          <div class="seg" role="radiogroup" aria-label="Source">
+            {opt('source', 'mic', 'Microphone')}{opt('source', 'tab', 'Tab or system sound')}{opt('source', 'screen', 'Screen colours')}
+          </div>
+        </div>
+        {music && <>
+          <div class="field"><span>Style</span>
+            <div class="seg" role="radiogroup" aria-label="Style">{opt('style', 'bars', 'Spectrum bars')}{opt('style', 'pulse', 'Pulse')}</div>
+          </div>
+          <div class="field"><span>Colours</span>
+            <div class="seg" role="radiogroup" aria-label="Colours">
+              {opt('scheme', 'gyr', 'Green, yellow, red')}{opt('scheme', 'rainbow', 'Rainbow')}{opt('scheme', 'single', 'One colour')}
+            </div>
+            {o.scheme === 'single' && <ColorField label="Live colour" value={o.color} onChange={(h) => set({ color: h })} />}
+          </div>
+          <label class="field"><span>Sensitivity <b>{o.sensitivity}</b>/10</span>
+            <input type="range" min={1} max={10} value={o.sensitivity} onInput={(e) => set({ sensitivity: Number((e.target as HTMLInputElement).value) })} /></label>
+          <label class="check"><input type="checkbox" checked={o.background} onChange={(e) => set({ background: (e.target as HTMLInputElement).checked })} />
+            <span>Background glow <span class="muted small">(quiet keys stay faintly lit)</span></span></label>
+        </>}
+        {!music && <label class="check"><input type="checkbox" checked={o.boost} onChange={(e) => set({ boost: (e.target as HTMLInputElement).checked })} />
+          <span>Stronger colours <span class="muted small">(screens are mostly grey; this makes the keys livelier)</span></span></label>}
+        <label class="field"><span>Brightness <b>{o.level}</b>%</span>
+          <input type="range" min={10} max={100} step={5} value={o.level} onInput={(e) => set({ level: Number((e.target as HTMLInputElement).value) })} /></label>
+        <label class="check"><input type="checkbox" checked={o.fast} onChange={(e) => set({ fast: (e.target as HTMLInputElement).checked })} />
+          <span>Faster refresh <span class="muted small">(smoother; turn off if the keys flicker or freeze)</span></span></label>
+      </div>
+      <p class="muted small">
+        {o.source === 'mic' && 'Uses your microphone, so it hears the room as well as your speakers.'}
+        {o.source === 'tab' && 'Your browser asks what to share: pick a tab with sound and turn on "Share tab audio". Windows can also share all system sound; macOS can only share a tab.'}
+        {o.source === 'screen' && 'Your browser asks which screen or window to share, and shows that it is being shared while this runs.'}
+        {' '}Sound and pictures stay on this computer.</p>
+
+      <div class="row wrap">
+        <span class="spacer" />
+        <Status msg={msg} fallback={running ? '' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
+        {running && <span class="muted small">{fps} frames/s</span>}
+        {running
+          ? <button class="primary big" onClick={stop}>Stop</button>
+          : <button class="primary big" onClick={start} disabled={!usb}>Start</button>}
+      </div>
+    </section>
+  );
+}

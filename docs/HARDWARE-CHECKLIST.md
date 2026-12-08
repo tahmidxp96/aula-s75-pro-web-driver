@@ -15,6 +15,10 @@ Before you start: note your current lighting, keymap and macros. **Fn + Esc** re
 | Settings | USB and 2.4 GHz | Toggle each item on **Settings** (Windows-key lock, Alt+F4, Alt+Tab, Fn switch, sleep time, debounce) and check the keyboard follows. | to check |
 | Clock | USB and 2.4 GHz | On **Settings**, click **Sync Clock Now**; check the time on the keyboard's screen. | to check |
 | Screen upload | USB | Upload a short GIF on **Screen**, then **Factory restore**. | to check |
+| Per-key colours | USB | **Lighting → Per-key colours**: paint a few keys, click Save to keyboard. Unplug and replug: do the colours stay? | to check |
+| Per-key colours | 2.4 GHz | Same, over the receiver. | to check |
+| Music and screen lighting (04 20) | USB | **Lighting → Music and screen lighting**: start with Microphone and play music, then try Screen colours. Do the keys follow? Try Faster refresh too. What does the keyboard show after Stop? | to check |
+| Screen editor | USB | **Screen → Draw your own**: draw two frames, add text, upload. | to check |
 | Per-key colour read (04 f5) | USB | Not used by the page yet; needs a capture first. | to check |
 | Interrupted write | USB | Pull the cable during a screen upload. The page should say the update stopped partway. Then plug back in: does the keyboard work, and does a second upload succeed? | to check |
 

@@ -19,11 +19,12 @@ export class MockTransport extends BaseTransport {
   async close() {}
   protected check(p: Uint8Array, o: RequestOpts) { return this.kind === 'usb' ? checkUsbPacket(p, o.data) : checkDongleFrame(p); }
 
-  protected async exchange(p: Uint8Array) {
+  protected async exchange(p: Uint8Array, o: RequestOpts = {}) {
     const f = pad(p, this.kind === 'usb' ? 64 : 32);
     if (++this.count === this.failOn) throw new Error('Mock keyboard unplugged');
     this.log({ dir: 'out', bytes: f });
-    await sleep(20);
+    if (this.kind === 'usb' && o.noReplyGapMs !== undefined) { await sleep(o.noReplyGapMs); return new Uint8Array(0); }
+    await sleep(this.kind === 'usb' && o.ackDelayMs !== undefined ? Math.min(20, o.ackDelayMs) : 20);
     let r: Uint8Array;
     if (this.kind === 'usb') {
       r = f.slice();

@@ -9,6 +9,7 @@ import { loadJson, saveJson } from './storage';
 import { ColorField } from './ColorField';
 import { GifLibrary } from './GifLibrary';
 import { forgetFactoryGif, getFactoryGif, saveFactoryGif } from './factoryGif';
+import { ScreenEditor } from './ScreenEditor';
 
 interface Props { transport: Transport; screen?: HIDDevice; onGrant: () => void }
 const OPTS_KEY = 'kbwd.screenOptions';
@@ -113,8 +114,12 @@ export function Screen({ transport, screen, onGrant }: Props) {
     : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).')
     : !result ? (working ? 'Preparing…' : 'Pick an animation or drop an image first.') : null;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
+  const editorBlocked = transport.kind !== 'usb' ? 'Uploading needs the USB cable.'
+    : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).') : null;
+  const sendFrames = (frames: RgbaFrame[], onProgress: (d: number, n: number) => void) => uploadScreen(transport, screen!, screenImage(frames), onProgress);
 
   return (
+    <>
     <section class="card">
       <header class="row"><h2>Screen</h2><Tip label="About the screen">The screen is 135 × 240 pixels with 16-bit colour. Long GIFs take more packets and longer to upload; the stats under the preview show the count.</Tip><span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span></header>
       <p class="muted small">Drop in any picture or GIF and the page fits it to the 135 × 240 screen. Everything happens in your browser.</p>
@@ -261,5 +266,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
         </div>
       </div>
     </section>
+    <ScreenEditor blocked={editorBlocked} send={sendFrames} />
+    </>
   );
 }

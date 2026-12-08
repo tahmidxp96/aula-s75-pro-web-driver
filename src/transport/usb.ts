@@ -17,11 +17,12 @@ export class UsbFeatureTransport extends BaseTransport {
   async close() { if (this.dev.opened) await this.dev.close(); }
   protected check(p: Uint8Array, o: RequestOpts) { return checkUsbPacket(p, o.data); }
 
-  protected async exchange(p: Uint8Array) {
+  protected async exchange(p: Uint8Array, o: RequestOpts = {}) {
     const pkt = pad(p, 64);
     this.log({ dir: 'out', bytes: pkt });
     await this.dev.sendFeatureReport(0, pkt);
-    await sleep(this.ackDelayMs);
+    if (o.noReplyGapMs !== undefined) { await sleep(o.noReplyGapMs); return new Uint8Array(0); }
+    await sleep(o.ackDelayMs ?? this.ackDelayMs);
     const dv = await Promise.race([
       this.dev.receiveFeatureReport(0),
       sleep(1500).then(() => { throw new Error('Keyboard did not answer (USB read timed out).'); }),

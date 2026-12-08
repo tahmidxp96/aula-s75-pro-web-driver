@@ -6,6 +6,7 @@ import { KeyboardView } from './KeyboardView';
 import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
+import { stopLive } from '../core/live';
 import {
   DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, dongleSideLightFrame, hexColor, parseColor, usbLightingPackets, usbSideLightPackets, type Lighting as L,
 } from '../protocol/s75pro/lighting';
@@ -53,6 +54,7 @@ export function Lighting({ transport }: { transport: Transport }) {
   const apply = async () => {
     setBusy(true); setMsg('Sending…');
     try {
+      await stopLive();
       if (dongle) await transport.request(dongleLightingFrame(l));
       else await runUsb(transport, usbLightingPackets(l));
       save(l);
@@ -147,6 +149,7 @@ export function SideLight({ transport }: { transport: Transport }) {
   const send = async (code: number) => {
     setBusy(true); setMsg('Sending…');
     try {
+      await stopLive();
       if (dongle) await transport.request(dongleSideLightFrame(code));
       else await runUsb(transport, usbSideLightPackets(code));
       setState(code === 0x24 ? 'off' : 'on');

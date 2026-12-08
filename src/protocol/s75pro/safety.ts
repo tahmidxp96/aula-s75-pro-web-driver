@@ -12,6 +12,8 @@ export const USB_OPS: Record<number, string> = {
   0x17: 'settings',
   0x18: 'begin session',
   0x19: 'macro',
+  0x20: 'live per-key colours (no save)',
+  0x23: 'per-key colours',
   0x27: 'keymap (Fn)',
   0x28: 'clock',
   0x72: 'screen upload',
@@ -25,6 +27,7 @@ export const DONGLE_OPS: Record<number, string> = {
   0x0c: 'clock',
   0x10: 'keymap (base)',
   0x12: 'keymap (Fn)',
+  0x14: 'per-key colours (experimental)',
   0x20: 'battery read',
 };
 

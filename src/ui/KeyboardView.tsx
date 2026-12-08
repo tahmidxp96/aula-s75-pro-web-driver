@@ -29,8 +29,8 @@ export function KeyboardView({ layout, classFor, labelFor, titleFor, onKey, vars
             // Keys with a blank cap (the space bar) still need a name for screen readers.
             const name = label ? undefined : d.code === 'Space' ? 'Space' : d.code;
             return onKey
-              ? <button key={j} type="button" class={cls} style={style} title={titleFor?.(d)} aria-label={name} onClick={() => onKey(d)}>{label}</button>
-              : <div key={j} class={cls} style={style} title={titleFor?.(d)}>{label}</div>;
+              ? <button key={j} type="button" class={cls} style={style} title={titleFor?.(d)} aria-label={name} data-idx={d.idx} onClick={() => onKey(d)}>{label}</button>
+              : <div key={j} class={cls} style={style} title={titleFor?.(d)} data-idx={d.idx}>{label}</div>;
           })}
         </div>
       ); })}

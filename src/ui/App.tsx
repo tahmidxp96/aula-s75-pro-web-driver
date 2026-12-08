@@ -16,6 +16,8 @@ import { Console } from './Console';
 import { DeviceInfo } from './DeviceInfo';
 import { Log } from './Log';
 import { LightBar, Lighting, SideLight } from './Lighting';
+import { PerKey } from './PerKey';
+import { LiveLight } from './LiveLight';
 import { Keymap } from './Keymap';
 import { Macros } from './Macros';
 import { Settings } from './Settings';
@@ -34,8 +36,8 @@ const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
 import { getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
-  { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Pick an effect and colour, watch the preview, then send it to the keyboard.',
-    steps: ['Pick an effect. The keyboard picture shows roughly how it will look.', 'Choose a colour or the rainbow swatch, then set brightness, speed and direction.', 'Click Apply to keyboard. Nothing changes on the keyboard until you do.'] },
+  { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, your own colour for every key, and lighting that follows music or your screen.',
+    steps: ['Pick an effect. The keyboard picture shows roughly how it will look.', 'Choose a colour or the rainbow swatch, then set brightness, speed and direction.', 'Click Apply to keyboard. Nothing changes on the keyboard until you do.', 'Further down: paint each key its own colour, or make the keys react to music or your screen.'] },
   { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Change what any key does, on the normal layer and while holding Fn.',
     steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
   { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record a key sequence once, then run it from any key.',
@@ -256,6 +258,8 @@ export function App() {
           ) : conn && (
             <>
               {tab === 'lighting' && <Lighting key={conn.label} transport={conn.transport} />}
+              {tab === 'lighting' && <PerKey key={`perkey-${conn.label}`} transport={conn.transport} />}
+              {tab === 'lighting' && <LiveLight key={`live-${conn.label}`} transport={conn.transport} />}
               {tab === 'lighting' && <SideLight key={`side-${conn.label}`} transport={conn.transport} />}
               {tab === 'lighting' && <LightBar />}
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
