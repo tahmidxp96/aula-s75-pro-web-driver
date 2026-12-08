@@ -18,7 +18,7 @@
 
 <h3 align="center"><a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/">Open the app</a></h3>
 
-This app configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
+A free, open-source **AULA S75 Pro driver** that runs in your browser. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its RGB lighting, keys, macros, settings and screen GIF. It works on **macOS, Windows and Linux**, so Mac owners get the S75 Pro software that AULA only makes for Windows.
 
 **Tested on macOS only.** Every feature has been tried on a Mac, in Chrome. It should work the same on Windows and Linux in Chrome or Edge, since the app uses only standard browser features, but nobody has checked yet. If something doesn't work on your system, please [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new).
 
@@ -104,6 +104,23 @@ You can also download the result as a keyboard-ready GIF instead of uploading it
 ### GIPHY search
 
 Search needs a free GIPHY API key, which each visitor pastes once. Get one from the [GIPHY dashboard](https://developers.giphy.com/dashboard/). The key stays in your browser, requests go straight to GIPHY, and nothing is cached or bundled, as GIPHY's terms require. Free beta keys allow 100 searches an hour.
+
+## Questions
+
+**Is there an AULA S75 Pro driver for Mac?**
+Yes, this one. AULA's own software is Windows-only. This web driver runs in Chrome, Edge or Opera on macOS, Windows and Linux.
+
+**Do I need to download the AULA S75 Pro software?**
+No. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/), plug in the keyboard and click Connect Keyboard. You can install it as an app if you like.
+
+**How do I change the S75 Pro screen GIF?**
+On the Screen page, pick a built-in animation or drop in your own GIF or picture, check the preview, connect the USB cable and click Upload. See [Putting a GIF on the screen](#putting-a-gif-on-the-screen).
+
+**Can I get the factory screen animation back?**
+Yes, from the Factory tab on the Screen page.
+
+**Does it work over Bluetooth?**
+No. Use the USB cable or the 2.4 GHz receiver; screen uploads need the cable. Browsers can't send these commands over Bluetooth.
 
 ## Troubleshooting
 

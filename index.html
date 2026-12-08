@@ -7,15 +7,61 @@
     <meta name="theme-color" content="#ffffff" />
     <!-- Plain blocking script on purpose: sets light/dark before first paint. vite-ignore leaves it unbundled. -->
     <script src="./theme.js" vite-ignore></script>
-    <meta name="description" content="Set up the AULA S75 Pro from your browser: lighting, keys, macros, settings and the screen. Nothing to install." />
+    <meta name="description" content="Free, unofficial AULA S75 Pro driver that runs in your browser on Mac, Windows and Linux. Change RGB lighting, remap keys, record macros and set the screen GIF. No install." />
+    <link rel="canonical" href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/" />
+    <meta name="keywords" content="AULA S75 Pro driver, AULA S75 Pro software, AULA S75 Pro Mac, AULA driver, S75 Pro RGB, S75 Pro screen GIF, keyboard configurator, WebHID" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="AULA S75 Pro Web Driver" />
+    <meta property="og:title" content="AULA S75 Pro Driver for Mac, Windows & Linux" />
+    <meta property="og:description" content="Free, unofficial AULA S75 Pro driver that runs in your browser on Mac, Windows and Linux. Change RGB lighting, remap keys, record macros and set the screen GIF. No install." />
+    <meta property="og:url" content="https://tahmidxp96.github.io/aula-s75-pro-web-driver/" />
+    <meta property="og:image" content="https://tahmidxp96.github.io/aula-s75-pro-web-driver/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="AULA S75 Pro Web Driver: configure the keyboard in your browser on Mac, Windows and Linux." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AULA S75 Pro Driver for Mac, Windows & Linux" />
+    <meta name="twitter:description" content="Free, unofficial AULA S75 Pro driver that runs in your browser on Mac, Windows and Linux. Change RGB lighting, remap keys, record macros and set the screen GIF. No install." />
+    <meta name="twitter:image" content="https://tahmidxp96.github.io/aula-s75-pro-web-driver/og.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
-    <title>AULA S75 Pro Web Driver</title>
+    <title>AULA S75 Pro Driver for Mac, Windows &amp; Linux · Free Web App</title>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "AULA S75 Pro Web Driver", "alternateName": ["AULA S75 Pro driver", "AULA S75 Pro software"], "url": "https://tahmidxp96.github.io/aula-s75-pro-web-driver/", "description": "Free, unofficial AULA S75 Pro driver that runs in your browser on Mac, Windows and Linux. Change RGB lighting, remap keys, record macros and set the screen GIF. No install.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "macOS, Windows, Linux, ChromeOS", "browserRequirements": "Requires a Chromium-based browser with WebHID: Chrome, Edge or Opera on desktop.", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "image": "https://tahmidxp96.github.io/aula-s75-pro-web-driver/og.png", "screenshot": "https://tahmidxp96.github.io/aula-s75-pro-web-driver/screenshots/guide.png", "featureList": ["RGB lighting effects with live preview", "Per-key colours", "Music and screen-reactive lighting", "Key remapping", "Macros", "Settings and clock", "Screen GIF upload and editor", "Factory animation restore", "Switch tester"], "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/tahmidxp96/aula-s75-pro-web-driver"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is there an AULA S75 Pro driver for Mac?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. AULA's own software is for Windows only, but this web driver runs in Chrome, Edge or Opera on macOS, as well as on Windows and Linux. Open the page, plug in the keyboard and click Connect Keyboard."}}, {"@type": "Question", "name": "Do I need to download or install anything?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page that talks to the keyboard through WebHID, a standard browser feature. You can install it as an app if you like, but you don't have to."}}, {"@type": "Question", "name": "How do I change the S75 Pro screen GIF?", "acceptedAnswer": {"@type": "Answer", "text": "Open the Screen page, pick one of the built-in animations or drop in your own GIF or picture, check the preview, then connect the USB cable and click Upload. You can also draw your own animation."}}, {"@type": "Question", "name": "Can I restore the factory screen animation?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Screen page has a Factory tab that loads the animation the keyboard shipped with, so you can upload it back."}}, {"@type": "Question", "name": "Does it work over Bluetooth?", "acceptedAnswer": {"@type": "Answer", "text": "Settings need the USB cable or the 2.4 GHz receiver, because browsers can't send these commands over Bluetooth. Uploading to the screen needs the USB cable."}}, {"@type": "Question", "name": "Is it official?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's an unofficial, open-source project and isn't affiliated with or endorsed by AULA."}}]}]}</script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Plain text for search engines and anything that doesn't run scripts. The app replaces it as soon as it starts. -->
+      <main style="max-width:680px;margin:40px auto;padding:0 20px;font:16px/1.5 system-ui,sans-serif">
+        <h1>AULA S75 Pro driver for Mac, Windows and Linux</h1>
+        <p>A free, open-source web driver for the AULA S75 Pro keyboard. It runs in desktop Chrome, Edge or Opera, so there's nothing to download or install, and it works on macOS, where AULA's own software doesn't.</p>
+        <h2>What you can change</h2>
+        <ul>
+          <li>RGB lighting effects, brightness and speed, with a live preview</li>
+          <li>Your own colour for every key, and lighting that follows music or your screen</li>
+          <li>Key remapping on the base and Fn layers, with a Mac or Windows layout</li>
+          <li>Macros, key locks, the sleep timer and the screen clock</li>
+          <li>The 135 × 240 screen: upload a GIF or picture, pick from over 100 built-in animations, draw your own, or restore the factory animation</li>
+          <li>A switch tester, a manual guide and diagnostics</li>
+        </ul>
+        <h2>Questions</h2>
+          <h3>Is there an AULA S75 Pro driver for Mac?</h3>
+          <p>Yes. AULA&#x27;s own software is for Windows only, but this web driver runs in Chrome, Edge or Opera on macOS, as well as on Windows and Linux. Open the page, plug in the keyboard and click Connect Keyboard.</p>
+          <h3>Do I need to download or install anything?</h3>
+          <p>No. It&#x27;s a web page that talks to the keyboard through WebHID, a standard browser feature. You can install it as an app if you like, but you don&#x27;t have to.</p>
+          <h3>How do I change the S75 Pro screen GIF?</h3>
+          <p>Open the Screen page, pick one of the built-in animations or drop in your own GIF or picture, check the preview, then connect the USB cable and click Upload. You can also draw your own animation.</p>
+          <h3>Can I restore the factory screen animation?</h3>
+          <p>Yes. The Screen page has a Factory tab that loads the animation the keyboard shipped with, so you can upload it back.</p>
+          <h3>Does it work over Bluetooth?</h3>
+          <p>Settings need the USB cable or the 2.4 GHz receiver, because browsers can&#x27;t send these commands over Bluetooth. Uploading to the screen needs the USB cable.</p>
+          <h3>Is it official?</h3>
+          <p>No. It&#x27;s an unofficial, open-source project and isn&#x27;t affiliated with or endorsed by AULA.</p>
+        <p><a href="https://github.com/tahmidxp96/aula-s75-pro-web-driver">Source code on GitHub</a>. Unofficial project, not made or endorsed by AULA. AULA and S75 Pro are trademarks of their owners.</p>
+        <noscript><p><b>This app needs JavaScript.</b> Turn it on, then reload the page.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

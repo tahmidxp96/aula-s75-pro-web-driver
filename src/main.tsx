@@ -6,7 +6,10 @@ import { isInstalled, startInstall } from './ui/install';
 import { keepData, startLaunchHandling } from './core/pwa';
 import './ui/styles.css';
 
-render(<App />, document.getElementById('app')!);
+// index.html carries plain text for search engines and browsers without scripts; the app takes its place.
+const root = document.getElementById('app')!;
+root.replaceChildren();
+render(<App />, root);
 startFx();
 watchSystemTheme();
 startInstall();
