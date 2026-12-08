@@ -24,7 +24,7 @@ Either way, you get at least the freedom the MIT license describes.
 ## What these licenses don't cover
 
 - `public/factory/aula-s75pro-0.gif` is AULA's copyrighted animation, included unmodified so owners can restore their keyboard. Neither license applies to it and no rights to it are granted.
-- Third-party code (Preact and the Feather icon) keeps its own MIT license. See [`public/third-party-licenses.txt`](public/third-party-licenses.txt).
+- Third-party code (Preact) keeps its own MIT license. See [`public/third-party-licenses.txt`](public/third-party-licenses.txt).
 - AULA, S75 Pro, and the brand and tool logos in the screen library are trademarks of their owners. A software license doesn't grant rights to trademarks.
 
 This file explains the project's position and isn't legal advice.
