@@ -32,3 +32,7 @@ The most useful contribution is testing on a real keyboard. [docs/HARDWARE-CHECK
 ## Captures
 
 If a command behaves differently on your keyboard, a capture helps most: the packets from **Advanced → Log**, or a USBPcap or Wireshark capture of AULA's own Windows app doing the same thing.
+
+## License of contributions
+
+By sending a pull request, you agree that your contribution is offered under the same terms as the rest of the project: your choice of [MIT](LICENSE-MIT) or [0BSD](LICENSE-0BSD). See [LICENSING.md](LICENSING.md).

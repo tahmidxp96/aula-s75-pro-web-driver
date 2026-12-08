@@ -62,7 +62,7 @@ AULA S75 Pro factory screen animation. Copyright (c) AULA. All rights
 reserved by its owner.
 
 Taken unmodified from AULA's Windows driver (app/gif/S75Pro/0.gif).
-It is NOT covered by this project's MIT license and no rights to it
+It is NOT covered by this project's licenses (MIT or 0BSD) and no rights to it
 are granted. It is included only so owners of the keyboard can restore
 the animation it shipped with.
 
