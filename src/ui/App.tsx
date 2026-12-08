@@ -313,7 +313,9 @@ export function App() {
           {tab === 'diagnostics' && <Diagnostics connection={conn?.transport.kind} />}
 
           {tab === 'advanced' && <>
-            <section class="card"><h2>Setup for {osName}</h2><PlatformHelp os={getOS()} /></section>
+            <section class="card"><h2>Setup for {osName}</h2>
+              {getOS() !== 'mac' && <p class="notice small" role="note">So far every feature has been tested on macOS only. It should work on {osName} too; if something doesn't, please <a href={`${REPO}/issues/new`} target="_blank" rel="noopener noreferrer">report it</a>.</p>}
+              <PlatformHelp os={getOS()} /></section>
             {conn?.device && <section class="card"><h2>Device</h2><DeviceInfo device={conn.device} /></section>}
             {conn && <Console key={conn.label} transport={conn.transport} />}
             <section class="card">
@@ -336,7 +338,7 @@ export function App() {
           <img src="./made-with-ai.svg" width={312} height={40} alt="Made with AI, tested by a human on a real keyboard" />
         </a>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
-          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
+          open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
 
       {update.ready && <p class="toast update" role="status">A new version is ready. Finish what you're doing, then

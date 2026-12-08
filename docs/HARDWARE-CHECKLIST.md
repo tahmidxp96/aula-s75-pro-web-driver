@@ -2,6 +2,8 @@
 
 These features were built from the reverse-engineered vendor driver and are marked **experimental** in the app until someone confirms them on a real AULA S75 Pro. Tick an item by opening an issue with what you saw.
 
+Everything confirmed so far was tested on **macOS**. Results from Windows and Linux are especially welcome, even for items already marked working; say which system and browser you used.
+
 Before you start: note your current lighting, keymap and macros. **Fn + Esc** restores the default lighting if something looks wrong.
 
 | Feature | Connection | How to check | Status |

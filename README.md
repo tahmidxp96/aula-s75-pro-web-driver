@@ -19,6 +19,8 @@
 
 This app configures the AULA S75 Pro from a web page. You don't install anything: open the link in desktop Chrome, Edge or Opera, plug in the keyboard, and change its lighting, keys, macros, settings and screen. It works on macOS, Windows and Linux.
 
+**Tested on macOS only.** Every feature has been tried on a Mac, in Chrome. It should work the same on Windows and Linux in Chrome or Edge, since the app uses only standard browser features, but nobody has checked yet. If something doesn't work on your system, please [open an issue](https://github.com/tahmidxp96/aula-s75-pro-web-driver/issues/new).
+
 It's an unofficial project and isn't affiliated with AULA. It was built with AI assistance ([details](#credits-and-license)). Everything runs in your browser. The page only uses the network for two things you opt into: GIPHY search and loading an image from a link you paste.
 
 ## Quick start
@@ -65,6 +67,8 @@ Everything works in a normal tab too. The installed app adds:
 **Browser shortcuts in the key tester and macro recorder.** Shortcuts such as Ctrl+W normally go to the browser, in a tab or in the installed app. Use **Full screen** in the key tester, or **Record in full screen** for macros: the page then receives them too. Hold Esc to leave.
 
 ## Browser and OS support
+
+All testing so far has been on macOS. Windows and Linux should work with the setup below, but they haven't been tested.
 
 WebHID, the browser feature this app needs, exists only in Chromium-based desktop browsers. Firefox, Safari and mobile browsers can't talk to the keyboard.
 
