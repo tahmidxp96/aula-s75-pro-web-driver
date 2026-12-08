@@ -5,7 +5,6 @@ import { setUploader } from '../uploader';
 import { uploadScreen } from '../core/screen';
 import { screenImage } from '../protocol/s75pro/screen';
 import { StatusPills } from './StatusPills';
-import { ThemeToggle } from './ThemeToggle';
 import { BuildInfo, VersionTag } from './BuildInfo';
 import { hidSupported, toConnected, withScreen, requestAnyDevice, requestKeyboard, restoreKeyboard, type Connected } from '../core/hid';
 import { MockTransport } from '../transport/mock';
@@ -315,7 +314,7 @@ export function App() {
         <StatusPills transport={conn?.transport} label={conn?.label} screen={!!conn?.screen} />
         <span class="spacer" />
         {install.state === 'ready' && <button class="install" onClick={install.install} title="Install as an app on this computer"><Icon name="download" size={17} /><span class="long">install app</span></button>}
-        {/* Just before tips, so github, support and the theme switch stay put when it comes and goes. */}
+        {/* Just before tips, so github and support stay put when it comes and goes. */}
         {conn
           ? <button onClick={disconnect}>Disconnect</button>
           : !(cur.needsKeyboard) && <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
@@ -323,7 +322,6 @@ export function App() {
         <a class="gh" href={REPO} target="_blank" rel="noopener noreferrer" aria-label="Source code on GitHub" title="Source code on GitHub">
           <Icon name="github" size={18} /><span class="long">github</span></a>
         <SupportButton />
-        <ThemeToggle />
       </header>
 
       <main class="content">

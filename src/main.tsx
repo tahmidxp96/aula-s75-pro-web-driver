@@ -1,7 +1,6 @@
 import { render } from 'preact';
 import { App } from './ui/App';
 import { startFx } from './ui/fx';
-import { watchSystemTheme } from './ui/theme';
 import { isInstalled, startInstall } from './ui/install';
 import { keepData, startLaunchHandling } from './core/pwa';
 import './ui/styles.css';
@@ -11,7 +10,6 @@ const root = document.getElementById('app')!;
 root.replaceChildren();
 render(<App />, root);
 startFx();
-watchSystemTheme();
 startInstall();
 startLaunchHandling();
 // The installed app holds macros, colours and drawings: ask the browser to keep them.

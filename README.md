@@ -46,7 +46,7 @@ No keyboard nearby? Click **Try a demo** to look around with a pretend one.
 | Diagnostics | Switch tester for dead keys and chatter, rollover test, and polling rate compared with the spec. Works with any keyboard. |
 | Advanced | Setup help for your OS, device details, a raw HID console, a log, and the build version. |
 
-The header always shows the connection, the battery (over the receiver, with an estimate of the hours left) and the layout. A switch next to it picks Auto, Light or Dark appearance.
+The header always shows the connection, the battery (over the receiver, with an estimate of the hours left) and the layout.
 
 New visitors see **tips**: a few numbered steps at the top of each page and small **?** bubbles next to the main controls. The **? tips** button in the header turns them on and off.
 
@@ -176,7 +176,7 @@ src/core/             WebHID connect, reconnect, clock, screen upload
 src/media/            image and GIF pipeline (decode, trim, fit, frame reduction, dither, GIF encoder) in a Web Worker
 src/diag/             keyboard diagnostics engine (works with any keyboard)
 src/ui/               Preact components and styles
-public/               theme pre-loader and the factory animation
+public/               icons, manifest and the factory animation
 tests/                Vitest unit tests
 .github/assets/       README banner and its HTML source
 ```

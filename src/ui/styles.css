@@ -1,32 +1,32 @@
 /* ══════════════════════════════════════════════════════════════════════════
    AULA S75 Pro Web Driver — flat monospace, brick red
 
-   One monospace face in lowercase, white page, flat grey slabs holding white
-   bordered cards, and a single brick-red accent. No gradients, no blur, no
+   One monospace face in lowercase, a near-black page, flat dark slabs holding
+   bordered cards, and a single brick-red accent. Dark only. No gradients, no blur, no
    soft shadows. Sections are a stack of periodic-table tiles; each section's
    main write action is a round red button with a white ring.
    ══════════════════════════════════════════════════════════════════════════ */
 
 :root {
-  color-scheme: light;
-  --page: #ffffff;
-  --slab: #eeeeee;
-  --card: #ffffff;
-  --fill: #f4f4f4;
-  --fill-2: #e6e6e6;
-  --line: #cfcfcf;        /* card borders */
-  --line-2: #aaaaaa;      /* control borders */
-  --ink: #1a1a1a;         /* 17:1 on white */
-  --secondary: #5f5f5f;   /* 6.4:1 on white, 5.6:1 on slab */
-  --tertiary: #8a8a8a;
-  --accent: #c9211e;      /* brick red text: 5.6:1 on white, 4.9:1 on slab */
+  color-scheme: dark;
+  --page: #101010;
+  --slab: #1b1b1b;
+  --card: #141414;
+  --fill: #222222;
+  --fill-2: #2c2c2c;
+  --line: #333333;        /* card borders */
+  --line-2: #555555;      /* control borders */
+  --ink: #ececec;         /* 15:1 */
+  --secondary: #a2a2a2;   /* 7:1 */
+  --tertiary: #707070;
+  --accent: #ef5b50;      /* brick red text: 5.3:1 on card */
   --accent-fill: #c9211e; /* white text 5.6:1 */
-  --accent-press: #a51a18;
-  --accent-soft: #fbe9e8;
-  --ok: #2d6a4f;          /* forest green, 6.9:1 */
-  --warn: #8a5a00;
-  --warn-bg: #fff4dc;
-  --danger: #c9211e;
+  --accent-press: #e0302c;
+  --accent-soft: #3a1716;
+  --ok: #5fbf8d;
+  --warn: #f0b552;
+  --warn-bg: #332709;
+  --danger: #ef5b50;
 
   --r-slab: 28px; --r-card: 18px; --r: 10px;
   --t: 150ms; --ease: cubic-bezier(.2, .7, .2, 1);
@@ -39,22 +39,6 @@
   -webkit-font-smoothing: antialiased; font-synthesis: none;
   accent-color: var(--accent-fill);
 }
-/* Dark tokens. theme.ts sets data-theme to the resolved appearance: the
-   person's choice in the header, or the system setting when they chose Auto. */
-:root[data-theme=dark] {
-  color-scheme: dark;
-    --page: #101010; --slab: #1b1b1b; --card: #141414; --fill: #222222; --fill-2: #2c2c2c;
-    --line: #333333; --line-2: #555555;
-    --ink: #ececec;        /* 15:1 */
-    --secondary: #a2a2a2;  /* 7:1 */
-    --tertiary: #707070;
-    --accent: #ef5b50;     /* 5.3:1 on card */
-    --accent-fill: #c9211e;
-    --accent-press: #e0302c;
-    --accent-soft: #3a1716;
-    --ok: #5fbf8d; --warn: #f0b552; --warn-bg: #332709; --danger: #ef5b50;
-}
-:root[data-theme=light] { color-scheme: light; }
 @media (prefers-contrast: more) {
   :root { --line: var(--ink); --line-2: var(--ink); --secondary: var(--ink); }
 }
@@ -170,20 +154,6 @@ a.ver-tag:hover { color: var(--accent); border-color: var(--accent); }
 .build dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 10px 0 0; font-size: 13px; }
 .build dt { color: var(--secondary); }
 .build dd { margin: 0; overflow-wrap: anywhere; }
-
-/* Appearance switch: three icon cells in one bordered strip. The chosen cell
-   fills red; the icon swaps with a quick turn. */
-.theme { display: inline-flex; flex: none; padding: 3px; gap: 2px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--card); }
-.theme button {
-  width: 32px; height: 30px; min-height: 0; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px;
-  background: none; color: var(--secondary);
-}
-.theme button:hover:not(:disabled) { color: var(--ink); background: var(--fill); }
-.theme button[aria-checked="true"], .theme button[aria-checked="true"]:hover { background: var(--accent-fill); color: #fff; }
-.theme button[aria-checked="true"] svg { animation: turn .35s var(--ease); }
-@keyframes turn { from { transform: rotate(-90deg) scale(.6); opacity: 0; } }
-/* The theme change spreads in a circle from the switch (theme.ts drives it). */
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* Content: each page is one grey slab holding white cards. */
 .content { grid-area: main; padding: 6px 28px 40px; display: grid; gap: 16px; align-content: start; max-width: 1120px; width: 100%; min-width: 0; }
@@ -554,12 +524,11 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
   .el-s { font-size: 13px; padding-top: 4px; }
   .el-l { font-size: 9.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bar { padding: 10px 12px; flex-wrap: wrap; row-gap: 8px; }
-  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "brand support tips theme" "pills pills btn btn"; align-items: center; }
+  .bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "brand support tips" "pills btn btn"; align-items: center; }
   .bar .tips-toggle { grid-area: tips; height: 36px; padding: 0 9px; }
   .bar .install { display: none; }
   .bar .spacer { display: none; }
   .bar-brand { grid-area: brand; }
-  .bar .theme { grid-area: theme; }
   .bar .support-btn { grid-area: support; height: 36px; padding: 0 9px; }
   .bar-brand { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .bar-brand .logo { flex: none; }
