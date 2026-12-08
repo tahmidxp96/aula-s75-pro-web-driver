@@ -47,7 +47,7 @@ const TABS = [
     steps: ['Click + New macro, then Record, and type the sequence.', 'Adjust the timing in the delay boxes, or add a pause after any key with +⏱.', 'Write the macros over the USB cable, then bind each one to a key in Keymap.'] },
   { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
     steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
-  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: true, sub: 'Put a GIF or picture on the 135 × 240 screen.',
+  { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: false, sub: 'Put a GIF or picture on the 135 × 240 screen.',
     steps: ['Pick an animation from the library, drop in your own picture or GIF, or search GIPHY.', 'Adjust fit, zoom and crop until the preview looks right.', 'Connect the USB cable and click Upload to keyboard.'] },
   { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
@@ -169,7 +169,11 @@ export function App() {
     else setErr('The other window didn\'t let go of the keyboard. Close it, then click Connect here.');
   };
   // Dock shortcuts and opened files can ask for a tab while the app is already open.
-  useEffect(() => onPwaChange(() => { const t = takeWantedTab(); if (TABS.some((x) => x.id === t)) setTab(t as Tab); }), [tab]);
+  useEffect(() => {
+    const go = () => { const t = takeWantedTab(); if (TABS.some((x) => x.id === t)) setTab(t as Tab); };
+    go(); // a launch may have arrived before this listener existed
+    return onPwaChange(go);
+  }, [tab]);
 
   const inspectAny = guard(async () => {
     const [d] = await requestAnyDevice();
@@ -296,7 +300,6 @@ export function App() {
               {tab === 'lighting' && <LightBar />}
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
               {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} onBind={() => setTab('keymap')} />}
-              {tab === 'screen' && <Screen key={conn.label} transport={conn.transport} screen={conn.screen} onGrant={connect} />}
               {tab === 'settings' && <>
                 <Platform transport={conn.transport} />
                 <Settings key={conn.label} transport={conn.transport} />
@@ -305,6 +308,7 @@ export function App() {
             </>
           )}
 
+          {tab === 'screen' && <Screen key={conn?.label ?? 'none'} transport={conn?.transport} screen={conn?.screen} onGrant={connect} onConnect={connect} />}
           {tab === 'guide' && <Guide />}
           {tab === 'diagnostics' && <Diagnostics connection={conn?.transport.kind} />}
 

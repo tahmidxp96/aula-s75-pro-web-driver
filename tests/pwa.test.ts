@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import manifestText from '../public/manifest.webmanifest?raw';
-import { tabFromUrl, takePendingImage, takeWantedTab, setBusy } from '../src/core/pwa';
+import { onPwaChange, startLaunchHandling, tabFromUrl, takePendingImage, takeWantedTab, setBusy } from '../src/core/pwa';
 import { claimKeyboard, releaseKeyboard } from '../src/core/single';
 import { canCaptureShortcuts } from '../src/core/capture';
 
@@ -21,6 +21,24 @@ describe('launch helpers', () => {
   });
   it('busy jobs can be set and cleared without a window', () => {
     expect(() => { setBusy('x', true); setBusy('x', false); }).not.toThrow();
+  });
+});
+
+describe('opening a file with the app', () => {
+  it('hands the picture to the Screen tab and notifies listeners', async () => {
+    let consumer: ((p: unknown) => Promise<void>) | undefined;
+    (globalThis as Record<string, unknown>).window = { launchQueue: { setConsumer: (fn: typeof consumer) => { consumer = fn; } } };
+    let notified = 0;
+    const off = onPwaChange(() => notified++);
+    startLaunchHandling();
+    const file = new File([new Uint8Array([71, 73, 70])], 'cat.gif', { type: 'image/gif' });
+    await consumer!({ targetURL: 'https://x.test/app/?tab=screen', files: [{ getFile: async () => file }] });
+    expect(notified).toBe(1);
+    expect(takeWantedTab()).toBe('screen');
+    expect(takePendingImage()?.name).toBe('cat.gif');
+    expect(takePendingImage()).toBeNull(); // only once
+    off();
+    delete (globalThis as Record<string, unknown>).window;
   });
 });
 

@@ -54,7 +54,7 @@ Chrome and Edge offer to install the site as an app: use **install app** in the 
 Everything works in a normal tab too. The installed app adds:
 
 - **Its own window** for music and screen lighting, which only runs while the app is open. You can keep it beside a game instead of among your tabs. The app suggests installing when you open that feature; dismiss it and it won't ask again.
-- **Open with** for pictures and GIFs in Finder or File Explorer: the picture opens on the **Screen** tab.
+- **Open with** for pictures and GIFs in Finder or File Explorer: the picture opens on the **Screen** tab, with or without the keyboard connected. Chrome and Edge only; the first time, the browser asks whether the app may open that kind of file. If you installed before version 0.2.32, remove the app and install it again so the system learns about it.
 - **Shortcuts** on the dock or taskbar icon (right-click): Lighting, Screen, Key tester and Guide.
 - **One window at a time.** Launching the app again brings back the open window. If the app is open in a tab as well, only one of them talks to the keyboard; the other offers **Use it here**.
 - **A low-battery badge** on the app icon, over the 2.4 GHz receiver (on macOS only if you allow the app's notifications).

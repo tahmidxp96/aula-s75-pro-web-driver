@@ -14,7 +14,8 @@ import { InstallHint } from './InstallHint';
 import { onPwaChange, setBusy, takePendingImage } from '../core/pwa';
 import { getOS } from '../core/platform';
 
-interface Props { transport: Transport; screen?: HIDDevice; onGrant: () => void }
+// Works without a keyboard too (prepare, edit, download); uploading needs one over USB.
+interface Props { transport?: Transport; screen?: HIDDevice; onGrant: () => void; onConnect: () => void }
 const OPTS_KEY = 'kbwd.screenOptions';
 
 // The factory GIF is already 135×240 and within limits: keep every frame as AULA made it.
@@ -30,7 +31,8 @@ const factoryOptions = (q: Quality): PrepareOptions =>
 const fmtMs = (ms: number) => (ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.round(ms)} ms`);
 const fmtKb = (b: number) => (b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1024)} KB`);
 
-export function Screen({ transport, screen, onGrant }: Props) {
+export function Screen({ transport, screen, onGrant, onConnect }: Props) {
+  const usb = transport?.kind === 'usb';
   const [file, setFile] = useState<File | null>(null);
   const [o, setO] = useState<PrepareOptions>(() => loadJson(OPTS_KEY, DEFAULT_OPTIONS));
   const [result, setResult] = useState<{ frames: RgbaFrame[]; stats: PrepareStats } | null>(null);
@@ -54,7 +56,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
     const g = await getFactoryGif();
     if (!g) { setFactory('missing'); return; }
     setSample(FACTORY); setFile(g.file);
-    setMsg(transport.kind === 'usb' ? 'Factory animation loaded. Choose Upload to keyboard to restore it.'
+    setMsg(usb ? 'Factory animation loaded. Choose Upload to keyboard to restore it.'
       : 'Factory animation loaded. Connect the USB cable to upload it.');
   };
   const pickFactory = async (f: File) => {
@@ -107,7 +109,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
   };
 
   const upload = async () => {
-    if (!screen || !result) return;
+    if (!screen || !result || !transport) return;
     setMsg(''); setProgress([0, result.stats.output.chunks]); setBusy('screen', true);
     try {
       await uploadScreen(transport, screen, screenImage(result.frames), (d, n) => setProgress([d, n]));
@@ -119,13 +121,13 @@ export function Screen({ transport, screen, onGrant }: Props) {
   const s = result?.stats;
   const cropping = o.fit === 'cover' || o.zoom > 1;
   // Why Upload is unavailable, shown beside the button instead of a silent disabled state.
-  const blocked = transport.kind !== 'usb' ? 'Uploading needs the USB cable.'
+  const blocked = !transport ? 'Connect the keyboard over USB to upload.' : !usb ? 'Uploading needs the USB cable.'
     : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).')
     : !result ? (working ? 'Preparing…' : 'Pick an animation or drop an image first.') : null;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
-  const editorBlocked = transport.kind !== 'usb' ? 'Uploading needs the USB cable.'
+  const editorBlocked = !transport ? 'Connect the keyboard over USB to upload.' : !usb ? 'Uploading needs the USB cable.'
     : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).') : null;
-  const sendFrames = (frames: RgbaFrame[], onProgress: (d: number, n: number) => void) => uploadScreen(transport, screen!, screenImage(frames), onProgress);
+  const sendFrames = (frames: RgbaFrame[], onProgress: (d: number, n: number) => void) => uploadScreen(transport!, screen!, screenImage(frames), onProgress);
 
   return (
     <>
@@ -133,8 +135,9 @@ export function Screen({ transport, screen, onGrant }: Props) {
       <header class="row"><h2>Screen</h2><Tip label="About the screen">The screen is 135 × 240 pixels with 16-bit colour. Long GIFs take more packets and longer to upload; the stats under the preview show the count.</Tip><span class="badge" title="Encoding comes from the reverse-engineered vendor driver and hasn't been confirmed on hardware">experimental</span></header>
       <p class="muted small">Drop in any picture or GIF and the page fits it to the 135 × 240 screen. Everything happens in your browser.</p>
 
-      {transport.kind !== 'usb' && <p class="banner">Uploading needs the USB cable. You can still prepare and download a keyboard-ready GIF here.</p>}
-      {transport.kind === 'usb' && !screen && !transport.mock && (
+      {!transport && <p class="banner">No keyboard connected. You can prepare, draw and download here; <button class="primary" onClick={onConnect}>Connect Keyboard</button> over USB to upload.</p>}
+      {transport && !usb && <p class="banner">Uploading needs the USB cable. You can still prepare and download a keyboard-ready GIF here.</p>}
+      {usb && !screen && !transport.mock && (
         <p class="banner">This page can't reach the keyboard's screen interface yet. <button onClick={onGrant}>Grant screen access</button> and pick the keyboard again.</p>
       )}
 
@@ -230,7 +233,7 @@ export function Screen({ transport, screen, onGrant }: Props) {
         <button onClick={download} disabled={!result}>Download keyboard-ready GIF</button>
         <span class="spacer" />
         <Status msg={progress ? `Sending ${progress[0]} / ${progress[1]}…` : msg} fallback={blocked ?? 'Uploading replaces the current screen image.'} />
-        <button class="primary big" onClick={upload} disabled={!result || !screen || transport.kind !== 'usb' || !!progress || !!working}>Upload to keyboard</button>
+        <button class="primary big" onClick={upload} disabled={!result || !screen || !usb || !!progress || !!working}>Upload to keyboard</button>
       </div>
 
       <div class="reset-box">
