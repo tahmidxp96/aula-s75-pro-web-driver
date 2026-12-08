@@ -629,3 +629,41 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .dev-tools[open] > summary h2::after { content: " −"; }
 .dev-tools > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .dev-body { display: grid; gap: 16px; margin-top: 16px; }
+
+/* Screen page: one workspace. Preview on the left (stays in view), sources on the right. */
+.screen-card { display: grid; gap: 14px; }
+.screen-tabs { align-items: center; gap: 10px; }
+.screen-work { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: start; }
+.screen-side { display: grid; gap: 12px; justify-items: center; position: sticky; top: 76px; width: 270px; }
+.screen-side > * { width: 100%; }
+.screen-side > .preview { width: 270px; }
+.screen-panel { min-width: 0; display: grid; gap: 12px; align-content: start; }
+.screen-panel .library { margin: 0; }
+.sample-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; max-height: 440px; overflow-y: auto; overscroll-behavior: contain; padding: 2px 4px 4px 2px; scrollbar-width: thin; }
+.chip-n { opacity: .6; font-size: 11px; margin-left: 2px; }
+.adjust { display: grid; gap: 10px; justify-items: stretch; }
+.adjust > .seg { justify-content: center; }
+.adjust > .seg button { flex: 1; }
+.stats-box > summary { cursor: pointer; }
+.stats-box .stats { margin-top: 8px; }
+.dropzone { display: grid; justify-items: center; gap: 8px; padding: 34px 18px; border: 2px dashed var(--line-2); border-radius: 18px; text-align: center; cursor: pointer; background: var(--slab); }
+.dropzone:hover { border-color: var(--accent); }
+.file-panel { display: grid; gap: 12px; }
+.screen-panel .factory { padding: 18px; border-radius: 18px; background: var(--slab); display: grid; gap: 10px; }
+.screen-panel .factory p, .screen-panel .factory h3 { margin: 0; }
+.screen-bar button { white-space: nowrap; }
+.screen-bar { flex-wrap: nowrap; gap: 8px; align-items: center; margin-top: 4px; }
+.screen-bar-text { display: grid; gap: 2px; min-width: 0; }
+.screen-bar-text b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen-bar-text .status { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+@media (max-width: 760px) {
+  .screen-work { grid-template-columns: 1fr; gap: 14px; }
+  .screen-side { position: static; width: 100%; justify-items: center; }
+  .screen-side > .preview { width: 162px; height: 288px; border-width: 4px; border-radius: 16px; }
+  .screen-side > .preview canvas { width: 154px; height: 280px; }
+  .screen-tabs .seg { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+  .screen-tabs .seg button { flex: none; }
+  .sample-grid { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); max-height: 52vh; }
+  .screen-bar .status { font-size: 12px; }
+  .screen-bar button.primary.big { min-height: 40px; padding: 8px 16px; }
+}

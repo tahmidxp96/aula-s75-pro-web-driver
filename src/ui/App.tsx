@@ -48,7 +48,7 @@ const TABS = [
   { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
     steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
   { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: false, sub: 'Put a GIF or picture on the 135 × 240 screen.',
-    steps: ['Pick an animation from the library, drop in your own picture or GIF, or search GIPHY.', 'Adjust fit, zoom and crop until the preview looks right.', 'Connect the USB cable and click Upload to keyboard.'] },
+    steps: ['Choose what to show: a built-in animation, your own file, GIPHY, a link, a drawing or the factory animation.', 'Check the preview. For your own pictures, pick Fill, Whole or Stretch.', 'Connect the USB cable and click Upload.'] },
   { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
   { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',

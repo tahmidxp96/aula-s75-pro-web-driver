@@ -1,11 +1,11 @@
-import { Tip } from './tips';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { SAMPLES, type Sample } from '../media';
 import { SAMPLE_GROUPS } from '../media/samples';
 import { SCREEN_H, SCREEN_W } from '../protocol/s75pro/screen';
 
-type Source = 'puns' | 'giphy' | 'url';
-interface Props { sample: string | null; onSample: (id: string) => void; onFile: (f: File) => void }
+export type LibrarySource = 'builtin' | 'giphy' | 'url';
+interface Props { src: LibrarySource; sample: string | null; onSample: (id: string) => void; onFile: (f: File) => void }
+const GROUP_KEY = 'kbwd.sampleGroup';
 
 const KEY_STORE = 'kbwd.giphyKey';
 const TOPICS: [string, string][] = [
@@ -16,15 +16,14 @@ const TOPICS: [string, string][] = [
 
 interface GiphyGif { id: string; title: string; images: { fixed_width_small: { url: string }; downsized: { url: string }; original: { url: string } } }
 
-/** Animated thumbnail: one still frame, plays while the pointer moves over it. Uses
- *  pointermove rather than mouseenter, so thumbnails that slide under a still pointer
- *  while the page scrolls don't start and stop. */
-function Thumb({ s }: { s: Sample }) {
+/** Animated thumbnail: one still frame. It plays while the pointer moves over it (pointermove,
+ *  so thumbnails sliding under a still pointer don't flicker) and keeps playing while selected,
+ *  so a tap on a touch screen shows the animation too. */
+function Thumb({ s, active }: { s: Sample; active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const raf = useRef(0);
   const playing = useRef(false);
   const draw = (t: number) => { const g = ref.current?.getContext('2d'); if (g) { g.clearRect(0, 0, SCREEN_W, SCREEN_H); s.draw(g, t); } };
-  useEffect(() => { draw(.35); return () => cancelAnimationFrame(raf.current); }, []);
   const play = () => {
     if (playing.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     playing.current = true;
@@ -33,30 +32,34 @@ function Thumb({ s }: { s: Sample }) {
     raf.current = requestAnimationFrame(step);
   };
   const stop = () => { playing.current = false; cancelAnimationFrame(raf.current); draw(.35); };
-  return <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} onPointerMove={play} onPointerLeave={stop} aria-hidden="true" />;
+  useEffect(() => { draw(.35); return () => cancelAnimationFrame(raf.current); }, []);
+  useEffect(() => { active ? play() : stop(); }, [active]);
+  return <canvas ref={ref} width={SCREEN_W} height={SCREEN_H} onPointerMove={play} onPointerLeave={() => { if (!active) stop(); }} aria-hidden="true" />;
 }
 
-/** One group as a horizontal row: the page wheel keeps scrolling the page. */
-function SampleRow({ label, items, sample, onSample }: { label: string; items: Sample[]; sample: string | null; onSample: (id: string) => void }) {
-  const row = useRef<HTMLDivElement>(null);
-  const page = (dir: number) => row.current?.scrollBy({ left: dir * row.current.clientWidth * .85, behavior: 'smooth' });
-  return (
-    <div class="sample-row">
-      <div class="sample-row-head">
-        <h4 class="sample-group">{label} <span class="muted">· {items.length}</span></h4>
-        <span class="spacer" />
-        <button class="x" aria-label={`Scroll ${label} left`} onClick={() => page(-1)}>‹</button>
-        <button class="x" aria-label={`Scroll ${label} right`} onClick={() => page(1)}>›</button>
-      </div>
-      <div class="samples" ref={row}>
-        {items.map((s) => (
-          <button key={s.id} class={`sample${sample === s.id ? ' on' : ''}`} aria-pressed={sample === s.id} onClick={() => onSample(s.id)}>
-            <Thumb s={s} /><span>{s.name}</span>
-          </button>
-        ))}
-      </div>
+/** The built-in animations: one category at a time, picked with chips. */
+function Builtin({ sample, onSample }: { sample: string | null; onSample: (id: string) => void }) {
+  const [group, setGroup] = useState<string>(() => {
+    const own = SAMPLES.find((x) => x.id === sample)?.group;
+    try { return own ?? localStorage.getItem(GROUP_KEY) ?? 'puns'; } catch { return own ?? 'puns'; }
+  });
+  const pick = (g: string) => { setGroup(g); try { localStorage.setItem(GROUP_KEY, g); } catch {} };
+  const items = SAMPLES.filter((x) => (x.group ?? 'puns') === group);
+  return <>
+    <div class="chips" role="group" aria-label="Animation category">
+      {SAMPLE_GROUPS.map(([gid, label]) => (
+        <button key={gid} class={`chip-btn${group === gid ? ' on' : ''}`} aria-pressed={group === gid} onClick={() => pick(gid)}>
+          {label} <span class="chip-n">{SAMPLES.filter((x) => (x.group ?? 'puns') === gid).length}</span></button>
+      ))}
     </div>
-  );
+    <div class="sample-grid" key={group}>
+      {items.map((x) => (
+        <button key={x.id} class={`sample${sample === x.id ? ' on' : ''}`} aria-pressed={sample === x.id} onClick={() => onSample(x.id)}>
+          <Thumb s={x} active={sample === x.id} /><span>{x.name}</span>
+        </button>
+      ))}
+    </div>
+  </>;
 }
 
 async function fetchGif(url: string, name: string): Promise<File> {
@@ -67,8 +70,7 @@ async function fetchGif(url: string, name: string): Promise<File> {
   return new File([b], name, { type: b.type });
 }
 
-export function GifLibrary({ sample, onSample, onFile }: Props) {
-  const [src, setSrc] = useState<Source>('puns');
+export function GifLibrary({ src, sample, onSample, onFile }: Props) {
   const [apiKey, setApiKey] = useState(() => { try { return localStorage.getItem(KEY_STORE) ?? ''; } catch { return ''; } });
   const [draftKey, setDraftKey] = useState('');
   const [q, setQ] = useState('');
@@ -120,25 +122,7 @@ export function GifLibrary({ sample, onSample, onFile }: Props) {
 
   return (
     <div class="library">
-      <div class="row wrap library-head">
-        <h3>GIF library</h3>
-        <Tip label="About the animation library">Built-in animations are drawn by this page, so they work offline. GIPHY needs a free key, and From link loads an image from any web address.</Tip>
-        <span class="spacer" />
-        <div class="seg" role="tablist" aria-label="GIF source">
-          {([['puns', 'Built-in'], ['giphy', 'GIPHY'], ['url', 'From link']] as [Source, string][]).map(([id, l]) => (
-            <button key={id} role="tab" aria-selected={src === id} onClick={() => { setSrc(id); setErr(''); }}>{l}</button>
-          ))}
-        </div>
-      </div>
-
-      {src === 'puns' && <>
-        <p class="muted small">{SAMPLES.length} original animations, drawn in your browser. Move the pointer over one to play it; scroll each row sideways.</p>
-        <div class="sample-lib">
-          {SAMPLE_GROUPS.map(([gid, label]) => (
-            <SampleRow key={gid} label={label} items={SAMPLES.filter((s) => (s.group ?? 'puns') === gid)} sample={sample} onSample={onSample} />
-          ))}
-        </div>
-      </>}
+      {src === 'builtin' && <Builtin sample={sample} onSample={onSample} />}
 
       {src === 'giphy' && (!apiKey ? (
         <div class="giphy-setup">

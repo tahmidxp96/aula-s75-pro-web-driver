@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { MAX_FRAMES, SCREEN_H, SCREEN_W, chunkCount } from '../protocol/s75pro/screen';
-import { encodeGif, type RgbaFrame } from '../media';
+import { MAX_FRAMES, SCREEN_H, SCREEN_W } from '../protocol/s75pro/screen';
+import type { RgbaFrame } from '../media';
 import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { Tip } from './tips';
-import { setBusy } from '../core/pwa';
 
 // Draw your own screen animation: brush, eraser, text and pictures, frame by frame.
 // AULA's editor allows 30–500 ms per frame; the keyboard stores delays in 2 ms steps.
@@ -34,12 +33,16 @@ async function fromPng(url: string): Promise<Uint8ClampedArray> {
 }
 
 interface Props {
-  /** Why uploading isn't possible right now, or null. */
-  blocked: string | null;
-  send: (frames: RgbaFrame[], onProgress: (done: number, total: number) => void) => Promise<void>;
+  /** Gets the drawing as keyboard frames whenever it changes. */
+  onFrames: (frames: RgbaFrame[]) => void;
+  /** Filled with a function that wipes the drawing, for the page's Start over button. */
+  resetRef: { current: (() => void) | null };
+  /** Pauses the frame preview, so an upload doesn't race the animation. */
+  busy: boolean;
 }
 
-export function ScreenEditor({ blocked, send }: Props) {
+/** Renders two grid cells: the drawing canvas (in the preview column) and the tools. */
+export function ScreenEditor({ onFrames, resetRef, busy }: Props) {
   const [frames, setFrames] = useState<EFrame[]>(() => [blank()]);
   const [cur, setCur] = useState(0);
   const [tool, setTool] = useState<Tool>('brush');
@@ -50,7 +53,6 @@ export function ScreenEditor({ blocked, send }: Props) {
   const [bold, setBold] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [msg, setMsg] = useState('');
-  const [progress, setProgress] = useState<[number, number] | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const undo = useRef<{ id: number; rgba: Uint8ClampedArray }[]>([]);
   const drawing = useRef<{ x: number; y: number } | null>(null);
@@ -163,104 +165,77 @@ export function ScreenEditor({ blocked, send }: Props) {
   const setDelay = (ms: number, everyFrame = false) => update((x) => x.map((f, i) => (everyFrame || i === cur ? { ...f, delay: clampDelay(ms) } : f)));
   const clearAll = () => { if (confirm('Delete every frame of this drawing?')) { undo.current = []; update(() => [blank()]); setCur(0); } };
 
-  const out = (): RgbaFrame[] => frames.map((f) => ({ rgba: f.rgba, delayMs: f.delay }));
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([encodeGif(out()) as BlobPart], { type: 'image/gif' }));
-    Object.assign(document.createElement('a'), { href: url, download: 'my-screen-s75.gif' }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
-  const upload = async () => {
-    setMsg(''); setPlaying(false); setBusy('screen-editor', true);
-    try { await send(out(), (d, n) => setProgress([d, n])); setMsg('Uploaded. If the screen didn\'t change, switch the keyboard\'s screen to GIF mode.'); }
-    catch (e) { setMsg('Upload failed: ' + (e as Error).message); }
-    finally { setProgress(null); setBusy('screen-editor', false); }
-  };
+  useEffect(() => { onFrames(frames.map((f) => ({ rgba: f.rgba, delayMs: f.delay }))); }, [frames]);
+  useEffect(() => { resetRef.current = clearAll; return () => { resetRef.current = null; }; });
+  useEffect(() => { if (busy) setPlaying(false); }, [busy]);
 
-  const total = frames.reduce((a, f) => a + f.delay, 0);
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
 
   return (
-    <section class="card">
-      <header class="row">
-        <h2>Draw your own</h2>
-        <Tip label="About the screen editor">Paint, write text or drop in pictures, one frame at a time, then upload the result. Your drawing is kept in this browser, so you can come back to it.</Tip>
-      </header>
-      <p class="muted small">Make a picture or a short animation for the screen, frame by frame.</p>
-
-      <div class="screen-grid">
-        <div class="editor-stage">
-          <div class="preview">
-            <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} class={`draw ${tool}`} aria-label={`Frame ${cur + 1} of ${frames.length}`}
-              onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
-          </div>
-          <div class="row wrap" style="justify-content:center">
-            <button onClick={undoLast} disabled={!undo.current.length || playing}>Undo</button>
-            <button onClick={() => setPlaying((p) => !p)} disabled={frames.length < 2}>{playing ? 'Stop preview' : 'Play preview'}</button>
-          </div>
+    <>
+      <div class="screen-side">
+        <div class="preview">
+          <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} class={`draw ${tool}`} aria-label={`Frame ${cur + 1} of ${frames.length}`}
+            onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
         </div>
-
-        <div class="opts">
-          <fieldset>
-            <legend>Draw</legend>
-            <div class="seg" role="radiogroup" aria-label="Tool">
-              {([['brush', 'Brush'], ['eraser', 'Eraser'], ['text', 'Text']] as [Tool, string][]).map(([t, n]) => (
-                <button key={t} role="radio" aria-checked={tool === t} onClick={() => setTool(t)}>{n}</button>))}
-            </div>
-            <div class="field"><span>Colour</span><ColorField label="Drawing colour" value={color} onChange={setColor} /></div>
-            {tool !== 'text' && <div class="field"><span>Size</span>
-              <div class="seg" role="radiogroup" aria-label="Brush size">
-                {SIZES.map((s) => <button key={s.px} role="radio" aria-checked={size === s.px} onClick={() => setSize(s.px)}>{s.name}</button>)}
-              </div></div>}
-            {tool === 'text' && <>
-              <label class="field"><span>Text</span>
-                <input class="text" value={text} maxLength={40} onInput={(e) => setText((e.target as HTMLInputElement).value)} /></label>
-              <label class="field"><span>Font size <b>{font}</b></span>
-                <input type="range" min={10} max={72} value={font} onInput={(e) => setFont(num(e))} /></label>
-              <label class="check"><input type="checkbox" checked={bold} onChange={(e) => setBold((e.target as HTMLInputElement).checked)} /><span>Bold</span></label>
-              <p class="muted small">Click the screen where the middle of the text should go.</p>
-            </>}
-            <div class="row wrap">
-              <button onClick={fillFrame}>Fill frame with colour</button>
-              <label class="button">Add picture…<input type="file" accept="image/*" hidden
-                onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) addPicture(f); (e.target as HTMLInputElement).value = ''; }} /></label>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Frame {cur + 1} of {frames.length}</legend>
-            <label class="field"><span>Show for <b>{frame.delay}</b> ms</span>
-              <input type="range" min={MIN_DELAY} max={MAX_DELAY} step={10} value={frame.delay} onInput={(e) => setDelay(num(e))} /></label>
-            <div class="row wrap">
-              <button onClick={() => setDelay(frame.delay, true)} disabled={frames.length < 2}>Use for every frame</button>
-              <button onClick={() => insert(blank('#000000', frame.delay))}>New frame</button>
-              <button onClick={() => insert({ ...frame, id: nextId++, rgba: frame.rgba.slice() })}>Copy frame</button>
-              <button onClick={remove}>Delete frame</button>
-              <button onClick={() => move(-1)} disabled={cur === 0} aria-label="Move frame earlier">◀</button>
-              <button onClick={() => move(1)} disabled={cur === frames.length - 1} aria-label="Move frame later">▶</button>
-            </div>
-          </fieldset>
+        <div class="row wrap" style="justify-content:center">
+          <button onClick={undoLast} disabled={!undo.current.length || playing}>Undo</button>
+          <button onClick={() => setPlaying((p) => !p)} disabled={frames.length < 2}>{playing ? 'Stop preview' : 'Play preview'}</button>
         </div>
       </div>
 
-      <div class="frame-strip" role="listbox" aria-label="Frames">
-        {frames.map((f, i) => (
-          <button key={f.id} role="option" aria-selected={i === cur} class={i === cur ? 'sel' : ''} onClick={() => { setPlaying(false); setCur(i); }}
-            aria-label={`Frame ${i + 1}, ${f.delay} ms`}>
-            <canvas width={SCREEN_W} height={SCREEN_H} ref={(c) => { c?.getContext('2d')!.putImageData(new ImageData(f.rgba.slice(), SCREEN_W, SCREEN_H), 0, 0); }} />
-            <span>{f.delay}</span>
-          </button>
-        ))}
-      </div>
-      <p class="muted small">{frames.length} frame{frames.length === 1 ? '' : 's'} · {(total / 1000).toFixed(1)} s · {chunkCount(frames.length).toLocaleString()} packets to upload. The number under each frame is its time in ms.</p>
+      <div class="screen-panel opts">
+        <p class="muted small">Paint, write or add pictures, one frame at a time. <Tip label="About the screen editor">Your drawing is kept in this browser, so you can come back to it. The number under each frame is how long it shows, in ms.</Tip></p>
+        <fieldset>
+          <legend>Draw</legend>
+          <div class="seg" role="radiogroup" aria-label="Tool">
+            {([['brush', 'Brush'], ['eraser', 'Eraser'], ['text', 'Text']] as [Tool, string][]).map(([t, n]) => (
+              <button key={t} role="radio" aria-checked={tool === t} onClick={() => setTool(t)}>{n}</button>))}
+          </div>
+          <div class="field"><span>Colour</span><ColorField label="Drawing colour" value={color} onChange={setColor} /></div>
+          {tool !== 'text' && <div class="field"><span>Size</span>
+            <div class="seg" role="radiogroup" aria-label="Brush size">
+              {SIZES.map((s) => <button key={s.px} role="radio" aria-checked={size === s.px} onClick={() => setSize(s.px)}>{s.name}</button>)}
+            </div></div>}
+          {tool === 'text' && <>
+            <label class="field"><span>Text</span>
+              <input class="text" value={text} maxLength={40} onInput={(e) => setText((e.target as HTMLInputElement).value)} /></label>
+            <label class="field"><span>Font size <b>{font}</b></span>
+              <input type="range" min={10} max={72} value={font} onInput={(e) => setFont(num(e))} /></label>
+            <label class="check"><input type="checkbox" checked={bold} onChange={(e) => setBold((e.target as HTMLInputElement).checked)} /><span>Bold</span></label>
+            <p class="muted small">Click the screen where the middle of the text should go.</p>
+          </>}
+          <div class="row wrap">
+            <button onClick={fillFrame}>Fill frame with colour</button>
+            <label class="button">Add picture…<input type="file" accept="image/*" hidden
+              onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) addPicture(f); (e.target as HTMLInputElement).value = ''; }} /></label>
+          </div>
+        </fieldset>
 
-      {progress && <progress max={progress[1]} value={progress[0]} style="width:100%" />}
-      <div class="row wrap apply-bar">
-        <button onClick={download}>Download GIF</button>
-        <button onClick={clearAll}>Start over</button>
-        <span class="spacer" />
-        <Status msg={progress ? `Sending ${progress[0]} / ${progress[1]}…` : msg} fallback={blocked ?? 'Uploading replaces the current screen image.'} />
-        <button class="primary big" onClick={upload} disabled={!!blocked || !!progress}>Upload to keyboard</button>
+        <fieldset>
+          <legend>Frame {cur + 1} of {frames.length}</legend>
+          <label class="field"><span>Show for <b>{frame.delay}</b> ms</span>
+            <input type="range" min={MIN_DELAY} max={MAX_DELAY} step={10} value={frame.delay} onInput={(e) => setDelay(num(e))} /></label>
+          <div class="row wrap">
+            <button onClick={() => setDelay(frame.delay, true)} disabled={frames.length < 2}>Use for every frame</button>
+            <button onClick={() => insert(blank('#000000', frame.delay))}>New frame</button>
+            <button onClick={() => insert({ ...frame, id: nextId++, rgba: frame.rgba.slice() })}>Copy frame</button>
+            <button onClick={remove}>Delete frame</button>
+            <button onClick={() => move(-1)} disabled={cur === 0} aria-label="Move frame earlier">◀</button>
+            <button onClick={() => move(1)} disabled={cur === frames.length - 1} aria-label="Move frame later">▶</button>
+          </div>
+        </fieldset>
+        <div class="frame-strip" role="listbox" aria-label="Frames">
+          {frames.map((f, i) => (
+            <button key={f.id} role="option" aria-selected={i === cur} class={i === cur ? 'sel' : ''} onClick={() => { setPlaying(false); setCur(i); }}
+              aria-label={`Frame ${i + 1}, ${f.delay} ms`}>
+              <canvas width={SCREEN_W} height={SCREEN_H} ref={(c) => { c?.getContext('2d')!.putImageData(new ImageData(f.rgba.slice(), SCREEN_W, SCREEN_H), 0, 0); }} />
+              <span>{f.delay}</span>
+            </button>
+          ))}
+        </div>
+        {msg && <Status msg={msg} />}
       </div>
-    </section>
+    </>
   );
 }
