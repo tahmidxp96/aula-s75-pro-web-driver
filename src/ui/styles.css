@@ -45,7 +45,9 @@
 
 /* ─────────── Base ─────────── */
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-padding-top: 90px; }
+/* scrollbar-gutter: the scrollbar's space is kept even on pages short enough not to scroll
+   (Macros), so the header and sidebar don't jump sideways when switching pages. */
+html { -webkit-text-size-adjust: 100%; background: var(--page); scroll-padding-top: 90px; scrollbar-gutter: stable; }
 body { margin: 0; color: var(--ink); min-height: 100dvh; }
 h1, h2, h3, .page-title, button:not(.key), label.button, .el-l, .pill-k, th, legend, .field > span:first-child, .badge, summary {
   text-transform: lowercase;
