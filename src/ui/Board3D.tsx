@@ -43,29 +43,6 @@ function Clock() {
     <small>{now.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></>;
 }
 
-// Flat or 3D for the lighting previews, shared by every preview and remembered.
-export type BoardView = 'flat' | '3d';
-const VIEW_KEY = 'kbwd.boardView';
-const viewSubs = new Set<(v: BoardView) => void>();
-const readView = (): BoardView => { try { return localStorage.getItem(VIEW_KEY) === 'flat' ? 'flat' : '3d'; } catch { return '3d'; } };
-export function useBoardView(): [BoardView, (v: BoardView) => void] {
-  const [v, setV] = useState(readView);
-  useEffect(() => { viewSubs.add(setV); return () => { viewSubs.delete(setV); }; }, []);
-  const set = (n: BoardView) => { try { localStorage.setItem(VIEW_KEY, n); } catch {} viewSubs.forEach((f) => f(n)); };
-  return [v, set];
-}
-
-/** The small switch shown in a preview's caption: Flat, or the 3D view (named by `other`). */
-export function ViewSwitch({ other = '3D' }: { other?: string }) {
-  const [v, set] = useBoardView();
-  return (
-    <span class="seg view-switch" role="radiogroup" aria-label="Preview style">
-      <button role="radio" aria-checked={v === 'flat'} onClick={() => set('flat')}>Flat</button>
-      <button role="radio" aria-checked={v === '3d'} onClick={() => set('3d')}>{other}</button>
-    </span>
-  );
-}
-
 interface Props {
   /** Extra classes on the board: an effect family (breath, wave…), rainbow, off. */
   class?: string;
@@ -84,7 +61,7 @@ interface Props {
 }
 
 export interface Focus { x: number; y: number; span: number }
-/** The screen corner, for the Screen page. */
+/** The screen corner. */
 export const SCREEN_FOCUS: Focus = { x: SCREEN_AREA.x + SCREEN_AREA.w / 2, y: SCREEN_AREA.row + SCREEN_AREA.rows / 2, span: 3 };
 
 /**

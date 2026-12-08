@@ -3,7 +3,6 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { S75PRO } from '../devices/layouts/s75pro';
 import { KeyboardView } from './KeyboardView';
-import { Board3D, ViewSwitch, useBoardView } from './Board3D';
 import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
@@ -38,11 +37,8 @@ function Preview({ l }: { l: L }) {
     const r = Math.hypot(x - .5, (y - .5) * .4) * 1.6;
     return `--x:${x.toFixed(3)};--p:${p.toFixed(3)};--r:${r.toFixed(3)};--n:${hash(x * 97 + y * 13).toFixed(3)}`;
   };
-  const [view] = useBoardView();
   const cls = `${fam}${rainbow ? ' rainbow' : ''}`;
   const style = `--lc:${hexColor(l.color)};--lb:${(0.25 + 0.75 * l.brightness / LIGHT_MAX).toFixed(2)};--dur:${dur}s`;
-  // "Light" shows only the lights under the caps, on a low tilted plane.
-  if (view === '3d') return <figure class={`deck deck3d ${cls}`} aria-hidden="true" style={style}><Board3D class={`lights ${cls}`} style={style} vars={vars} /></figure>;
   return (
     <figure class={`deck ${cls}`} aria-hidden="true" style={style}>
       <KeyboardView layout={S75PRO} varsFor={vars} />
@@ -94,7 +90,7 @@ export function Lighting({ transport }: { transport: Transport }) {
       </header>
       <div class="deck-pin">
         <Preview l={l} />
-        <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}{l.rainbow ? ' · rainbow' : ''}</span><span>Approximate; nothing is sent until you apply. <ViewSwitch other="Light" /></span></p>
+        <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}{l.rainbow ? ' · rainbow' : ''}</span><span>Approximate; nothing is sent until you apply.</span></p>
       </div>
 
       <div class="effects" role="radiogroup" aria-label="Effect">

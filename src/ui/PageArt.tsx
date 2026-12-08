@@ -1,9 +1,8 @@
 import type { KeyDef } from '../devices/layouts/types';
-import { Board3D, type Focus } from './Board3D';
+import { Board3D, SCREEN_FOCUS, type Focus } from './Board3D';
 
 // Each page header shows the part of the keyboard that page is about, cropped and faded
-// into the corner. Lighting and Screen have the board in their previews already, and
-// Advanced is a tool page, so those three get none: one board per screen.
+// into the corner. Advanced is a tool page, so it gets none.
 
 const DARK = '--kc:#141416';
 const hash = (n: number) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1;
@@ -19,6 +18,10 @@ interface Art {
 }
 
 const ARTS: Record<string, Art> = {
+  // Only the lights, no case or caps, with the rainbow wave running through them.
+  lighting: { focus: { x: 7, y: 2.5, span: 11 }, class: 'lights', idle: true, style: '--lb:.6' },
+  // The screen corner, showing the clock.
+  screen: { focus: { ...SCREEN_FOCUS, x: SCREEN_FOCUS.x - 0.8, span: 5.5 }, style: '--lc:#fff;--lb:.3' },
   // The Fn row lit, the rest dark: this page is about what keys do.
   keymap: { focus: { x: 7.5, y: 1.4, span: 8 }, class: 'static', vars: (_d, _x, y) => (y < 1 / 6 ? '--kc:#fff' : DARK) },
   // A short sequence of keys pressing one after another.

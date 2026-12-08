@@ -14,7 +14,6 @@ import { ScreenEditor } from './ScreenEditor';
 import { InstallHint } from './InstallHint';
 import { onPwaChange, setBusy, takePendingImage } from '../core/pwa';
 import { getOS } from '../core/platform';
-import { Board3D, SCREEN_FOCUS, ViewSwitch, useBoardView } from './Board3D';
 
 // Works without a keyboard too (prepare, edit, download); uploading needs one over USB.
 interface Props { transport?: Transport; screen?: HIDDevice; onGrant: () => void; onConnect: () => void }
@@ -49,15 +48,12 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
     return v;
   });
   const [result, setResult] = useState<{ frames: RgbaFrame[]; stats: PrepareStats } | null>(null);
-  const [view] = useBoardView();
-  const on3d = view === '3d' && !!result;
   const [drawn, setDrawn] = useState<RgbaFrame[]>([]);
   const drawReset = useRef<(() => void) | null>(null);
   const [working, setWorking] = useState('');
   const [msg, setMsg] = useState('');
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const mini = useRef<HTMLCanvasElement>(null); // the same picture on the 3D board's screen
   const [sample, setSample] = useState<string | null>(null);
   const [name, setName] = useState('');
   const pickSample = (x: Sample) => { setSample(x.id); setName(x.name); setMsg(''); setFile(sampleFile(x)); };
@@ -114,20 +110,18 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
     const fr = result?.frames;
     if (!ctx) return;
     if (!fr?.length) { ctx.clearRect(0, 0, SCREEN_W, SCREEN_H); return; }
-    const mctx = () => mini.current?.getContext('2d');
     let i = 0, t: ReturnType<typeof setTimeout>;
     const img = new ImageData(SCREEN_W, SCREEN_H);
     const draw = () => {
       img.data.set(fr[i].rgba);
       ctx.putImageData(img, 0, 0);
-      mctx()?.putImageData(img, 0, 0);
       const d = fr[i].delayMs;
       i = (i + 1) % fr.length;
       if (fr.length > 1) t = setTimeout(draw, d);
     };
     draw();
     return () => clearTimeout(t);
-  }, [result, src === 'draw', on3d]);
+  }, [result, src === 'draw']);
 
   // What Download and Upload send: the drawing on the Draw tab, the prepared picture elsewhere.
   const drawing = src === 'draw';
@@ -194,13 +188,11 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
           <div class="screen-side">
             <label class="preview drop" onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer?.files[0]; if (f) { setSrc('file'); pickFile(f); } }}>
-              <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} aria-label="Screen preview" hidden={on3d} />
-              {on3d && <Board3D focus={SCREEN_FOCUS} class="framed" screen={<canvas ref={mini} width={SCREEN_W} height={SCREEN_H} />} />}
+              <canvas ref={canvas} width={SCREEN_W} height={SCREEN_H} aria-label="Screen preview" />
               {!result && <span class="muted small">Pick something on the right,<br />or drop a picture here</span>}
               {working && <span class="working small">{working}</span>}
               {fileInput}
             </label>
-            {result && <p class="deck-caption screen-view"><span>{on3d ? 'On the keyboard' : 'The screen alone'}</span><ViewSwitch /></p>}
 
             {adjustable && <div class="adjust">
               <div class="seg" role="radiogroup" aria-label="Fit">
