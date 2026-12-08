@@ -43,7 +43,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 </p>
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/guide.svg" width="49%" alt="Guide: every Fn shortcut from the manual on a clickable keyboard. Works without a keyboard."></a>
-  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/settings.svg" width="49%" alt="Settings: layout, system keys, sleep, and the clock, set when you connect. USB and 2.4 GHz."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/settings.svg" width="49%" alt="Settings: layout, system keys, sleep, and the screen clock. USB and 2.4 GHz."></a>
 </p>
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/diagnostics.svg" width="49%" alt="Diagnostics: switch tester, rollover test and polling rate. Works with any keyboard."></a>
@@ -62,7 +62,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Guide | Every Fn shortcut from the manual on a clickable keyboard, for the Windows, macOS, iOS and Android modes, plus pairing steps. Works without a keyboard. |
-| Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |
+| Settings | Layout, system keys, sleep, and the keyboard's clock, set with one click or, if you turn it on, each time the keyboard connects. |
 | Diagnostics | Switch tester for dead keys and chatter, rollover test, and polling rate compared with the spec. Works with any keyboard. |
 | Advanced | Setup help for your OS, device details, a raw HID console, a log, and the build version. |
 
@@ -214,7 +214,7 @@ Screen uploads need the USB cable and access to the keyboard's screen interface.
 <summary><b>The clock is wrong after turning the keyboard off.</b></summary>
 <br>
 
-The power switch resets the clock. With auto-sync on (the default), reconnecting sets it again.
+The power switch resets the clock. Click **Sync Clock Now** on **Settings**, or turn on **Set clock automatically when the keyboard connects** there. It's off by default because setting the clock sends the screen back to its home page, which stops a GIF that was playing.
 </details>
 
 When you report a bug, include the version from **Advanced → About this build**.

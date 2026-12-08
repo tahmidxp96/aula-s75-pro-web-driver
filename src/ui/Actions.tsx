@@ -24,7 +24,7 @@ export function Actions({ transport }: { transport: Transport }) {
   return (
     <section class="card">
       <h2>Clock &amp; battery</h2>
-      <p class="muted small">Sets the clock on the keyboard's screen. Turning the keyboard's power switch off resets it, so it's set automatically each time the keyboard connects. Battery is only reported over the 2.4 GHz receiver.</p>
+      <p class="muted small">Sets the clock on the keyboard's screen. Turning the keyboard's power switch off resets it. Setting it sends the screen back to its home page and stops a GIF, so it isn't set on connect unless you turn that on below. Battery is only reported over the 2.4 GHz receiver.</p>
       <label class="check" style="margin:12px 0">
         <input type="checkbox" role="switch" checked={auto} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setAuto(v); setAutoClock(v); }} />
         <span>Set clock automatically when the keyboard connects</span>

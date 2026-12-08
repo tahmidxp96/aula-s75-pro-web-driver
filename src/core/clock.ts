@@ -12,6 +12,7 @@ export async function syncClock(t: Transport, now = new Date(), quiet = false) {
 }
 
 // The manual: after the power switch is turned off, time and date must be set again by a driver.
-// So by default the clock is set each time the keyboard connects.
-export const getAutoClock = () => { try { return localStorage.getItem(AUTO_KEY) !== '0'; } catch { return true; } };
+// Setting it on every connect is opt-in, though: the write sends the keyboard's screen back to its
+// home page, which stops a GIF that was playing.
+export const getAutoClock = () => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch { return false; } };
 export const setAutoClock = (on: boolean) => { try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch {} };

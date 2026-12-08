@@ -269,7 +269,7 @@ const CARDS = [
   },
   {
     name: 'settings', eyebrow: 'USB · 2.4 GHz', title: 'Settings',
-    line: 'Sleep, system keys, and a clock set for you.',
+    line: 'Sleep, system keys, and the screen clock.',
     focus: { x: 14.6, y: 0.9, cy: 140 }, zoom: 2.1,
     look: (key) => key.id === 'Knob' ? { glow: '#ececec', knob: true } : { cap: DARK },
     extraCss: `.knob { transform-box: fill-box; transform-origin: 50% 50%; animation: turn 6s ease-in-out infinite; }

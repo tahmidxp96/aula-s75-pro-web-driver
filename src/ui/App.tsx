@@ -52,7 +52,7 @@ const TABS = [
   { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
   { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
-    steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'The clock on the screen is set for you every time the keyboard connects.'] },
+    steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'Turning the power switch off resets the screen clock. Click Sync Clock Now to set it.'] },
   { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',
     steps: ['Press every key. Each one turns green once it registers.', 'Roll your fingers across many keys at once to estimate the polling rate.', 'A red outline means a key fired twice; that switch may be dirty or worn.'] },
   { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help, permissions and the installed app, with developer tools at the bottom.',
