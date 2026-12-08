@@ -29,13 +29,13 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 2. Open [the app](https://tahmidxp96.github.io/aula-s75-pro-web-driver/) in desktop Chrome, Edge or Opera and click **Connect Keyboard**.
 3. Pick the keyboard in the browser's device list. After the first time, the page reconnects by itself when you plug the keyboard in.
 
-No keyboard nearby? Click **Try Mock USB** to look around with a simulated one.
+No keyboard nearby? Click **Try a demo** to look around with a pretend one.
 
 ## What you can do
 
 | Section | What it does |
 |---|---|
-| Lighting | Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. Per-key colours: paint each key its own colour and save it to the keyboard (experimental). Music and screen lighting: the keys react to your microphone or a shared tab's sound, or follow the colours on your screen, streamed live over USB (experimental). Control of the side and bottom lights and the top light bar doesn't work correctly yet; an experimental card can only turn the side and bottom lights on or off. It might improve in a future update. Until then, use the keyboard: <kbd>Fn</kbd> + <kbd>Z</kbd> for the light bar, <kbd>Fn</kbd> + <kbd>/</kbd>, Right Shift, Right Alt and Right Ctrl for the side and bottom lights. The Guide lists all these shortcuts. |
+| Lighting | One switch picks what lights the keys: a built-in effect, per-key colours, or music and screen. Every built-in effect, with colour, brightness, speed and direction. A preview keyboard shows the effect before you apply it. Per-key colours: paint each key its own colour and apply it to the keyboard (experimental). Music and screen lighting: the keys react to your microphone or a shared tab's sound, or follow the colours on your screen, streamed live over USB (experimental). Control of the side and bottom lights and the top light bar doesn't work correctly yet; an experimental card can only turn the side and bottom lights on or off. It might improve in a future update. Until then, use the keyboard: <kbd>Fn</kbd> + <kbd>Z</kbd> for the light bar, <kbd>Fn</kbd> + <kbd>/</kbd>, Right Shift, Right Alt and Right Ctrl for the side and bottom lights. The Guide lists all these shortcuts. |
 | Keymap | Remap any key on the base layer or the Fn layer. Export and import layouts as JSON. |
 | Macros | Record key sequences with delays and assign them to keys (USB only). |
 | Settings | Layout, system keys, sleep, and the keyboard's clock, which is set automatically when you connect. |

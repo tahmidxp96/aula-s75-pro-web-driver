@@ -254,7 +254,7 @@ export function ScreenEditor({ blocked, send }: Props) {
       <p class="muted small">{frames.length} frame{frames.length === 1 ? '' : 's'} · {(total / 1000).toFixed(1)} s · {chunkCount(frames.length).toLocaleString()} packets to upload. The number under each frame is its time in ms.</p>
 
       {progress && <progress max={progress[1]} value={progress[0]} style="width:100%" />}
-      <div class="row wrap">
+      <div class="row wrap apply-bar">
         <button onClick={download}>Download GIF</button>
         <button onClick={clearAll}>Start over</button>
         <span class="spacer" />

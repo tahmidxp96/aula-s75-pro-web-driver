@@ -25,9 +25,10 @@ export function StatusPills({ transport, label, screen }: Props) {
     <ul class="pills" aria-label="Keyboard status">
       <li class="pill" title={label}>
         <span class="pill-k"><span class={`dot${!transport ? ' off' : transport.mock ? ' mock' : ''}`} />link</span>
-        <b>{transport ? (transport.mock ? 'mock · ' : '') + link : link}</b>
+        <b>{transport ? (transport.mock ? 'demo · ' : '') + link : link}</b>
       </li>
-      <li class={`pill${low ? ' low' : ''}`} title={batteryTitle}>
+      {/* On a phone-sized window the battery card only shows when there is a level to read. */}
+      <li class={`pill${low ? ' low' : ''}${!transport || !supported ? ' hide-xs' : ''}`} title={batteryTitle}>
         <span class="pill-k">battery{left && ` · ~${left}`}</span>
         <b>{battery}</b>
       </li>

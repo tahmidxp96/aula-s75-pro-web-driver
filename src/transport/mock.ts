@@ -13,7 +13,7 @@ export class MockTransport extends BaseTransport {
   private count = 0;
   constructor(readonly kind: TransportKind, public battery = 77) {
     super();
-    this.name = `Mock S75 Pro (${kind === 'usb' ? 'USB' : '2.4 GHz'})`;
+    this.name = `Demo S75 Pro (${kind === 'usb' ? 'USB' : '2.4 GHz'})`;
   }
   async open() { this.log({ dir: 'info', text: `${this.name} connected` }); }
   async close() {}

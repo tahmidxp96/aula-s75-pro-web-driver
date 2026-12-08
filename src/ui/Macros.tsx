@@ -6,7 +6,7 @@ import { canCaptureShortcuts, enterCapture, exitCapture, useFullscreen } from '.
 import { byCode, kbLabel } from '../protocol/keycodes';
 import { MACRO_CAPACITY, MAX_DELAY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, unbalanced, usbMacroPackets, type Macro, type Step } from '../protocol/s75pro/macros';
 import { runUsb } from '../protocol/s75pro/session';
-import { loadMacros, saveMacros } from './storage';
+import { loadMacros, macroStore, saveMacros } from './storage';
 
 /** True when the step after i isn't already a delay (so offering “+⏱” makes sense). */
 const nextIsKey = (steps: Step[], i: number) => steps[i + 1]?.t !== 'delay' && i < steps.length - 1;
@@ -66,7 +66,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
 
   const write = async () => {
     setBusy(true); setMsg('Writing…');
-    try { const clean = macros.map((m) => ({ ...m, steps: tidy(m.steps) })); setMacros(clean); await runUsb(transport, usbMacroPackets(clean)); setMsg('Macros written. Now bind them to keys.'); }
+    try { const clean = macros.map((m) => ({ ...m, steps: tidy(m.steps) })); setMacros(clean); await runUsb(transport, usbMacroPackets(clean)); macroStore.markSent(clean); setMsg('Macros written. Now bind them to keys.'); }
     catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
@@ -137,7 +137,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
         ) : <p class="muted">Create a macro to start.</p>}
       </div>
 
-      <div class="row" style="margin-top:12px">
+      <div class="row apply-bar">
         {onBind && <button onClick={onBind}>Bind to a key in Keymap →</button>}
         <span class="spacer" />
         <Status msg={msg} fallback={blocked || 'Writing replaces every macro on the keyboard.'} />

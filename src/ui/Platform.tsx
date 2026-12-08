@@ -2,8 +2,8 @@ import { useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { OS_NAMES, detectOS, setOS, useOS, type OS } from '../core/platform';
 import { writeKeymap } from '../core/keymapWrite';
-import { hasMacModifiers, withMacModifiers, type Keymap } from '../protocol/s75pro/keymap';
-import { loadJson, saveJson } from './storage';
+import { hasMacModifiers, withMacModifiers } from '../protocol/s75pro/keymap';
+import { keymapStore } from './storage';
 
 export const UDEV_RULES = `# AULA S75 Pro: let the signed-in user's browser use the keyboard (WebHID)
 # USB cable
@@ -54,7 +54,8 @@ export function PlatformHelp({ os }: { os: OS }) {
 export function Platform({ transport }: { transport?: Transport }) {
   const os = useOS();
   const detected = detectOS();
-  const [maps, setMaps] = useState(() => loadJson<{ base: Keymap; fn: Keymap }>('kbwd.keymap', { base: {}, fn: {} }));
+  // What was last written to the keyboard; the remap starts from that, not from unsent edits.
+  const [maps, setMaps] = useState(keymapStore.sent);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
@@ -67,7 +68,9 @@ export function Platform({ transport }: { transport?: Transport }) {
       const base = withMacModifiers(maps.base, on);
       await writeKeymap(transport, 'base', base);
       const next = { ...maps, base };
-      setMaps(next); saveJson('kbwd.keymap', next);
+      // Keep unsent Keymap edits, with the same modifier swap applied to them.
+      const d = keymapStore.load();
+      setMaps(next); keymapStore.markSent(next, { ...d, base: withMacModifiers(d.base, on) });
       setMsg(on ? 'Done: ⌘ is now next to the space bar, ⌥ outside it.' : 'Standard Windows modifiers restored.');
     } catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
@@ -75,16 +78,16 @@ export function Platform({ transport }: { transport?: Transport }) {
 
   return (
     <section class="card">
-      <h2>Operating system</h2>
+      <h2>Your computer</h2>
       <div class="row wrap">
-        <div class="seg" role="radiogroup" aria-label="Operating system">
+        <div class="seg" role="radiogroup" aria-label="Your computer's operating system">
           {(['windows', 'mac', 'linux'] as OS[]).map((o) => (
             <button key={o} role="radio" aria-checked={os === o} aria-selected={os === o} onClick={() => setOS(o)}>{OS_NAMES[o]}</button>
           ))}
         </div>
         <span class="muted small">{os === detected ? 'Detected automatically' : `This computer looks like ${OS_NAMES[detected]}`}</span>
       </div>
-      <p class="muted small">Changes key labels (⌘ ⌥ on macOS) and the setup tips below.</p>
+      <p class="muted small">The system on this computer. It sets the key labels in this app (⌘ ⌥ on macOS) and the setup tips. The keyboard has its own mode, set below.</p>
 
       <div class="assign">
         <p class="small" style="margin:0"><b>Recommended: switch the keyboard itself.</b> Turn the knob to <b>System Switch</b> on its

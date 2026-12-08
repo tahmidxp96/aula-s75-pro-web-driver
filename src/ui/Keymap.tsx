@@ -10,13 +10,9 @@ import { actionLabel, parseKeymap, type KeyAction, type Keymap as Map, type Laye
 import { KeyboardView } from './KeyboardView';
 import { modNames, useOS } from '../core/platform';
 import { F_INDEX, fRow, fnShortcuts, modeForOS, type Fx } from '../devices/s75pro-manual';
-import { loadMacros } from './storage';
+import { keymapStore as store, loadMacros, type SavedKeymap as Saved } from './storage';
 import { MODES } from '../protocol/s75pro/macros';
 
-const KEY = 'kbwd.keymap';
-type Saved = Record<Layer, Map>;
-const load = (): Saved => { try { return { base: {}, fn: {}, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return { base: {}, fn: {} }; } };
-const persist = (s: Saved) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
 
 const MOD_CODES = /^(Control|Shift|Alt|Meta)/;
 
@@ -31,8 +27,9 @@ export function Keymap({ transport }: { transport: Transport }) {
   };
   const mods = modNames(os);
   const [layer, setLayer] = useState<Layer>('base');
-  const [maps, setMaps] = useState<Saved>(load);           // edited state
-  const [applied, setApplied] = useState<Saved>(load);     // last written to keyboard
+  const [maps, setMaps] = useState<Saved>(store.load);     // edited state
+  const [applied, setApplied] = useState<Saved>(store.sent); // last written to keyboard
+  useEffect(() => store.save(maps), [maps]);
   const [sel, setSel] = useState<KeyDef | null>(null);
   const [capturing, setCapturing] = useState(false);
   const [msg, setMsg] = useState('');
@@ -40,6 +37,8 @@ export function Keymap({ transport }: { transport: Transport }) {
 
   const map = maps[layer];
   const dirty = JSON.stringify(map) !== JSON.stringify(applied[layer]);
+  const other: Layer = layer === 'base' ? 'fn' : 'base';
+  const otherDirty = JSON.stringify(maps[other]) !== JSON.stringify(applied[other]);
   const assign = (a: KeyAction) => {
     if (!sel?.idx) return;
     const next = { ...map };
@@ -74,7 +73,7 @@ export function Keymap({ transport }: { transport: Transport }) {
     try {
       await writeKeymap(transport, layer, m);
       const next = { ...applied, [layer]: m };
-      setApplied(next); persist({ ...maps, [layer]: m });
+      setApplied(next); store.markSent(next, { ...maps, [layer]: m });
       setMsg(`${layer === 'base' ? 'Base' : 'Fn'} layer written. Try your keys.`);
     } catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
@@ -109,7 +108,7 @@ export function Keymap({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row wrap">
         <h2>Keymap</h2>
-        <Tip label="About layers">The Fn layer is what keys do while you hold Fn. Each layer is written separately.</Tip>
+        <Tip label="About layers">The Fn layer is what keys do while you hold Fn. Each layer is written separately. The keyboard can't report its keymap, so this starts from what you last wrote in this browser.</Tip>
         {transport.kind === 'dongle' && <span class="badge" title="Implemented from the reverse-engineered protocol, not yet confirmed over 2.4 GHz">experimental over 2.4 GHz</span>}
         <span class="spacer" />
         <nav class="seg" role="tablist">
@@ -120,10 +119,7 @@ export function Keymap({ transport }: { transport: Transport }) {
           ))}
         </nav>
       </header>
-      <p class="muted small">
-        Click a key, choose what it should do, then write the layer. Writing replaces the whole layer, and keys you leave blank keep
-        their factory function. The keyboard can't report its keymap, so this starts from what you last wrote in this browser.
-      </p>
+      <p class="muted small">Writing replaces the whole layer. Keys you leave blank keep their factory function.</p>
 
       <KeyboardView layout={S75PRO}
         onKey={(d) => { if (d.idx !== undefined) { setSel(d); setCapturing(false); setMsg(''); } }}
@@ -200,13 +196,15 @@ export function Keymap({ transport }: { transport: Transport }) {
         </div>
       )}
 
-      <div class="row wrap" style="margin-top:12px">
+      <div class="row wrap apply-bar">
         <button onClick={exportJson}>Export</button>
         <label class="button">Import<input type="file" accept="application/json" hidden
           onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) importJson(f); }} /></label>
         <button onClick={resetLayer} disabled={busy}>Reset layer to factory</button>
         <span class="spacer" />
-        <Status msg={msg} fallback={dirty ? 'Unsaved changes' : ''} />
+        {dirty && <button onClick={() => setMaps({ ...maps, [layer]: applied[layer] })} title="Go back to what you last wrote">Undo changes</button>}
+        <Status msg={msg} fallback={dirty ? 'Not sent yet'
+          : `No changes on this layer to write yet.${otherDirty ? ` The ${other === 'fn' ? 'Fn' : 'base'} layer has changes that aren't sent.` : ''}`} />
         <Tip label="About reset and export">Reset layer to factory puts every key on this layer back the way it shipped. Export and Import save and load your layout as a file.</Tip>
         <button class="primary big" onClick={() => write(map)} disabled={busy || !dirty}>Write {layer === 'base' ? 'base' : 'Fn'} layer</button>
       </div>

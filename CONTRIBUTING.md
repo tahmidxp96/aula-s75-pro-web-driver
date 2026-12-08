@@ -16,7 +16,7 @@ Use desktop Chrome, Edge or Opera; other browsers don't have WebHID.
 
 ## Work without a keyboard
 
-On the connect screen, click **Try Mock USB** or **Try Mock 2.4 GHz**. The mock keyboard answers every command the way the real one does, so you can use every page, watch the packets in **Advanced → Log**, and try failure cases. In tests, `MockTransport` has a `failOn` option that makes the Nth request fail, which simulates a pulled cable.
+On the connect screen, click **Try a demo** (USB), or use **Advanced → Demo keyboards** for the 2.4 GHz one. The demo keyboard (`MockTransport`) answers every command the way the real one does, so you can use every page, watch the packets in **Advanced → Developer tools → Log**, and try failure cases. In tests, `MockTransport` has a `failOn` option that makes the Nth request fail, which simulates a pulled cable.
 
 ## Before you open a pull request
 

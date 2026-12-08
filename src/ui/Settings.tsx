@@ -1,16 +1,21 @@
 import { Tip } from './tips';
 import { Status } from './Status';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { runUsb } from '../protocol/s75pro/session';
 import { DEFAULT_SETTINGS, SLEEP_OPTIONS, dongleSettingsFrame, usbSettingsPackets, type Settings as S } from '../protocol/s75pro/settings';
-import { loadJson, saveJson } from './storage';
+import { draft } from '../core/drafts';
 
-const KEY = 'kbwd.settings';
+// kbwd.settings holds what was last applied; the draft keeps edits across tabs and reloads.
+const store = draft<S>('settings', 'kbwd.settings.draft', 'kbwd.settings', () => DEFAULT_SETTINGS,
+  (r) => ({ ...DEFAULT_SETTINGS, ...(r && typeof r === 'object' ? r : {}) }));
 
 export function Settings({ transport }: { transport: Transport }) {
-  const [s, setS] = useState<S>(() => loadJson(KEY, DEFAULT_SETTINGS));
+  const [s, setS] = useState<S>(store.load);
+  const [sent, setSent] = useState<S>(store.sent);
   const [msg, setMsg] = useState('');
+  useEffect(() => { store.save(s); setMsg((m) => (m === 'Applied.' ? '' : m)); }, [s]);
+  const dirty = JSON.stringify(s) !== JSON.stringify(sent);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<S>) => setS((x) => ({ ...x, ...p }));
 
@@ -19,7 +24,7 @@ export function Settings({ transport }: { transport: Transport }) {
     try {
       if (transport.kind === 'dongle') await transport.request(dongleSettingsFrame(s), { replyOptional: true });
       else await runUsb(transport, usbSettingsPackets(s));
-      saveJson(KEY, s); setMsg('Applied.');
+      store.markSent(s); setSent(s); setMsg('Applied.');
     } catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
@@ -34,11 +39,11 @@ export function Settings({ transport }: { transport: Transport }) {
   return (
     <section class="card">
       <header class="row">
-        <h2>Settings</h2>
-        <Tip label="About these settings">Labelled experimental because these fields come from the vendor driver and haven't all been checked on a real keyboard.</Tip>
+        <h2>Keys and sleep</h2>
+        <Tip label="About these settings">Labelled experimental because these fields come from the vendor driver and haven't all been checked on a real keyboard. The keyboard can't report its settings, so this starts from what you last applied in this browser.</Tip>
         <span class="badge" title="Fields come from the reverse-engineered vendor driver and haven't been confirmed on hardware">experimental</span>
       </header>
-      <p class="muted small">Starts from what you last applied in this browser, since the keyboard can't report its settings. Apply sends all of them together.</p>
+      <p class="muted small">Apply sends all of these together.</p>
       <div class="controls">
         {toggle('winLock', 'Lock Win/⌘ key', 'Stops accidental presses while gaming')}
         {toggle('altF4', 'Block Alt+F4', '')}
@@ -54,10 +59,11 @@ export function Settings({ transport }: { transport: Transport }) {
           <span class="muted small">Debounce level; the exact timing per step isn't documented.</span>
         </label>
       </div>
-      <div class="row" style="margin-top:12px">
+      <div class="row apply-bar">
         <button onClick={() => setS(DEFAULT_SETTINGS)}>Reset form</button>
+        {dirty && <button onClick={() => setS(sent)} title="Go back to what you last applied">Undo changes</button>}
         <span class="spacer" />
-        <Status msg={msg} />
+        <Status msg={msg} fallback={dirty ? 'Not sent yet' : ''} />
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
     </section>

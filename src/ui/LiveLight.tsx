@@ -14,6 +14,7 @@ import { hsl } from './PerKey';
 import { InstallHint } from './InstallHint';
 import { micBlockedHelp } from './Permissions';
 import { setBusy } from '../core/pwa';
+import { setLiveOn } from '../core/lightOn';
 
 const KEYS = keyPositions(S75PRO);
 const ROWS = S75PRO.rows.length;
@@ -187,14 +188,14 @@ export function LiveLight({ transport }: { transport: Transport }) {
       video.srcObject = null;
       await ctx?.close();
       stopRef.current = null;
-      setBusy('live', false);
+      setBusy('live', false); setLiveOn(false);
       setRunning(false); setFps(0);
     };
     stopRef.current = stop;
     setLiveStopper(stop);
     stream.getTracks().forEach((t) => t.addEventListener('ended', () => { void stopLive(); setMsg('Sharing ended, so live lighting stopped.'); }));
     loop.then(() => { if (live) void stopLive(); });
-    setBusy('live', true);
+    setBusy('live', true); setLiveOn(true);
     setRunning(true);
     setMsg(o.source === 'screen' ? 'Running. The keys follow your screen.' : 'Running. Play some music.');
   };
@@ -257,9 +258,9 @@ export function LiveLight({ transport }: { transport: Transport }) {
         {o.source === 'screen' && 'Your browser asks which screen or window to share, and shows that it is being shared while this runs.'}
         {' '}Sound and pictures stay on this computer.</p>
 
-      <div class="row wrap">
+      <div class="row wrap apply-bar">
         <span class="spacer" />
-        <Status msg={msg} fallback={running ? 'Closing or reloading this page stops it; the browser asks first.' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
+        <Status msg={msg} fallback={running ? 'Closing or reloading this page stops it; the browser asks first.' : !usb ? 'Start needs the USB cable.' : 'Nothing is sent until you start. Leaving the Lighting tab stops it.'} />
         {running && <span class="muted small">{fps} frames/s</span>}
         {running
           ? <button class="primary big" onClick={stop}>Stop</button>

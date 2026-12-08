@@ -30,7 +30,8 @@ export function Guide() {
         <header class="row wrap">
           <h2>Shortcuts</h2>
           <span class="spacer" />
-          <div class="seg" role="radiogroup" aria-label="Keyboard system mode">
+          <span class="muted small">Keyboard mode</span>
+          <div class="seg" role="radiogroup" aria-label="Keyboard mode">
             {(Object.keys(MODE_NAMES) as FirmwareMode[]).map((m) => (
               <button key={m} role="radio" aria-checked={mode === m} onClick={() => setMode(m)}>{MODE_NAMES[m]}</button>
             ))}

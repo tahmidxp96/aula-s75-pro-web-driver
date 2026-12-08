@@ -10,20 +10,20 @@ import { runUsb } from '../protocol/s75pro/session';
 import { hexColor, LIGHT_MAX, parseColor } from '../protocol/s75pro/lighting';
 import { donglePerKeyFrames, parseKeyColors, usbPerKeyPackets, type KeyColors, type Rgb } from '../protocol/s75pro/perkey';
 import { stopLive } from '../core/live';
+import { draft } from '../core/drafts';
+import { setLightOn } from '../core/lightOn';
 
-const KEY = 'kbwd.perKey';
 const KEYS = keyPositions(S75PRO);
 const SWATCHES = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff', '#ff00ff', '#ffffff'];
 
 interface Saved { colors: KeyColors; brightness: number }
-function load(): Saved {
-  try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-    if (v) return { colors: parseKeyColors(v.colors), brightness: Number.isInteger(v.brightness) ? Math.min(LIGHT_MAX, Math.max(0, v.brightness)) : LIGHT_MAX };
-  } catch {}
-  return { colors: rainbow(), brightness: LIGHT_MAX };
+function norm(v: unknown): Saved {
+  const o = (v && typeof v === 'object' ? v : {}) as { colors?: unknown; brightness?: unknown };
+  const br = o.brightness;
+  return { colors: parseKeyColors(o.colors), brightness: Number.isInteger(br) ? Math.min(LIGHT_MAX, Math.max(0, br as number)) : LIGHT_MAX };
 }
-const store = (s: Saved) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} };
+// kbwd.perKey is the draft (saved on every stroke); kbwd.perKey.sent is what was last applied.
+const store = draft<Saved>('lighting', 'kbwd.perKey', 'kbwd.perKey.sent', () => ({ colors: rainbow(), brightness: LIGHT_MAX }), norm);
 
 /** HSL (h 0–360, s and l 0–1) to RGB bytes. */
 export function hsl(h: number, s: number, l: number): Rgb {
@@ -40,7 +40,8 @@ function rainbow(): KeyColors { return all((k) => hsl(k.x * 330, 1, 0.5)); }
 const GAMING = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape', 'Space']);
 
 export function PerKey({ transport }: { transport: Transport }) {
-  const [s, setS] = useState<Saved>(load);
+  const [s, setS] = useState<Saved>(store.load);
+  const [sent, setSent] = useState<Saved>(store.sent);
   const [brush, setBrush] = useState('#ff0000');
   const [second, setSecond] = useState('#0000ff');
   const [tool, setTool] = useState<'paint' | 'erase' | 'pick'>('paint');
@@ -50,7 +51,8 @@ export function PerKey({ transport }: { transport: Transport }) {
   const painting = useRef(false);
   const stroked = useRef(false);
   const dongle = transport.kind === 'dongle';
-  useEffect(() => store(s), [s]);
+  useEffect(() => { store.save(s); setMsg((m) => (m === 'Applied.' ? '' : m)); }, [s]);
+  const dirty = JSON.stringify(s) !== JSON.stringify(sent);
 
   const commit = (colors: KeyColors) => setS((x) => { history.current = [...history.current.slice(-29), x.colors]; return { ...x, colors }; });
   const undo = () => { const prev = history.current.pop(); if (prev) setS((x) => ({ ...x, colors: prev })); };
@@ -95,7 +97,8 @@ export function PerKey({ transport }: { transport: Transport }) {
       await stopLive();
       if (dongle) for (const f of donglePerKeyFrames(s.colors, s.brightness)) await transport.request(f);
       else await runUsb(transport, usbPerKeyPackets(s.colors, s.brightness));
-      setMsg('Saved to the keyboard.');
+      store.markSent(s); setSent(s); setLightOn('perkey');
+      setMsg('Applied.');
     } catch (e) {
       const m = (e as Error).message;
       setMsg(dongle && m.startsWith('No reply')
@@ -115,7 +118,7 @@ export function PerKey({ transport }: { transport: Transport }) {
       const colors = parseKeyColors(v?.colors);
       if (!Object.keys(colors).length) throw new Error('no key colours found');
       commit(colors);
-      setMsg('Loaded. Save to the keyboard to use it.');
+      setMsg('Loaded. Apply to keyboard to use it.');
     } catch (e) { setMsg('Failed: couldn\'t read that file (' + (e as Error).message + ').'); }
   };
 
@@ -129,7 +132,7 @@ export function PerKey({ transport }: { transport: Transport }) {
     <section class="card">
       <header class="row">
         <h2>Per-key colours</h2>
-        <Tip label="About per-key colours">Give every key its own colour. Saving switches the keyboard to its per-key mode and stores the colours on the keyboard, so they stay after you unplug it. Picking another effect on the keyboard or above replaces them until you save again.</Tip>
+        <Tip label="About per-key colours">Give every key its own colour. Applying switches the keyboard to its per-key mode and stores the colours on the keyboard, so they stay after you unplug it. Applying an effect, here or with the keyboard's shortcuts, replaces them until you apply them again.</Tip>
         <span class="badge" title="Bytes read from AULA's driver; not yet confirmed on a real keyboard">experimental</span>
       </header>
       <p class="muted small">Pick a colour, then click or drag across keys to paint them.</p>
@@ -173,13 +176,14 @@ export function PerKey({ transport }: { transport: Transport }) {
         </label>
       </div>
 
-      <div class="row wrap">
+      <div class="row wrap apply-bar">
         <button onClick={exportJson}>Export</button>
         <label class="button">Import…<input type="file" accept="application/json,.json" hidden
           onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) importJson(f); (e.target as HTMLInputElement).value = ''; }} /></label>
+        {dirty && <button onClick={() => { history.current = [...history.current.slice(-29), s.colors]; setS(sent); }} title="Go back to what you last applied">Undo changes</button>}
         <span class="spacer" />
-        <Status msg={msg} fallback="Edits are kept in this browser. Nothing changes on the keyboard until you save." />
-        <button class="primary big" onClick={save} disabled={busy}>Save to keyboard</button>
+        <Status msg={msg} fallback={dirty ? 'Not sent yet' : 'Edits are kept in this browser. Nothing changes on the keyboard until you apply.'} />
+        <button class="primary big" onClick={save} disabled={busy}>Apply to keyboard</button>
       </div>
     </section>
   );

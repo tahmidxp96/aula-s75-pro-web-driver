@@ -1,5 +1,5 @@
 import { Tip } from './tips';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { S75PRO } from '../devices/layouts/s75pro';
 import { KeyboardView } from './KeyboardView';
@@ -7,13 +7,15 @@ import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
 import { stopLive } from '../core/live';
+import { draft } from '../core/drafts';
+import { setLightOn } from '../core/lightOn';
 import {
   DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, dongleSideLightFrame, hexColor, parseColor, usbLightingPackets, usbSideLightPackets, type Lighting as L,
 } from '../protocol/s75pro/lighting';
 
-const KEY = 'kbwd.lighting';
-const load = (): L => { try { return { ...DEFAULT_LIGHTING, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }; } catch { return DEFAULT_LIGHTING; } };
-const save = (l: L) => { try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} };
+// kbwd.lighting holds what was last applied; the draft keeps edits across tabs and reloads.
+const store = draft<L>('lighting', 'kbwd.lighting.draft', 'kbwd.lighting', () => DEFAULT_LIGHTING,
+  (r) => ({ ...DEFAULT_LIGHTING, ...(r && typeof r === 'object' ? r : {}) }));
 
 // How each firmware effect is suggested on screen. An approximation: the point is to
 // see colour, brightness, speed and direction change before anything is sent.
@@ -44,8 +46,12 @@ function Preview({ l }: { l: L }) {
 }
 
 export function Lighting({ transport }: { transport: Transport }) {
-  const [l, setL] = useState<L>(load);
+  const [l, setL] = useState<L>(store.load);
+  const [sent, setSent] = useState<L>(store.sent);
   const [msg, setMsg] = useState('');
+  // Once the form changes, an old "Applied." no longer describes it.
+  useEffect(() => { store.save(l); setMsg((m) => (m === 'Applied.' ? '' : m)); }, [l]);
+  const dirty = JSON.stringify(l) !== JSON.stringify(sent);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<L>) => setL((x) => ({ ...x, ...p }));
   const off = l.mode === 0;
@@ -57,7 +63,7 @@ export function Lighting({ transport }: { transport: Transport }) {
       await stopLive();
       if (dongle) await transport.request(dongleLightingFrame(l));
       else await runUsb(transport, usbLightingPackets(l));
-      save(l);
+      store.markSent(l); setSent(l); setLightOn('effect');
       setMsg('Applied.');
     } catch (e) {
       const m = (e as Error).message;
@@ -78,10 +84,9 @@ export function Lighting({ transport }: { transport: Transport }) {
   return (
     <section class="card">
       <header class="row">
-        <h2>Lighting</h2>
+        <h2>Effect</h2>
         <Tip label="About the lighting form">The keyboard can't tell the page what lighting it has now, so this starts from whatever you last applied in this browser.</Tip>
       </header>
-      <p class="muted small">Starts from what you last applied in this browser; the keyboard can't report its current lighting.</p>
       <div class="deck-pin">
         <Preview l={l} />
         <p class="deck-caption"><span>Preview · {EFFECTS[l.mode]?.name}{l.rainbow ? ' · rainbow' : ''}</span><span>Approximate; nothing is sent until you apply.</span></p>
@@ -122,10 +127,11 @@ export function Lighting({ transport }: { transport: Transport }) {
       </div>
       <p class="muted small">Some effects ignore some settings. Static, for example, has no speed or direction.</p>
 
-      <div class="row">
+      <div class="row apply-bar">
         <button onClick={() => setL(DEFAULT_LIGHTING)}>Reset form</button>
+        {dirty && <button onClick={() => setL(sent)} title="Go back to what you last applied">Undo changes</button>}
         <span class="spacer" />
-        <Status msg={msg} />
+        <Status msg={msg} fallback={dirty ? 'Not sent yet' : ''} />
         <Tip label="About Apply to keyboard">Sends the effect and every setting above in one go. Over the receiver it can take a second to show.</Tip>
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
@@ -133,7 +139,7 @@ export function Lighting({ transport }: { transport: Transport }) {
   );
 }
 
-const NOT_READY = 'Control of the side and bottom lights and the top light bar doesn\'t work correctly yet. It might in a future update; until then, use the shortcuts on the keyboard.';
+const NOT_READY = 'Control of these lights doesn\'t work correctly yet. It might in a future update; until then, use the shortcuts on the keyboard.';
 
 /**
  * Side and bottom lights. Only On and Off are confirmed on a real S75 Pro, and On always
@@ -163,13 +169,14 @@ export function SideLight({ transport }: { transport: Transport }) {
   return (
     <section class="card">
       <header class="row">
-        <h2>Side and bottom lights</h2>
+        <h2>Light bar and side lights</h2>
         <Tip label="About the side and bottom lights">The lights along the sides and bottom of the case. AULA's own app hides them for the S75 Pro, so this uses a command found by reverse engineering.</Tip>
         <span class="badge" title="Command comes from the reverse-engineered vendor driver; AULA turns this feature off for the S75 Pro">experimental</span>
       </header>
       <p class="notice small" role="note">{NOT_READY}</p>
 
       <div class="row wrap">
+        <span class="muted small">Side and bottom lights</span>
         <div class="seg" role="radiogroup" aria-label="Side and bottom lights">
           <button role="radio" aria-checked={state === 'on'} class={state === 'on' ? 'sel' : ''} disabled={busy} onClick={() => send(0x20)}>On</button>
           <button role="radio" aria-checked={state === 'off'} class={state === 'off' ? 'sel' : ''} disabled={busy} onClick={() => send(0x24)}>Off</button>
@@ -180,17 +187,8 @@ export function SideLight({ transport }: { transport: Transport }) {
 
       <p class="muted small">On always starts at effect 1 of 5. On the keyboard: <kbd>Fn</kbd> + <kbd>Right Shift</kbd> next effect,
         <kbd>Fn</kbd> + <kbd>/</kbd> colour (only in effect 3), <kbd>Fn</kbd> + <kbd>Right Alt</kbd> brightness, <kbd>Fn</kbd> + <kbd>Right Ctrl</kbd> speed.</p>
-    </section>
-  );
-}
-
-/** The top light bar has no known command, so this card only explains its shortcut. */
-export function LightBar() {
-  return (
-    <section class="card">
-      <header class="row"><h2>Top light bar</h2></header>
-      <p class="notice small" role="note">{NOT_READY}</p>
-      <p class="muted small">Press <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard to step through the light bar modes.</p>
+      {/* The top light bar has no known command, so only its shortcut is listed. */}
+      <p class="muted small">Top light bar: press <kbd>Fn</kbd> + <kbd>Z</kbd> on the keyboard to step through its modes.</p>
     </section>
   );
 }

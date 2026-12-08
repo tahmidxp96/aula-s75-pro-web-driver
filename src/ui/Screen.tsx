@@ -122,11 +122,11 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
   const cropping = o.fit === 'cover' || o.zoom > 1;
   // Why Upload is unavailable, shown beside the button instead of a silent disabled state.
   const blocked = !transport ? 'Connect the keyboard over USB to upload.' : !usb ? 'Uploading needs the USB cable.'
-    : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).')
+    : !screen ? (transport.mock ? 'The demo keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).')
     : !result ? (working ? 'Preparing…' : 'Pick an animation or drop an image first.') : null;
   const num = (e: Event) => Number((e.target as HTMLInputElement).value);
   const editorBlocked = !transport ? 'Connect the keyboard over USB to upload.' : !usb ? 'Uploading needs the USB cable.'
-    : !screen ? (transport.mock ? 'The mock keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).') : null;
+    : !screen ? (transport.mock ? 'The demo keyboard has no screen. Download the GIF to check the result.' : 'Grant screen access first (see the note above).') : null;
   const sendFrames = (frames: RgbaFrame[], onProgress: (d: number, n: number) => void) => uploadScreen(transport!, screen!, screenImage(frames), onProgress);
 
   return (
@@ -229,7 +229,7 @@ export function Screen({ transport, screen, onGrant, onConnect }: Props) {
       )}
 
       {progress && <progress max={progress[1]} value={progress[0]} style="width:100%" />}
-      <div class="row wrap" style="margin-top:12px">
+      <div class="row wrap apply-bar">
         <button onClick={download} disabled={!result}>Download keyboard-ready GIF</button>
         <span class="spacer" />
         <Status msg={progress ? `Sending ${progress[0]} / ${progress[1]}…` : msg} fallback={blocked ?? 'Uploading replaces the current screen image.'} />

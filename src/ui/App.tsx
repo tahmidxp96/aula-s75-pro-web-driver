@@ -15,9 +15,8 @@ import { Actions } from './Actions';
 import { Console } from './Console';
 import { DeviceInfo } from './DeviceInfo';
 import { Log } from './Log';
-import { LightBar, Lighting, SideLight } from './Lighting';
-import { PerKey } from './PerKey';
-import { LiveLight } from './LiveLight';
+import { LightingPage } from './LightingPage';
+import { onDraftsChange, unsentTabs } from '../core/drafts';
 import { Keymap } from './Keymap';
 import { Macros } from './Macros';
 import { Settings } from './Settings';
@@ -40,7 +39,7 @@ import { getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
   { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, your own colour for every key, and lighting that follows music or your screen.',
-    steps: ['Pick an effect. The keyboard picture shows roughly how it will look.', 'Choose a colour or the rainbow swatch, then set brightness, speed and direction.', 'Click Apply to keyboard. Nothing changes on the keyboard until you do.', 'Further down: paint each key its own colour, or make the keys react to music or your screen.'] },
+    steps: ['Choose what lights the keys: a built-in effect, your own colour per key, or music and screen.', 'Set it up. The keyboard picture shows roughly how it will look.', 'Click Apply to keyboard (or Start for music and screen). Nothing changes on the keyboard until you do.'] },
   { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Change what any key does, on the normal layer and while holding Fn.',
     steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
   { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record a key sequence once, then run it from any key.',
@@ -53,10 +52,12 @@ const TABS = [
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
   { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',
     steps: ['Press every key. Each one turns green once it registers.', 'Roll your fingers across many keys at once to estimate the polling rate.', 'A red outline means a key fired twice; that switch may be dirty or worn.'] },
-  { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help for your system, device details, and a log of everything sent.',
-    steps: ['If the keyboard won\'t open on Linux, copy the permission rule from the setup card.', 'When reporting a bug, copy the log and include the version from About this build.'] },
+  { id: 'advanced', sym: 'Ad', label: 'Advanced', needsKeyboard: false, sub: 'Setup help, permissions and the installed app, with developer tools at the bottom.',
+    steps: ['If the keyboard won\'t open on Linux, copy the permission rule from the setup card.', 'When reporting a bug, open Developer tools, copy the log and include the version from About this build.'] },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
+// In a narrow window the bottom bar shows the other tabs plus a More menu holding these.
+const IN_MORE: readonly Tab[] = ['macros', 'settings', 'diagnostics', 'advanced'];
 const TAB_KEY = 'kbwd.tab';
 const loadTab = (): Tab => {
   // Remembered per browser tab only: a reload keeps your place, a new visit opens on Lighting.
@@ -80,12 +81,18 @@ export function App() {
   const [tab, setTabState] = useState<Tab>(loadTab);
   // Set when another window or tab of this app holds the keyboard; retry connects here.
   const [elsewhere, setElsewhere] = useState<(() => Promise<void>) | null>(null);
+  // Tabs with edits that haven't been sent to the keyboard; shown as a dot on the tile.
+  const [unsent, setUnsent] = useState(unsentTabs);
+  useEffect(() => onDraftsChange(() => setUnsent(unsentTabs())), []);
   const setTab = (t: Tab) => { if (t !== tab) window.scrollTo({ top: 0 }); setTabState(t); try { sessionStorage.setItem(TAB_KEY, t); } catch {} };
 
   const push = (e: LogEntry) => setLog((l) => [...l.slice(-MAX_LOG + 1), e]);
   const info = (text: string, dir: LogEntry['dir'] = 'info') => push({ t: Date.now(), dir, text });
 
   const [waking, setWaking] = useState(false);
+  // Advanced → Developer tools stays open for the rest of the visit once opened.
+  const [devOpen, setDevOpenState] = useState(() => { try { return sessionStorage.getItem('kbwd.devOpen') === '1'; } catch { return false; } });
+  const setDevOpen = (o: boolean) => { setDevOpenState(o); try { sessionStorage.setItem('kbwd.devOpen', o ? '1' : ''); } catch {} };
   const connRef = useRef(conn);
   connRef.current = conn;
 
@@ -213,6 +220,17 @@ export function App() {
   }, []);
 
   const cur = TABS.find((t) => t.id === tab)!;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreRef = useRef<HTMLDivElement>(null);
+  const inMore = IN_MORE.includes(tab);
+  useEffect(() => {
+    if (!moreOpen) return;
+    const close = (e: Event) => {
+      if (e instanceof KeyboardEvent ? e.key === 'Escape' : !moreRef.current?.contains(e.target as Node)) setMoreOpen(false);
+    };
+    document.addEventListener('keydown', close); document.addEventListener('pointerdown', close);
+    return () => { document.removeEventListener('keydown', close); document.removeEventListener('pointerdown', close); };
+  }, [moreOpen]);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   // Arrow keys move between tabs (roving tabindex), as in a native sidebar.
   const onTabKey = (e: KeyboardEvent) => {
@@ -242,14 +260,34 @@ export function App() {
               {i === 5 && <div class="sep" role="presentation" />}
               <button id={`tab-${t.id}`} role="tab" aria-selected={tab === t.id} aria-controls="panel"
                 tabIndex={tab === t.id ? 0 : -1} ref={(el) => { tabRefs.current[t.id] = el; }}
-                onClick={() => setTab(t.id)} class={`el${t.needsKeyboard && !conn ? ' dim' : ''}`}>
+                onClick={() => setTab(t.id)} class={`el${t.needsKeyboard && !conn ? ' dim' : ''}${IN_MORE.includes(t.id) ? ' in-more' : ''}`}>
                 <span class="el-n" aria-hidden="true">{i + 1}</span>
                 <span class="el-s" aria-hidden="true">{t.sym}</span>
                 <span class="el-l">{t.label}</span>
+                {unsent.has(t.id) && <span class="unsent" title="Changes not sent to the keyboard yet"><span class="sr-only">, changes not sent</span></span>}
               </button>
             </Fragment>
           ))}
         </nav>
+        <div class="more" ref={moreRef}>
+          <button class="el more-btn" aria-haspopup="true" aria-expanded={moreOpen} aria-current={inMore ? 'page' : undefined}
+            onClick={() => setMoreOpen(!moreOpen)}>
+            <span class="el-s" aria-hidden="true">···</span>
+            <span class="el-l">{inMore ? cur.label : 'More'}</span>
+            {IN_MORE.some((id) => unsent.has(id)) && <span class="unsent" title="Changes not sent to the keyboard yet"><span class="sr-only">, changes not sent</span></span>}
+          </button>
+          {moreOpen && (
+            <div class="more-menu" role="group" aria-label="More sections">
+              {TABS.filter((t) => IN_MORE.includes(t.id)).map((t) => (
+                <button key={t.id} class={tab === t.id ? 'sel' : ''} aria-current={tab === t.id ? 'page' : undefined}
+                  onClick={() => { setTab(t.id); setMoreOpen(false); }}>
+                  <span class="more-sym" aria-hidden="true">{t.sym}</span>{t.label}
+                  {unsent.has(t.id) && <span class="unsent-inline">not sent</span>}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </aside>
 
       <header class="bar">
@@ -263,11 +301,11 @@ export function App() {
         <ThemeToggle />
         {conn
           ? <button onClick={disconnect}>Disconnect</button>
-          : <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
+          : !(cur.needsKeyboard) && <button class="primary" onClick={connect} disabled={!supported}>Connect<span class="long"> Keyboard</span></button>}
       </header>
 
       <main class="content">
-        {!supported && <p class="banner" role="note">This browser has no WebHID, so it can't talk to the keyboard. Open this page in desktop Chrome, Edge or Opera. You can still explore with a mock keyboard.</p>}
+        {!supported && <p class="banner" role="note">This browser has no WebHID, so it can't talk to the keyboard. Open this page in desktop Chrome, Edge or Opera. You can still look around with the demo keyboard.</p>}
         {elsewhere && <div class="notice" role="status"><span>This app is already connected to the keyboard in another window or tab. Only one can talk to it at a time.</span>
           <button class="primary" onClick={useHere}>Use it here</button></div>}
         {err && <div class="notice" role="alert"><span>{err}</span><button class="x" aria-label="Dismiss" onClick={() => setErr('')}>✕</button></div>}
@@ -286,18 +324,13 @@ export function App() {
               <div class="row wrap" style="justify-content:center">
                 <button class="primary" onClick={connect} disabled={!supported}>Connect Keyboard</button>
                 <Tip label="About connecting">Your browser shows a list of devices. Pick the AULA keyboard or its receiver and click Connect. The page only talks to the device you pick.</Tip>
-                <button onClick={mock('usb')}>Try Mock USB</button>
-                <button onClick={mock('dongle')}>Try Mock 2.4 GHz</button>
-                <Tip label="About the mock keyboards">The mock keyboards let you try every page without a real keyboard. Nothing is sent anywhere.</Tip>
+                <button onClick={mock('usb')}>Try a demo (no keyboard)</button>
+                <Tip label="About the demo">The demo acts like a keyboard on a USB cable, so you can try every page without one. Nothing is sent anywhere. A 2.4 GHz demo is in Advanced.</Tip>
               </div>
             </section>
           ) : conn && (
             <>
-              {tab === 'lighting' && <Lighting key={conn.label} transport={conn.transport} />}
-              {tab === 'lighting' && <PerKey key={`perkey-${conn.label}`} transport={conn.transport} />}
-              {tab === 'lighting' && <LiveLight key={`live-${conn.label}`} transport={conn.transport} />}
-              {tab === 'lighting' && <SideLight key={`side-${conn.label}`} transport={conn.transport} />}
-              {tab === 'lighting' && <LightBar />}
+              {tab === 'lighting' && <LightingPage key={conn.label} id={conn.label} transport={conn.transport} />}
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
               {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} onBind={() => setTab('keymap')} />}
               {tab === 'settings' && <>
@@ -316,27 +349,39 @@ export function App() {
             <section class="card"><h2>Setup for {osName}</h2>
               {getOS() !== 'mac' && <p class="notice small" role="note">So far every feature has been tested on macOS only. It should work on {osName} too; if something doesn't, please <a href={`${REPO}/issues/new`} target="_blank" rel="noopener noreferrer">report it</a>.</p>}
               <PlatformHelp os={getOS()} /></section>
-            {conn?.device && <section class="card"><h2>Device</h2><DeviceInfo device={conn.device} /></section>}
-            {conn && <Console key={conn.label} transport={conn.transport} />}
-            <section class="card">
-              <header class="row">
-                <h2>Inspect Any HID Device</h2>
-                <span class="spacer" />
-                <button onClick={inspectAny} disabled={!supported}>Choose Device…</button>
-              </header>
-              <p class="muted small">Pick any HID device on this computer, such as the trackpad or one interface of the receiver, to see its
-                collections and watch its input reports. It only reads; nothing is sent to the device.</p>
-              {inspect && <DeviceInfo device={inspect} />}
-            </section>
+            {!conn && <section class="card"><h2>Demo keyboards</h2>
+              <p class="muted small">Try every page without a keyboard. Nothing is sent anywhere. The 2.4 GHz demo shows what changes over the receiver.</p>
+              <div class="row wrap"><button onClick={mock('usb')}>USB demo</button><button onClick={mock('dongle')}>2.4 GHz demo</button></div></section>}
             <InstallCard state={install.state} onInstall={install.install} />
             <Permissions />
-            <Log entries={log} onClear={() => setLog([])} />
             <BuildInfo />
+            {/* Tools for debugging and reverse engineering, out of the way of everyday help. */}
+            <details class="dev-tools" open={devOpen} onToggle={(e) => setDevOpen((e.currentTarget as HTMLDetailsElement).open)}>
+              <summary class="card"><h2>Developer tools</h2>
+                <span class="muted small">Device details, the raw command console, an HID inspector and the log of everything sent. Copy the log when you report a bug.</span></summary>
+              <div class="dev-body">
+                {conn?.device && <section class="card"><h2>Device</h2><DeviceInfo device={conn.device} /></section>}
+                {conn && <Console key={conn.label} transport={conn.transport} />}
+                <section class="card">
+                  <header class="row">
+                    <h2>Inspect Any HID Device</h2>
+                    <span class="spacer" />
+                    <button onClick={inspectAny} disabled={!supported}>Choose Device…</button>
+                  </header>
+                  <p class="muted small">Pick any HID device on this computer, such as the trackpad or one interface of the receiver, to see its
+                    collections and watch its input reports. It only reads; nothing is sent to the device.</p>
+                  {inspect && <DeviceInfo device={inspect} />}
+                </section>
+                <Log entries={log} onClear={() => setLog([])} />
+              </div>
+            </details>
           </>}
         </div>
         <a class="ai-badge" href={`${REPO}#credits-and-license`} target="_blank" rel="noopener noreferrer" title="How AI was used to build this">
           <img src="./made-with-ai.svg" width={312} height={40} alt="Made with AI, tested by a human on a real keyboard" />
         </a>
+        <p class="foot feedback">Something confusing, missing or broken on the {cur.label} page?{' '}
+          <a href={`${REPO}/issues/new?title=${encodeURIComponent(`${cur.label}: `)}`} target="_blank" rel="noopener noreferrer">Tell us on GitHub</a>.</p>
         <p class="foot">everything runs in your browser. the page goes online only for GIPHY search and links you paste.<br />
           open source on <a href={REPO} target="_blank" rel="noopener noreferrer">github.com/tahmidxp96/aula-s75-pro-web-driver</a>. an unofficial project, not made or endorsed by AULA. built with AI assistance and tested on a real keyboard, on macOS only so far; it should work on Windows and Linux too. AULA and S75 Pro are trademarks of their owners. provided as is, with no warranty.</p>
       </main>
