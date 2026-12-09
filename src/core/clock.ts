@@ -7,8 +7,9 @@ const FORMAT_KEY = 'kbwd.clockFormat';
 
 /** Sets the keyboard's clock to this computer's local time. */
 export async function syncClock(t: Transport, now = new Date(), quiet = false) {
-  if (t.kind === 'usb') await runUsb(t, usbClockPackets(now));
-  else await t.request(dongleClockFrame(now), { replyOptional: quiet, quiet });
+  const twelve = getClockFormat() === '12h';
+  if (t.kind === 'usb') await runUsb(t, usbClockPackets(now, twelve));
+  else await t.request(dongleClockFrame(now, 0, twelve), { replyOptional: quiet, quiet });
   return now;
 }
 
@@ -18,8 +19,9 @@ export async function syncClock(t: Transport, now = new Date(), quiet = false) {
 export const getAutoClock = () => { try { return localStorage.getItem(AUTO_KEY) === '1'; } catch { return false; } };
 export const setAutoClock = (on: boolean) => { try { localStorage.setItem(AUTO_KEY, on ? '1' : '0'); } catch {} };
 
-// How this app writes times: 24-hour (the default, as on the keyboard's screen) or 12-hour with AM/PM.
-// The keyboard's own screen isn't affected: no known field in the clock packet sets its format.
+// The clock format: 24-hour (the default, and what the keyboard's screen shows) or 12-hour.
+// 12-hour is experimental: it asks the keyboard for it with an untested flag (see clockFields),
+// and the times this app writes follow the same choice.
 export type ClockFormat = '24h' | '12h';
 export const getClockFormat = (): ClockFormat => { try { return localStorage.getItem(FORMAT_KEY) === '12h' ? '12h' : '24h'; } catch { return '24h'; } };
 export const setClockFormat = (f: ClockFormat) => { try { localStorage.setItem(FORMAT_KEY, f); } catch {} };

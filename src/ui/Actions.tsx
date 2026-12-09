@@ -30,13 +30,10 @@ export function Actions({ transport }: { transport: Transport }) {
         <input type="checkbox" role="switch" checked={auto} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setAuto(v); setAutoClock(v); }} />
         <span>Set clock automatically when the keyboard connects</span>
       </label>
-      <label class="field" style="margin:0 0 12px">
-        <span>Time format in this app</span>
-        <select value={format} onChange={(e) => { const v = (e.target as HTMLSelectElement).value as ClockFormat; setFormat(v); setClockFormat(v); }}>
-          <option value="24h">24-hour (21:05)</option>
-          <option value="12h">12-hour (9:05 PM)</option>
-        </select>
-        <span class="muted small">For times shown here. The keyboard's own screen shows 24-hour time, and no known setting changes it.</span>
+      <label class="check" style="margin:0 0 12px">
+        <input type="checkbox" role="switch" checked={format === '12h'} onChange={(e) => { const v: ClockFormat = (e.target as HTMLInputElement).checked ? '12h' : '24h'; setFormat(v); setClockFormat(v); }} />
+        <span>12-hour clock on the keyboard <span class="badge" title="Not confirmed on hardware">experimental</span><br />
+          <span class="muted small">Sent with the next clock sync. It uses an unconfirmed setting, so the keyboard may keep showing 24-hour time. If it does, turn this off and sync again.</span></span>
       </label>
       <div class="row">
         <button onClick={sync}>Sync Clock Now</button>
