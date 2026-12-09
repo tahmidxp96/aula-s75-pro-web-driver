@@ -29,7 +29,8 @@ export abstract class BaseTransport implements Transport {
   request(p: Uint8Array, opts: RequestOpts = {}): Promise<Uint8Array> {
     const run = async () => {
       this.quiet = !!opts.quiet;
-      const reason = this.check(p, opts);
+      // A plain read sends nothing, so there is nothing for the allowlist to check.
+      const reason = opts.readOnly ? (this.kind === 'usb' ? null : 'Reads only exist over USB') : this.check(p, opts);
       if (reason && !opts.unsafe) {
         this.log({ dir: 'error', text: `Blocked: ${reason}` });
         throw new SafetyError(reason);

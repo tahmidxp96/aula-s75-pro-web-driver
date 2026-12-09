@@ -809,3 +809,4 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .card.empty .b3d { margin-top: -6px; }
 @media (max-width: 560px) { .b3d-stage { transform: rotateX(38deg) rotateZ(-5deg); } }
 @media (prefers-reduced-motion: reduce) { .b3d-stage { transition: none; animation: none !important; } }
+.profiles { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 6px; }

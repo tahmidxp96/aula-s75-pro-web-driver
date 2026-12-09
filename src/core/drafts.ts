@@ -31,6 +31,8 @@ export interface Draft<T> {
   /** Call after a successful write: the sent copy becomes v, and the draft becomes draftV (default v). */
   markSent(v: T, draftV?: T): void;
   dirty(): boolean;
+  /** Turns untrusted JSON (a profile or backup) into a value, the same way stored copies are read. */
+  parse(raw: unknown): T;
 }
 
 /**
@@ -48,6 +50,7 @@ export function draft<T>(tab: string, draftKey: string, sentKey: string, fallbac
     save: (v) => { write(draftKey, v); changed(); },
     markSent: (v, draftV = v) => { write(sentKey, v); write(draftKey, draftV); changed(); },
     dirty: () => JSON.stringify(d.load()) !== JSON.stringify(d.sent()),
+    parse: norm,
   };
   checks.push({ tab, dirty: d.dirty });
   return d;

@@ -20,7 +20,7 @@ type Ctor = new (o: { data: ArrayBuffer; type: string }) => ImgDecoder;
 type Progress = (stage: string, done: number, total: number) => void;
 
 /** Yields source frames one at a time (bitmap must be closed by the caller). */
-async function* frames(input: Blob, onProgress?: Progress): AsyncGenerator<{ bitmap: ImageBitmap; delayMs: number; total: number }> {
+export async function* frames(input: Blob, onProgress?: Progress): AsyncGenerator<{ bitmap: ImageBitmap; delayMs: number; total: number }> {
   const ImageDecoder = (globalThis as unknown as { ImageDecoder?: Ctor }).ImageDecoder;
   const type = input.type || 'image/gif';
   if (ImageDecoder && /gif|webp|png|avif/.test(type)) {

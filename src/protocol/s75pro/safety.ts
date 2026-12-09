@@ -18,12 +18,13 @@ export const USB_OPS: Record<number, string> = {
   0x28: 'clock',
   0x72: 'screen upload',
   0xf0: 'apply',
-  0xf5: 'read per-key colours (unverified)',
+  0xf5: 'read current key colours',
 };
 
 export const DONGLE_OPS: Record<number, string> = {
   0x05: 'lighting (experimental)',
   0x07: 'settings (experimental)',
+  0x09: 'macros (experimental)',
   0x0c: 'clock',
   0x10: 'keymap (base)',
   0x12: 'keymap (Fn)',

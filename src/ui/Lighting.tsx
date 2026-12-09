@@ -7,15 +7,12 @@ import { ColorField } from './ColorField';
 import { Status } from './Status';
 import { runUsb } from '../protocol/s75pro/session';
 import { stopLive } from '../core/live';
-import { draft } from '../core/drafts';
+import { lightingStore as store } from './storage';
 import { setLightOn } from '../core/lightOn';
 import {
   DEFAULT_LIGHTING, DIRECTIONS, EFFECTS, LIGHT_MAX, dongleLightingFrame, dongleSideLightFrame, hexColor, parseColor, usbLightingPackets, usbSideLightPackets, type Lighting as L,
 } from '../protocol/s75pro/lighting';
 
-// kbwd.lighting holds what was last applied; the draft keeps edits across tabs and reloads.
-const store = draft<L>('lighting', 'kbwd.lighting.draft', 'kbwd.lighting', () => DEFAULT_LIGHTING,
-  (r) => ({ ...DEFAULT_LIGHTING, ...(r && typeof r === 'object' ? r : {}) }));
 
 // How each firmware effect is suggested on screen. An approximation: the point is to
 // see colour, brightness, speed and direction change before anything is sent.
