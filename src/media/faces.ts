@@ -89,7 +89,7 @@ const FACES: Face[] = [
 
   ['face-alien-tourist', 'Alien Tourist', 60, 70, (g, t) => {
     bg(g, '#4ade80');
-    const lift = pop(t, .5, .62, .74, .88, .4, 5), fl = pop(t, .66, .67, .68, .76, 0, 9), br = wave(t, 2);
+    const lift = pop(t, .5, .62, .74, .88, .4, 5), fl = pop(t, .64, .68, .68, .82, 0, 6), br = wave(t, 2);
     const squint = pos(fl);
     rig(g, { s: .014 * br + lift * .02, dy: -lift * 3 }, () => {
       sq(g, 0, 0, W, 40, 0, '#22c55e');
@@ -117,7 +117,7 @@ const FACES: Face[] = [
       });
     });
     finish(g);
-    if (fl > 0) { glow(g, 101, 196 - lift * 10, 120 * pos(fl), `rgba(255,255,255,${.9 * clamp(fl)})`); g.fillStyle = `rgba(255,255,255,${clamp(fl) * .45})`; g.fillRect(0, 0, W, H); }
+    if (fl > 0) { glow(g, 101, 196 - lift * 10, 46 * clamp(fl), `rgba(255,255,255,${.85 * clamp(fl)})`); spark(g, 101, 196 - lift * 10, 12 * clamp(fl), '#fff'); }
   }],
 
   ['face-butler-bot', 'Butler Bot', 60, 60, (g, t) => {
