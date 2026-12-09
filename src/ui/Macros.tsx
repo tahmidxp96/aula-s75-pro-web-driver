@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { canCaptureShortcuts, enterCapture, exitCapture, useFullscreen } from '../core/capture';
 import { byCode, kbLabel } from '../protocol/keycodes';
-import { MACRO_CAPACITY, MAX_DELAY, MAX_MACROS, MIN_DELAY, macroBytes, tidy, unbalanced, usbMacroPackets, type Macro, type Step } from '../protocol/s75pro/macros';
-import { runUsb } from '../protocol/s75pro/session';
+import { MACRO_CAPACITY, MAX_DELAY, MAX_MACROS, MIN_DELAY, MOUSE_BUTTONS, macroBytes, mouseClick, tidy, unbalanced, type Macro, type MouseButton, type Step } from '../protocol/s75pro/macros';
+import { writeMacros } from '../core/macroWrite';
 import { loadMacros, macroStore, saveMacros } from './storage';
 
 /** True when the step after i isn't already a delay (so offering “+⏱” makes sense). */
@@ -17,6 +17,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
   const [recording, setRecording] = useState(false);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
+  const [btn, setBtn] = useState<MouseButton>(1);
   const lastT = useRef(0);
   const dongle = transport.kind === 'dongle';
 
@@ -66,7 +67,13 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
 
   const write = async () => {
     setBusy(true); setMsg('Writing…');
-    try { const clean = macros.map((m) => ({ ...m, steps: tidy(m.steps) })); setMacros(clean); await runUsb(transport, usbMacroPackets(clean)); macroStore.markSent(clean); setMsg('Macros written. Now bind them to keys.'); }
+    try {
+      const clean = macros.map((m) => ({ ...m, steps: tidy(m.steps) }));
+      setMacros(clean);
+      await writeMacros(transport, clean);
+      macroStore.markSent(clean);
+      setMsg(dongle ? 'Sent over 2.4 GHz. Bind a macro to a key and try it; if it does nothing, write again over USB.' : 'Macros written. Now bind them to keys.');
+    }
     catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
@@ -76,16 +83,21 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
   const issues = macros.flatMap((m, i) => {
     const out: string[] = [], u = unbalanced(m.steps);
     if (!m.steps.length) out.push(`M${i + 1} is empty, so its key will do nothing.`);
+    if (u.heldButtons.length) out.push(`M${i + 1} presses a mouse button without releasing; a release is added when you write.`);
     if (u.held.length) out.push(`M${i + 1} presses ${u.held.map(kbLabel).join(', ')} without releasing; a release is added when you write.`);
     if (u.orphanUps) out.push(`M${i + 1} has ${u.orphanUps} release${u.orphanUps > 1 ? 's' : ''} of keys it never pressed; ${u.orphanUps > 1 ? 'they are' : 'it is'} dropped when you write.`);
     return out;
   });
-  const blocked = dongle ? 'Writing macros needs the USB cable.' : recording ? 'Stop recording first.'
+  const blocked = recording ? 'Stop recording first.'
     : over ? `Too big: ${used - MACRO_CAPACITY} bytes over. Shorten or delete a macro.` : !macros.length ? 'Create a macro first.' : '';
   const setDelay = (i: number, v: number) => update(cur.steps.map((x, j) => (j === i ? { t: 'delay', ms: Math.min(MAX_DELAY, Math.max(MIN_DELAY, Math.round(v) || MIN_DELAY)) } : x)));
   const addDelayAfter = (i: number) => update([...cur.steps.slice(0, i + 1), { t: 'delay', ms: 50 }, ...cur.steps.slice(i + 1)]);
 
-  const stepLabel = (s: Step) => (s.t === 'delay' ? '' : `${s.t === 'down' ? '↓' : '↑'} ${kbLabel(s.hid)}`);
+  const buttonName = (b: MouseButton) => MOUSE_BUTTONS.find(([v]) => v === b)?.[1] ?? 'Mouse';
+  const stepLabel = (s: Step) => (s.t === 'delay' ? ''
+    : s.t === 'mdown' || s.t === 'mup' ? `${s.t === 'mdown' ? '↓' : '↑'} ${buttonName(s.btn)} mouse button`
+    : `${s.t === 'down' ? '↓' : '↑'} ${kbLabel(s.hid)}`);
+  const hasMouse = macros.some((m) => m.steps.some((s) => s.t === 'mdown' || s.t === 'mup'));
 
   return (
     <section class="card capture-host" ref={card}>
@@ -96,7 +108,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
         <span class="spacer" />
         <span class={`small ${over ? 'err-text' : 'muted'}`}>{used.toLocaleString()} / {MACRO_CAPACITY.toLocaleString()} bytes · {macros.length}/{MAX_MACROS} macros</span>
       </header>
-      {dongle && <p class="banner">Writing macros needs the USB cable for now, because the 2.4 GHz macro command isn't reliable yet. You can still build them here.</p>}
+      {dongle && <p class="banner">Writing macros over 2.4 GHz is experimental: the command comes from AULA's driver and hasn't been confirmed with this app yet. If a macro doesn't play afterwards, write it again over the USB cable.</p>}
 
       <div class="macro-grid">
         <div class="macro-list">
@@ -115,6 +127,12 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
                 onInput={(e) => setMacros(macros.map((m, i) => (i === sel ? { ...m, name: (e.target as HTMLInputElement).value } : m)))} />
               <button class={recording ? 'primary' : ''} onClick={() => setRecording(!recording)}>{recording ? '■ Stop recording' : '● Record'}</button>
               <button onClick={() => update([...cur.steps, { t: 'delay', ms: 50 }])} disabled={recording}>+ Delay</button>
+              <span class="row" title="Experimental: the mouse events come from AULA's driver and haven't been confirmed on a real keyboard">
+                <select value={btn} aria-label="Mouse button" disabled={recording} onChange={(e) => setBtn(Number((e.target as HTMLSelectElement).value) as MouseButton)}>
+                  {MOUSE_BUTTONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+                <button onClick={() => update([...cur.steps, ...(cur.steps.length ? [{ t: 'delay', ms: 50 } as Step] : []), ...mouseClick(btn)])} disabled={recording}>+ Click</button>
+              </span>
               <button onClick={() => update([])} disabled={recording || !cur.steps.length}>Clear</button>
               <button onClick={remove} disabled={recording}>Delete</button>
             </div>
@@ -143,6 +161,7 @@ export function Macros({ transport, onBind }: { transport: Transport; onBind?: (
         <Status msg={msg} fallback={blocked || 'Writing replaces every macro on the keyboard.'} />
         <button class="primary big" onClick={write} disabled={busy || !!blocked}>Write macros to keyboard</button>
       </div>
+      {hasMouse && <p class="muted small"><span class="badge">experimental</span> Mouse clicks in macros come from AULA's driver and haven't been confirmed on a real keyboard yet. If a click does nothing, please open an issue.</p>}
       {issues.length > 0 && <ul class="issues small">{issues.map((t) => <li key={t}>{t}</li>)}</ul>}
       <p class="muted small">After writing, open Keymap, click a key and choose “Macro” to run it from that key.</p>
     </section>

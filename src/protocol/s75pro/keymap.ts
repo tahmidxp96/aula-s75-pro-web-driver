@@ -9,9 +9,28 @@ export type KeyAction =
   | { t: 'disabled' }
   | { t: 'key'; hid: number; mods: number }   // mods: HID modifier bitmask (left-side bits 01..08)
   | { t: 'media'; usage: number }
-  | { t: 'macro'; index: number; mode: number; loops: number }; // index 0-based
+  | { t: 'macro'; index: number; mode: number; loops: number } // index 0-based
+  | { t: 'mouse'; id: number };                // experimental, see MOUSE_ACTIONS
 
 export type Layer = 'base' | 'fn';
+
+/**
+ * Mouse actions a key can send (experimental). Entries are 01 a b 00. The bytes come from
+ * AULA's driver as decoded by open-aula (web/keycodes.js) and AulaToolkit, which agree on
+ * them; open-aula's PROTOCOL.md table writes the buttons as 01 btn 00 00 instead, so these
+ * still need checking on a real keyboard (docs/HARDWARE-CHECKLIST.md).
+ */
+export const MOUSE_ACTIONS: { id: number; label: string; short: string; bytes: [number, number] }[] = [
+  { id: 1, label: 'Left click', short: 'L click', bytes: [0x01, 0x01] },
+  { id: 3, label: 'Right click', short: 'R click', bytes: [0x01, 0x02] },
+  { id: 2, label: 'Middle click', short: 'M click', bytes: [0x01, 0x04] },
+  { id: 4, label: 'Double click', short: '2× click', bytes: [0x01, 0x03] },
+  { id: 5, label: 'Scroll up', short: 'Scroll ↑', bytes: [0x03, 0x01] },
+  { id: 6, label: 'Scroll down', short: 'Scroll ↓', bytes: [0x03, 0xff] },
+  { id: 7, label: 'Back (mouse button 4)', short: 'Back', bytes: [0x01, 0x08] },
+  { id: 8, label: 'Forward (mouse button 5)', short: 'Fwd', bytes: [0x01, 0x10] },
+];
+const mouseAction = (id: number) => MOUSE_ACTIONS.find((m) => m.id === id);
 export type Keymap = Record<number, KeyAction>; // firmware index → action; missing = default
 
 export const BLOCK = 576; // 9 × 64 bytes
@@ -24,6 +43,11 @@ export function encodeAction(a: KeyAction): [number, number, number, number] {
     case 'disabled': return [0x05, 0x03, 0, 0];
     case 'macro': return [0x06, a.index & 0xff, a.mode & 0xff, a.loops & 0xff];
     case 'media': return [0x03, a.usage & 0xff, (a.usage >> 8) & 0xff, 0];
+    case 'mouse': {
+      const m = mouseAction(a.id);
+      if (!m) throw new Error(`Unknown mouse action ${a.id}`);
+      return [0x01, m.bytes[0], m.bytes[1], 0];
+    }
     case 'key':
       // A lone modifier key is sent as its modifier bit.
       if (a.hid >= 0xe0 && a.hid <= 0xe7) return [0x02, (1 << (a.hid - 0xe0)) | a.mods, 0, 0];
@@ -64,6 +88,7 @@ export function actionLabel(a: KeyAction | undefined, modLabels: string[] = MODS
   if (a.t === 'disabled') return '⦸';
   if (a.t === 'media') return ccLabel(a.usage);
   if (a.t === 'macro') return `M${a.index + 1}`;
+  if (a.t === 'mouse') return mouseAction(a.id)?.short ?? 'Mouse';
   if (a.hid >= 0xe0 && a.hid <= 0xe7 && !a.mods) return modLabels[(a.hid - 0xe0) % 4]; // lone modifier, e.g. '⌘ Cmd'
   const mods = MODS.filter((m) => a.mods & m.bit).map((m) => modLabels[MODS.indexOf(m)].replace(/^\S+ (?=\w)/, ''));
   return [...mods, kbLabel(a.hid)].join('+');
@@ -99,6 +124,7 @@ export function parseAction(v: unknown): KeyAction | null {
     case 'default': case 'disabled': return { t: a.t };
     case 'key': return byte(a.hid) && byte(a.mods) ? { t: 'key', hid: a.hid, mods: a.mods } : null;
     case 'media': return byte(a.usage, 0xffff) ? { t: 'media', usage: a.usage } : null;
+    case 'mouse': return byte(a.id) && mouseAction(a.id) ? { t: 'mouse', id: a.id } : null;
     case 'macro': return byte(a.index, 99) && byte(a.mode, 4) && byte(a.loops) ? { t: 'macro', index: a.index, mode: a.mode, loops: a.loops } : null;
     default: return null;
   }

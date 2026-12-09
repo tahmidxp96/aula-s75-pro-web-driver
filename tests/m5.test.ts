@@ -60,8 +60,8 @@ describe('macros', () => {
       { t: 'down', hid: 0xe1 }, { t: 'delay', ms: 60 }, { t: 'down', hid: 0x04 }, { t: 'up', hid: 0x04 },
       { t: 'delay', ms: 10 }, { t: 'up', hid: 0xe1 },
     ]);
-    expect(unbalanced(steps)).toEqual({ held: [], orphanUps: 0 });
-    expect(unbalanced([{ t: 'down', hid: 4 }, { t: 'up', hid: 5 }])).toEqual({ held: [4], orphanUps: 1 });
+    expect(unbalanced(steps)).toEqual({ held: [], heldButtons: [], orphanUps: 0 });
+    expect(unbalanced([{ t: 'down', hid: 4 }, { t: 'up', hid: 5 }])).toEqual({ held: [4], heldButtons: [], orphanUps: 1 });
   });
   it('USB sequence runs on mock', async () => {
     const pk = usbMacroPackets([m]);
