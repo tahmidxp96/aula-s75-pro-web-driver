@@ -1,11 +1,12 @@
 import { useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { dongleBatteryFrame } from '../protocol/s75pro/clock';
-import { getAutoClock, setAutoClock, syncClock } from '../core/clock';
+import { fmtTime, getAutoClock, getClockFormat, setAutoClock, setClockFormat, syncClock, type ClockFormat } from '../core/clock';
 
 export function Actions({ transport }: { transport: Transport }) {
   const [msg, setMsg] = useState('');
   const [auto, setAuto] = useState(getAutoClock);
+  const [format, setFormat] = useState<ClockFormat>(getClockFormat);
   const run = (fn: () => Promise<string>) => async () => {
     setMsg('Working…');
     try { setMsg(await fn()); } catch (e) { setMsg('Failed: ' + (e as Error).message); }
@@ -13,7 +14,7 @@ export function Actions({ transport }: { transport: Transport }) {
 
   const sync = run(async () => {
     const now = await syncClock(transport);
-    return `Clock set to ${now.toLocaleString()}`;
+    return `Clock set to ${now.toLocaleDateString()} ${fmtTime(now)}`;
   });
 
   const battery = run(async () => {
@@ -28,6 +29,11 @@ export function Actions({ transport }: { transport: Transport }) {
       <label class="check" style="margin:12px 0">
         <input type="checkbox" role="switch" checked={auto} onChange={(e) => { const v = (e.target as HTMLInputElement).checked; setAuto(v); setAutoClock(v); }} />
         <span>Set clock automatically when the keyboard connects</span>
+      </label>
+      <label class="check" style="margin:0 0 12px">
+        <input type="checkbox" role="switch" checked={format === '12h'} onChange={(e) => { const v: ClockFormat = (e.target as HTMLInputElement).checked ? '12h' : '24h'; setFormat(v); setClockFormat(v); }} />
+        <span>12-hour clock on the keyboard <span class="badge" title="Not confirmed on hardware">experimental</span><br />
+          <span class="muted small">Sent with the next clock sync. It uses an unconfirmed setting, so the keyboard may keep showing 24-hour time. If it does, turn this off and sync again.</span></span>
       </label>
       <div class="row">
         <button onClick={sync}>Sync Clock Now</button>

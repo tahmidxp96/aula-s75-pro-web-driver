@@ -38,7 +38,7 @@ import { SupportButton } from './Support';
 
 // The Screen page carries the GIF pipeline and 138 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
-import { getAutoClock, syncClock } from '../core/clock';
+import { fmtTime, getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
   { id: 'lighting', sym: 'Li', label: 'Lighting', needsKeyboard: true, sub: 'Effects, your own colour for every key, and lighting that follows music or your screen.',
@@ -128,7 +128,7 @@ export function App() {
     info(`Connected: ${label}`);
     if (getAutoClock()) {
       syncClock(transport, new Date(), true)
-        .then((d) => info(`Clock set to ${d.toLocaleTimeString()}`))
+        .then((d) => info(`Clock set to ${fmtTime(d)}`))
         .catch((e) => info(`Couldn't set the clock: ${(e as Error).message}`, 'error'));
     }
   };
