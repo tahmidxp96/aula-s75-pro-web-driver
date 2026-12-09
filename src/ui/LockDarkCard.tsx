@@ -21,6 +21,7 @@ export function LockDarkCard() {
     <section class="card">
       <header class="row">
         <h2>Lights while locked</h2>
+        <span class="badge" title="New, and not yet checked on a real keyboard">experimental</span>
         <Tip label="About lights off when locked">The browser tells the app when the computer locks. The app then turns the key lighting off, and puts back the effect or per-key colours you last applied when you unlock. It only works while this app is open and connected. Music and screen lighting stop at lock and don't restart by themselves.</Tip>
       </header>
       <label class="check">

@@ -350,7 +350,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
             <span>Background glow <span class="muted small">(quiet keys stay faintly lit)</span></span></label>
         </>}
         {pictures && (
-          <div class="field"><span>Picture</span>
+          <div class="field"><span>Picture <span class="badge" title="New, and not yet checked on a real keyboard">experimental</span></span>
             <div class="row wrap">
               <label class="button">{gif ? 'Choose another…' : 'Choose a picture or GIF…'}<input type="file" accept="image/*" hidden disabled={running}
                 onChange={async (e) => {
