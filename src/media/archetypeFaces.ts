@@ -442,37 +442,34 @@ export const ARCHETYPE_FACES: Face[] = [
     finish(g, .08);
   }],
 
-  ['face-toon-bean', 'Bounce Bean', 64, 60, (g, t) => {
-    const flick = .92 + .08 * wave(t, 16, .3);
-    bg(g, '#e9dcc0');
-    const beat = wrap(t * 4), air = Math.sin(beat * Math.PI), land = kick(beat, 0, .5, 1.5, 3);
-    const s = -land * .16 + air * .06, dy = -air * 18;
-    rig(g, { s, dy, py: H, over: 1 }, () => {
-      const sp = kick(beat, 0, .8, 1.5, 3) * .5 + wave(t, 1) * .1;
-      part(g, 67, 46, { rot: sp }, () => { line(g, [[67, 50], [67, 26]], '#1c1917', 4); g.beginPath(); g.ellipse(52, 22, 16, 8, -.4, 0, TAU); g.fillStyle = '#57534e'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1c1917'; g.stroke(); g.beginPath(); g.ellipse(82, 18, 14, 7, .5, 0, TAU); g.fillStyle = '#78716c'; g.fill(); g.stroke(); });
-      g.beginPath(); g.ellipse(67, 140, 58, 92, 0, 0, TAU); g.fillStyle = '#d6c29a'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#1c1917'; g.stroke();
-      g.beginPath(); g.ellipse(48, 86, 16, 28, -.3, 0, TAU); g.fillStyle = 'rgba(255,255,255,.35)'; g.fill();
-      g.beginPath(); g.ellipse(100, 160, 18, 50, .1, 0, TAU); g.fillStyle = 'rgba(80,60,30,.18)'; g.fill();
-      for (const x of [28, 106]) { g.beginPath(); g.ellipse(x, 160, 11, 7, 0, 0, TAU); g.fillStyle = 'rgba(160,82,45,.35)'; g.fill(); }
-      const lag = -kick(beat, 0, .6, 1, 3) * 8;
-      for (const x of [48, 86]) {
-        g.beginPath(); g.ellipse(x, 104 + lag, 14, 26 + lag * .5, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3; g.strokeStyle = '#1c1917'; g.stroke();
-        const o = blink(t, .7, .04);
-        g.beginPath(); g.ellipse(x + 3, 110 + lag, 7, 14 * o + 1, 0, 0, TAU); g.fillStyle = '#1c1917'; g.fill();
-        g.beginPath(); g.moveTo(x + 3, 110 + lag); g.arc(x + 3, 110 + lag, 8, -.9, -.4); g.closePath(); g.fillStyle = '#fff'; g.fill();
-      }
-      g.beginPath(); g.ellipse(67, 140 + lag * .5, 12, 9, 0, 0, TAU); g.fillStyle = '#1c1917'; g.fill(); circle(g, 63, 137 + lag * .5, 3, '#f5e9d0');
-      const gw = 34 + air * 6;
-      g.beginPath(); g.moveTo(67 - gw, 160); g.quadraticCurveTo(67, 214 + air * 6, 67 + gw, 160); g.quadraticCurveTo(67, 176, 67 - gw, 160); g.fillStyle = '#1c1917'; g.fill();
-      g.beginPath(); g.moveTo(67 - 14, 188 + air * 3); g.quadraticCurveTo(67, 180, 67 + 14, 188 + air * 3); g.quadraticCurveTo(67, 200 + air * 5, 67 - 14, 188 + air * 3); g.fillStyle = '#b45309'; g.fill();
-      for (const sx of [-1, 1]) { curve(g, 67 + sx * gw, 160, 67 + sx * (gw + 8), 150, 67 + sx * (gw + 4), 142, '#1c1917', 3); }
+  ['face-ace-pilot', 'Ace Pilot', 60, 60, (g, t) => {
+    vgrad(g, '#38bdf8', '#e0f2fe');
+    for (let i = 0; i < 3; i++) { const u = wrap(t + i / 3); sq(g, W + 30 - u * (W + 90), 20 + i * 60, 40 + i * 10, 14, 7, 'rgba(255,255,255,.8)'); }
+    const lift = pop(t, .3, .42, .66, .78, .35, 4.5), l = pos(lift), grin = pop(t, .4, .5, .7, .8, .2, 5), gr = pos(grin), ting = pop(t, .52, .54, .56, .64, 0, 9);
+    const gust = wave(t, 4) * .5 + wave(t, 7, .3) * .3;
+    rig(g, { s: .01 * wave(t, 2) + l * .02, rot: wave(t, 1) * .015, py: H }, () => {
+      sq(g, 20, 40, 95, 176, 30, '#e3a77c'); sq(g, 24, 46, 28, 130, 12, 'rgba(255,255,255,.14)');
+      for (const x of [14, 121]) { sqc(g, x, 116, 14, 30, 6, '#d39568'); sqc(g, x + (x < 67 ? 6 : -6), 116, 3, 12, 1, '#b97a52'); }
+      const wr = gust * 1.5;
+      for (const x of [26, 109]) sq(g, x - 4 + wr, 130, 8, 22, 4, 'rgba(190,80,60,.25)');
+      const o = blink(t, .86) * (1 + l * .15) * (1 - gr * .25);
+      poly(g, [[28, 94 - l * 5], [60, 90 - l * 7], [60, 96 - l * 7], [28, 100 - l * 5]], '#5a3416'); poly(g, [[75, 90 - l * 7], [107, 94 - l * 5], [107, 100 - l * 5], [75, 96 - l * 7]], '#5a3416');
+      eye(g, 44, 110, 24, o, '#0369a1', 0, 0, '#fff'); eye(g, 91, 110, 24, o, '#0369a1', 0, 0, '#fff');
+      poly(g, [[61, 114], [74, 114], [79, 146], [56, 146]], '#cf9168'); sq(g, 57, 142, 21, 6, 3, '#b97a52');
+      const w = 40 + gr * 22, h = 8 + gr * 14;
+      g.beginPath(); g.moveTo(67 - w / 2, 170 - gr * 4); g.quadraticCurveTo(67, 170 + h * 1.4, 67 + w / 2, 170 - gr * 4); g.quadraticCurveTo(67, 172, 67 - w / 2, 170 - gr * 4); g.fillStyle = '#7c2d12'; g.fill();
+      if (gr > .2) { g.save(); g.clip(); sq(g, 67 - w / 2, 168, w, 8, 2, '#fff'); g.restore(); }
+      if (ting > 0) spark(g, 67 + w * .3, 172, 10 * pos(ting), '#fff');
+      sq(g, 0, 204, W, 40, 0, '#7c3f1d'); poly(g, [[0, 204], [40, 204], [20, 240], [0, 240]], '#e7d3b5'); poly(g, [[W, 204], [95, 204], [115, 240], [W, 240]], '#e7d3b5');
+      for (let k = 0; k < 7; k++) { const fl = Math.sin(t * TAU * 4 - k * .8) * (2 + k * 2.2); sq(g, 70 + k * 10, 206 + fl, 14, 12, 4, k % 2 ? '#dc2626' : '#ef4444'); }
+      sq(g, 40, 204, 40, 14, 5, '#ef4444');
+      sq(g, -10, 20, W + 20, 56, 22, '#6b3a1e'); sq(g, -10, 64, W + 20, 10, 4, '#4a2812'); for (let x = 6; x < W; x += 16) line(g, [[x, 24], [x + 4, 60]], 'rgba(255,255,255,.1)', 2);
+      const gy = 76 - l * 42, gk = kick(t, .42, .3, 2.5) * 4;
+      sq(g, -6, gy - 4 + gk, W + 12, 8, 3, '#3f2a1a');
+      for (const x of [42, 93]) { sqc(g, x, gy + gk, 40, 28, 12, '#a16207'); sqc(g, x, gy + gk, 31, 20, 9, '#7dd3fc'); sqc(g, x - 7, gy - 4 + gk, 9, 5, 2, 'rgba(255,255,255,.85)'); line(g, [[x - 12, gy + 8 + gk], [x + 10, gy - 8 + gk]], 'rgba(255,255,255,.35)', 3); }
     });
-    g.beginPath(); g.ellipse(67, 236, 40 - air * 16, 4, 0, 0, TAU); g.fillStyle = `rgba(28,25,23,${.35 - air * .15})`; g.fill();
-    const k = Math.floor(wrap(t) * 16);
-    g.fillStyle = 'rgba(80,60,30,.12)'; for (let i = 0; i < 40; i++) g.fillRect(rnd(i + k * 40) * W, rnd(i * 2 + k * 40) * H, 1, 1 + rnd(i + k) * 3);
-    if (k % 5 === 2) line(g, [[rnd(k) * W, 0], [rnd(k) * W + 2, H]], 'rgba(80,60,30,.2)', 1);
-    const vg = g.createRadialGradient(67, 120, 60, 67, 120, 160); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(40,25,10,${.55 * flick})`); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    g.fillStyle = 'rgba(120,80,30,.12)'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 8; i++) { const u = wrap(t * 3 + rnd(i)), y = 20 + rnd(i + 5) * 200; line(g, [[W - u * (W + 40), y], [W - u * (W + 40) + 18, y]], 'rgba(255,255,255,.6)', 1.5); }
+    finish(g, .12);
   }],
 
   ['face-shadow-ninja', 'Shadow Ninja', 60, 60, (g, t) => {
