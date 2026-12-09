@@ -95,3 +95,20 @@ export function parseKeyColors(v: unknown): KeyColors {
   }
   return out;
 }
+
+/**
+ * Reads back what the keys show (04 f5, then 9 feature reports of 64 bytes, then 04 02).
+ * open-aula (web/protocols/aula04.js readUserLight) reads it this way, and AulaToolkit polls
+ * it on a real S75 Pro over USB; it returns the colours the LEDs show at that moment, so a
+ * running effect gives a snapshot of one frame.
+ */
+export const usbReadColorsCommand = () => usbCmd(0xf5, PER_KEY_BLOCK / 64);
+
+/** Decodes a 576-byte read-back block: [index R G B] at index × 4; slots whose index byte doesn't match are skipped. */
+export function decodePerKeyBlock(b: Uint8Array): KeyColors {
+  const out: KeyColors = {};
+  for (let i = 1; i <= MAX_INDEX && i * 4 + 3 < b.length; i++) {
+    if (b[i * 4] === i) out[i] = [b[i * 4 + 1], b[i * 4 + 2], b[i * 4 + 3]];
+  }
+  return out;
+}

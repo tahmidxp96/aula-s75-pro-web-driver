@@ -23,6 +23,17 @@ export const DEFAULT_LIGHTING: Lighting = { mode: 1, color: [255, 255, 255], rai
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.round(v)));
 
+/** Validates lighting from untrusted JSON (a stored copy, a profile or a backup), filling defaults. */
+export function parseLighting(v: unknown): Lighting {
+  const o = (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
+  const num = (x: unknown, lo: number, hi: number, d: number) => (Number.isFinite(x) ? clamp(x as number, lo, hi) : d);
+  const D = DEFAULT_LIGHTING;
+  const color = Array.isArray(o.color) && o.color.length === 3 && o.color.every((c) => Number.isFinite(c))
+    ? o.color.map((c) => clamp(c, 0, 255)) as [number, number, number] : D.color;
+  return { mode: num(o.mode, 0, 19, D.mode), color, rainbow: typeof o.rainbow === 'boolean' ? o.rainbow : D.rainbow,
+    brightness: num(o.brightness, 0, LIGHT_MAX, D.brightness), speed: num(o.speed, 0, LIGHT_MAX, D.speed), direction: num(o.direction, 0, 3, D.direction) };
+}
+
 /** 14-byte lighting payload shared by USB and dongle. */
 export function lightingPayload(l: Lighting): number[] {
   const [r, g, b] = l.color.map((c) => clamp(c, 0, 255));

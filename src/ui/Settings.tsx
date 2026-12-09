@@ -4,11 +4,8 @@ import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
 import { runUsb } from '../protocol/s75pro/session';
 import { DEFAULT_SETTINGS, SLEEP_OPTIONS, dongleSettingsFrame, usbSettingsPackets, type Settings as S } from '../protocol/s75pro/settings';
-import { draft } from '../core/drafts';
+import { settingsStore as store } from './storage';
 
-// kbwd.settings holds what was last applied; the draft keeps edits across tabs and reloads.
-const store = draft<S>('settings', 'kbwd.settings.draft', 'kbwd.settings', () => DEFAULT_SETTINGS,
-  (r) => ({ ...DEFAULT_SETTINGS, ...(r && typeof r === 'object' ? r : {}) }));
 
 export function Settings({ transport }: { transport: Transport }) {
   const [s, setS] = useState<S>(store.load);

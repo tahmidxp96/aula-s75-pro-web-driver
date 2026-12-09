@@ -6,7 +6,7 @@ import { FN_INDEX, REMAPPABLE, S75PRO } from '../devices/layouts/s75pro';
 import type { KeyDef } from '../devices/layouts/types';
 import { byCode, CONSUMER, KEYBOARD, MODS } from '../protocol/keycodes';
 import { writeKeymap } from '../core/keymapWrite';
-import { actionLabel, parseKeymap, type KeyAction, type Keymap as Map, type Layer } from '../protocol/s75pro/keymap';
+import { actionLabel, MOUSE_ACTIONS, parseKeymap, type KeyAction, type Keymap as Map, type Layer } from '../protocol/s75pro/keymap';
 import { KeyboardView } from './KeyboardView';
 import { modNames, useOS } from '../core/platform';
 import { F_INDEX, fRow, fnShortcuts, modeForOS, type Fx } from '../devices/s75pro-manual';
@@ -160,6 +160,12 @@ export function Keymap({ transport }: { transport: Transport }) {
                   <select value={cur?.t === 'media' ? cur.usage : ''} onChange={(e) => assign({ t: 'media', usage: Number((e.target as HTMLSelectElement).value) })}>
                     <option value="" disabled>Choose…</option>
                     {CONSUMER.map((k) => <option key={k.hid} value={k.hid}>{k.label}</option>)}
+                  </select>
+                </label>
+                <label class="field"><span>Mouse <span class="badge" title="Bytes from AULA's driver, not yet confirmed on a real keyboard">experimental</span></span>
+                  <select value={cur?.t === 'mouse' ? cur.id : ''} onChange={(e) => assign({ t: 'mouse', id: Number((e.target as HTMLSelectElement).value) })}>
+                    <option value="" disabled>Choose…</option>
+                    {MOUSE_ACTIONS.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
                   </select>
                 </label>
                 <label class="field"><span>Macro</span>

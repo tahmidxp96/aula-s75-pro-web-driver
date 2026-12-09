@@ -22,6 +22,9 @@ import { onDraftsChange, unsentTabs } from '../core/drafts';
 import { Keymap } from './Keymap';
 import { Macros } from './Macros';
 import { Settings } from './Settings';
+import { Backup } from './Backup';
+import { LockDarkCard } from './LockDarkCard';
+import { getLockDark, lockPermissionGranted, onLockDarkChange, watchLock } from './lockDark';
 import { Platform, PlatformHelp } from './Platform';
 import { getOS } from '../core/platform';
 import { Diagnostics } from './Diagnostics';
@@ -46,12 +49,12 @@ const TABS = [
   { id: 'screen', sym: 'Sc', label: 'Screen', needsKeyboard: false, sub: 'Put a GIF or picture on the 135 × 240 screen.',
     steps: ['Choose what to show: a built-in animation, your own file, GIPHY, a link, a drawing or the factory animation.', 'Check the preview. For your own pictures, pick Fill, Whole or Stretch.', 'Connect the USB cable and click Upload.'] },
   { id: 'keymap', sym: 'Km', label: 'Keymap', needsKeyboard: true, sub: 'Change what any key does, on the normal layer and while holding Fn.',
-    steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
+    steps: ['Choose the base layer or the Fn layer.', 'Click a key on the picture and pick what it should do: another key or shortcut, a media key, a mouse button, a macro, or nothing.', 'Click Write to send the layer. Export saves your layout as a file you can import later.'] },
   { id: 'macros', sym: 'Mc', label: 'Macros', needsKeyboard: true, sub: 'Record a key sequence once, then run it from any key.',
     steps: ['Click + New macro, then Record, and type the sequence.', 'Adjust the timing in the delay boxes, or add a pause after any key with +⏱.', 'Write the macros over the USB cable, then bind each one to a key in Keymap.'] },
   { id: 'guide', sym: 'Gd', label: 'Guide', needsKeyboard: false, sub: 'What every key and Fn shortcut does, and how to pair the keyboard.',
     steps: ['Choose the mode your keyboard is in. Switch between Normal press and Holding Fn to see both layers.', 'Tap a highlighted key to read what it does.', 'Pairing steps for Bluetooth and the 2.4 GHz receiver are further down.'] },
-  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer and the screen clock.',
+  { id: 'settings', sym: 'St', label: 'Settings', needsKeyboard: true, sub: 'Mac or Windows layout, key locks, sleep timer, the screen clock, profiles and reset.',
     steps: ['Pick your operating system so key names and setup tips match.', 'Change the settings you want, then click Apply. They are all sent together.', 'Turning the power switch off resets the screen clock. Click Sync Clock Now to set it.'] },
   { id: 'diagnostics', sym: 'Dx', label: 'Diagnostics', needsKeyboard: false, sub: 'Check every switch, and find keys that chatter or miss presses.',
     steps: ['Press every key. Each one turns green once it registers.', 'Roll your fingers across many keys at once to estimate the polling rate.', 'A red outline means a key fired twice; that switch may be dirty or worn.'] },
@@ -82,6 +85,8 @@ export function App() {
   const [log, setLog] = useState<LogEntry[]>([]);
   const [err, setErr] = useState('');
   const [tab, setTabState] = useState<Tab>(loadTab);
+  // Bumped when a profile or reset changes the saved edits, so the editors on screen reload them.
+  const [rev, setRev] = useState(0);
   // Set when another window or tab of this app holds the keyboard; retry connects here.
   const [elsewhere, setElsewhere] = useState<(() => Promise<void>) | null>(null);
   // Tabs with edits that haven't been sent to the keyboard; shown as a dot on the tile.
@@ -91,6 +96,21 @@ export function App() {
 
   const push = (e: LogEntry) => setLog((l) => [...l.slice(-MAX_LOG + 1), e]);
   const info = (text: string, dir: LogEntry['dir'] = 'info') => push({ t: Date.now(), dir, text });
+
+  // Lights off while the computer is locked (Settings), whichever page is open.
+  const [lockDark, setLockDarkOn] = useState(getLockDark);
+  useEffect(() => onLockDarkChange(() => setLockDarkOn(getLockDark())), []);
+  useEffect(() => {
+    const t = conn?.transport;
+    if (!t || !lockDark) return;
+    let stop: (() => void) | null = null, gone = false;
+    void (async () => {
+      if (!(await lockPermissionGranted())) { info('Lights off when locked is on, but the browser no longer allows it. Turn it on again in Settings.'); return; }
+      try { const s = await watchLock(t, (x) => info(x)); if (gone) s(); else stop = s; }
+      catch (e) { info(`Lights off when locked couldn't start: ${(e as Error).message}`, 'error'); }
+    })();
+    return () => { gone = true; stop?.(); };
+  }, [conn, lockDark]);
 
   const [waking, setWaking] = useState(false);
   const [reloading, setReloading] = useState(false);
@@ -356,9 +376,11 @@ export function App() {
               {tab === 'keymap' && <Keymap key={conn.label} transport={conn.transport} />}
               {tab === 'macros' && <Macros key={conn.label} transport={conn.transport} onBind={() => setTab('keymap')} />}
               {tab === 'settings' && <>
-                <Platform transport={conn.transport} />
-                <Settings key={conn.label} transport={conn.transport} />
+                <Platform key={rev} transport={conn.transport} />
+                <Settings key={`${conn.label}#${rev}`} transport={conn.transport} />
                 <Actions transport={conn.transport} />
+                <LockDarkCard />
+                <Backup transport={conn.transport} onChanged={() => setRev((n) => n + 1)} />
               </>}
             </>
           )}

@@ -10,20 +10,12 @@ import { runUsb } from '../protocol/s75pro/session';
 import { hexColor, LIGHT_MAX, parseColor } from '../protocol/s75pro/lighting';
 import { donglePerKeyFrames, parseKeyColors, usbPerKeyPackets, type KeyColors, type Rgb } from '../protocol/s75pro/perkey';
 import { stopLive } from '../core/live';
-import { draft } from '../core/drafts';
+import { perKeyStore as store, rainbowColors, type PerKeySaved as Saved } from './storage';
+import { readKeyColors } from '../core/readColors';
 import { setLightOn } from '../core/lightOn';
 
 const KEYS = keyPositions(S75PRO);
 const SWATCHES = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#8000ff', '#ff00ff', '#ffffff'];
-
-interface Saved { colors: KeyColors; brightness: number }
-function norm(v: unknown): Saved {
-  const o = (v && typeof v === 'object' ? v : {}) as { colors?: unknown; brightness?: unknown };
-  const br = o.brightness;
-  return { colors: parseKeyColors(o.colors), brightness: Number.isInteger(br) ? Math.min(LIGHT_MAX, Math.max(0, br as number)) : LIGHT_MAX };
-}
-// kbwd.perKey is the draft (saved on every stroke); kbwd.perKey.sent is what was last applied.
-const store = draft<Saved>('lighting', 'kbwd.perKey', 'kbwd.perKey.sent', () => ({ colors: rainbow(), brightness: LIGHT_MAX }), norm);
 
 /** HSL (h 0–360, s and l 0–1) to RGB bytes. */
 export function hsl(h: number, s: number, l: number): Rgb {
@@ -36,7 +28,7 @@ const all = (fn: (k: (typeof KEYS)[number]) => Rgb | null): KeyColors => {
   for (const k of KEYS) { const c = fn(k); if (c) out[k.idx] = c; }
   return out;
 };
-function rainbow(): KeyColors { return all((k) => hsl(k.x * 330, 1, 0.5)); }
+const rainbow = rainbowColors;
 const GAMING = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Escape', 'Space']);
 
 export function PerKey({ transport }: { transport: Transport }) {
@@ -107,6 +99,16 @@ export function PerKey({ transport }: { transport: Transport }) {
     } finally { setBusy(false); }
   };
 
+  const readBack = async () => {
+    setBusy(true); setMsg('Reading…');
+    try {
+      const colors = await readKeyColors(transport, new Set(KEYS.map((k) => k.idx)));
+      commit(colors);
+      setMsg('Loaded what the keys show right now. Edit, then apply.');
+    } catch (e) { setMsg('Failed: ' + (e as Error).message); }
+    finally { setBusy(false); }
+  };
+
   const exportJson = () => {
     const url = URL.createObjectURL(new Blob([JSON.stringify({ kind: 'kbwd-per-key', ...s }, null, 1)], { type: 'application/json' }));
     Object.assign(document.createElement('a'), { href: url, download: 's75pro-per-key.json' }).click();
@@ -167,6 +169,8 @@ export function PerKey({ transport }: { transport: Transport }) {
         <button onClick={() => commit(all((k) => (GAMING.has(k.def.code ?? '') ? b : s.colors[k.idx] ?? null)))}>Highlight WASD and arrows</button>
         <button onClick={() => commit({})}>All off</button>
         <button onClick={undo} disabled={!history.current.length}>Undo</button>
+        <button onClick={readBack} disabled={busy || dongle} title={dongle ? 'Needs the USB cable' : 'Copy the colours the keys show right now into the editor'}>Load from keyboard</button>
+        <Tip label="About Load from keyboard">Copies the colour each key shows at this moment into the editor (USB only). With an effect running you get one frame of it, and the colours come back as bright as the keys are, so lower brightness gives darker colours.</Tip>
       </div>
 
       <div class="controls">

@@ -16,6 +16,7 @@ import { micBlockedHelp } from './Permissions';
 import { setBusy } from '../core/pwa';
 import { setLiveOn } from '../core/lightOn';
 import { sleep } from '../util/hex';
+import { decodeForKeys, frameAt, KEY_FRAMES_MAX, type KeyFrame } from '../media/keys';
 
 const KEYS = keyPositions(S75PRO);
 const ROWS = S75PRO.rows.length;
@@ -23,7 +24,7 @@ const OPTS = 'kbwd.live';
 /** Stop after this long without one frame accepted (the keyboard unplugged, or it refuses live colours). */
 const GIVE_UP_MS = 3000;
 
-type Source = 'mic' | 'tab' | 'screen';
+type Source = 'mic' | 'tab' | 'screen' | 'gif';
 type Style = 'bars' | 'pulse';
 type Scheme = 'gyr' | 'rainbow' | 'single';
 interface Opts { source: Source; style: Style; scheme: Scheme; color: string; sensitivity: number; level: number; background: boolean; boost: boolean; fast: boolean;
@@ -128,11 +129,14 @@ export function LiveLight({ transport }: { transport: Transport }) {
   const [skipped, setSkipped] = useState(0);
   const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
   const [msg, setMsg] = useState('');
+  // The picture or GIF for "Picture on the keys"; kept for this visit only.
+  const [gif, setGif] = useState<{ name: string; frames: KeyFrame[] } | null>(null);
   const optsRef = useRef(o);
   const stopRef = useRef<(() => Promise<void>) | null>(null);
   const set = (p: Partial<Opts>) => setO((x) => { const n = { ...x, ...p }; saveJson(OPTS, n); optsRef.current = n; return n; });
   const usb = transport.kind === 'usb';
-  const music = o.source !== 'screen';
+  const music = o.source === 'mic' || o.source === 'tab';
+  const pictures = o.source === 'gif';
 
   useEffect(() => () => { void stopRef.current?.(); }, []);
   useEffect(() => {
@@ -151,9 +155,10 @@ export function LiveLight({ transport }: { transport: Transport }) {
       const st = await navigator.permissions?.query({ name: 'microphone' as PermissionName }).catch(() => null);
       if (st?.state === 'denied') { setMsg('Failed: ' + micBlockedHelp()); return; }
     }
+    if (pictures && !gif) { setMsg('Choose a picture or GIF first.'); return; }
     let stream: MediaStream;
     try {
-      stream = o.source === 'mic' ? await openMic(o.micId) : await share(o.source === 'tab');
+      stream = pictures ? new MediaStream() : o.source === 'mic' ? await openMic(o.micId) : await share(o.source === 'tab');
       if (o.source === 'mic') void listMics().then(setMics); // names are readable now
     } catch (e) {
       const denied = (e as Error).name === 'NotAllowedError';
@@ -176,7 +181,10 @@ export function LiveLight({ transport }: { transport: Transport }) {
     let read: () => KeyColors;
     let ctx: AudioContext | null = null;
     const video = document.createElement('video');
-    if (music) {
+    if (pictures) {
+      const fs = gif!.frames, t0 = performance.now();
+      read = () => screenFrame(optsRef.current, fs[frameAt(fs, performance.now() - t0)].px);
+    } else if (music) {
       ctx = new AudioContext();
       // Created after the permission prompt, so Chrome may start it paused, and a paused
       // context reports silence. Resume it explicitly.
@@ -275,7 +283,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
     loop.then(() => { if (live) void stopLive(); });
     setBusy('live', true); setLiveOn(true);
     setRunning(true);
-    setMsg(o.source === 'screen' ? 'Running. The keys follow your screen.' : 'Running. Play some music.');
+    setMsg(pictures ? `Running. ${gif!.name} is playing on the keys.` : o.source === 'screen' ? 'Running. The keys follow your screen.' : 'Running. Play some music.');
   };
 
   const stop = async () => {
@@ -304,7 +312,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
         <h2>Music and screen lighting</h2>
         <Tip label="About live lighting">The page works out a colour for every key many times a second and streams it to the keyboard, the same way AULA's Windows app does its music mode. Nothing is saved on the keyboard, and it only runs while this page is open.</Tip>
       </header>
-      <p class="muted small">Make the keys react to sound or follow the colours on your screen. Needs the USB cable.</p>
+      <p class="muted small">Make the keys react to sound, follow the colours on your screen, or play a picture or GIF. Needs the USB cable.</p>
       {!usb && <p class="banner">Live lighting needs the USB cable. The receiver is too slow for it.</p>}
       <InstallHint id="live">Live lighting runs only while this page stays open. As an installed app it gets its own window, so you can keep it beside a game without losing it among your tabs or closing it by accident.</InstallHint>
 
@@ -313,7 +321,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
       <div class="controls">
         <div class="field"><span>Source</span>
           <div class="seg" role="radiogroup" aria-label="Source">
-            {opt('source', 'mic', 'Microphone')}{opt('source', 'tab', 'Tab or system sound')}{opt('source', 'screen', 'Screen colours')}
+            {opt('source', 'mic', 'Microphone')}{opt('source', 'tab', 'Tab or system sound')}{opt('source', 'screen', 'Screen colours')}{opt('source', 'gif', 'Picture or GIF')}
           </div>
         </div>
         {o.source === 'mic' && (
@@ -341,8 +349,28 @@ export function LiveLight({ transport }: { transport: Transport }) {
           <label class="check"><input type="checkbox" checked={o.background} onChange={(e) => set({ background: (e.target as HTMLInputElement).checked })} />
             <span>Background glow <span class="muted small">(quiet keys stay faintly lit)</span></span></label>
         </>}
+        {pictures && (
+          <div class="field"><span>Picture</span>
+            <div class="row wrap">
+              <label class="button">{gif ? 'Choose another…' : 'Choose a picture or GIF…'}<input type="file" accept="image/*" hidden disabled={running}
+                onChange={async (e) => {
+                  const f = (e.target as HTMLInputElement).files?.[0];
+                  (e.target as HTMLInputElement).value = '';
+                  if (!f) return;
+                  setMsg('Reading the picture…');
+                  try {
+                    const frames = await decodeForKeys(f, GRID_W, GRID_H);
+                    setGif({ name: f.name, frames });
+                    setMsg(frames.length >= KEY_FRAMES_MAX ? `Loaded the first ${KEY_FRAMES_MAX} frames.` : '');
+                  } catch (err) { setMsg(`Failed: couldn't read that picture (${(err as Error).message}).`); }
+                }} /></label>
+              {gif && <span class="muted small">{gif.name}, {gif.frames.length} frame{gif.frames.length === 1 ? '' : 's'}</span>}
+            </div>
+            <span class="muted small">The picture is cropped to the keyboard's shape. Each key shows the colour under it.</span>
+          </div>
+        )}
         {!music && <label class="check"><input type="checkbox" checked={o.boost} onChange={(e) => set({ boost: (e.target as HTMLInputElement).checked })} />
-          <span>Stronger colours <span class="muted small">(screens are mostly grey; this makes the keys livelier)</span></span></label>}
+          <span>Stronger colours <span class="muted small">({pictures ? 'makes the keys livelier' : 'screens are mostly grey; this makes the keys livelier'})</span></span></label>}
         <label class="field"><span>Brightness <b>{o.level}</b>%</span>
           <input type="range" min={10} max={100} step={5} value={o.level} onInput={(e) => set({ level: Number((e.target as HTMLInputElement).value) })} /></label>
         <label class="check"><input type="checkbox" checked={o.fast} onChange={(e) => set({ fast: (e.target as HTMLInputElement).checked })} />
@@ -352,6 +380,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
         {o.source === 'mic' && 'Uses your microphone, so it hears the room as well as your speakers.'}
         {o.source === 'tab' && 'Your browser asks what to share. Pick the tab playing music and keep "Also share tab audio" on. On a Mac only tabs can share sound; Windows can also share all system sound.'}
         {o.source === 'screen' && 'Your browser asks which screen or window to share, and shows that it is being shared while this runs.'}
+        {pictures && 'Plays the picture on the keys, looping, while this page is open. GIFs keep their own timing.'}
         {' '}Sound and pictures stay on this computer.</p>
 
       <div class="row wrap apply-bar">
@@ -360,7 +389,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
         {running && <span class="muted small">{fps} frames/s{skipped > 0 && `, ${skipped} skipped`}</span>}
         {running
           ? <button class="primary big" onClick={stop}>Stop</button>
-          : <button class="primary big" onClick={start} disabled={!usb}>Start</button>}
+          : <button class="primary big" onClick={start} disabled={!usb || (pictures && !gif)}>Start</button>}
       </div>
     </section>
   );

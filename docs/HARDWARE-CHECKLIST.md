@@ -22,7 +22,12 @@ Before you start: note your current lighting, keymap and macros. **Fn + Esc** re
 | Per-key colours | 2.4 GHz | Same, over the receiver. | to check |
 | Music and screen lighting (04 20) | USB | **Lighting → Music and screen lighting**: try Microphone, Tab or system sound, and Screen colours. Do the keys follow? If it fails, copy the `04 20` lines from the traffic log under Advanced: byte 3 of the reply says whether the keyboard took the frame. | confirmed for all three sources (December 2026) |
 | Screen editor | USB | **Screen → Draw your own**: draw two frames, add text, upload. | to check |
-| Per-key colour read (04 f5) | USB | Not used by the page yet; needs a capture first. | to check |
+| Per-key colour read (04 f5) | USB | **Lighting → Per-key colours → Load from keyboard**. With per-key colours applied at full brightness, the editor should show the same colours. AulaToolkit reads this on a real S75 Pro. | to check with this app |
+| Mouse actions on keys | USB and 2.4 GHz | **Keymap**: give a key each **Mouse** action (left, right, middle, double click, scroll up and down, back, forward), write the layer and try it. open-aula's notes and code disagree on these bytes (`01 01 00 00` against `01 01 01 00` for a left click); the app sends the code's version. | to check |
+| Mouse clicks in macros | USB | **Macros → + Click** for each button, write, bind and press the key. | to check |
+| Macros over 2.4 GHz (cmd 09) | 2.4 GHz | Write a short macro over the receiver, bind it, press the key. AulaToolkit reports this working. | to check with this app |
+| Lights off when locked | USB and 2.4 GHz | **Settings → Lights while locked**, then lock the computer and unlock it. | to check |
+| Reset keyboard | USB | **Settings → Reset keyboard**. Remapped keys, macros, settings and lighting should be back to defaults. | to check |
 | Interrupted write | USB | Pull the cable during a screen upload. The page should say the update stopped partway. Then plug back in: does the keyboard work, and does a second upload succeed? | to check |
 
 ## Known not to work

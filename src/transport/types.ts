@@ -22,7 +22,8 @@ export interface Transport {
 export interface RequestOpts { unsafe?: boolean; data?: boolean; /** resolve with empty reply instead of failing on timeout */ replyOptional?: boolean;
   /** don't write to the traffic log (background polling) */ quiet?: boolean;
   /** USB: send without reading a reply, then wait this many ms (live colour data) */ noReplyGapMs?: number;
-  /** USB: wait this long before reading the reply instead of the default 35 ms */ ackDelayMs?: number }
+  /** USB: wait this long before reading the reply instead of the default 35 ms */ ackDelayMs?: number;
+  /** USB: send nothing, only read the next feature report (data the keyboard returns after a read command) */ readOnly?: boolean }
 
 /** One step of a write sequence. */
 export interface Packet { bytes: Uint8Array; data?: boolean }

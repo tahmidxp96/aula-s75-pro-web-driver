@@ -8,7 +8,7 @@ import { lightOn, onLightOn, type LightKind } from '../core/lightOn';
 const MODES: { id: LightKind; label: string; note: string }[] = [
   { id: 'effect', label: 'Effect', note: 'One of the keyboard\'s built-in effects. Applying it replaces per-key colours and stops music or screen lighting.' },
   { id: 'perkey', label: 'Per-key colours', note: 'Your own colour for every key. Applying them replaces the effect and stops music or screen lighting.' },
-  { id: 'live', label: 'Music and screen', note: 'The keys follow sound or your screen while this page is open. Applying an effect or per-key colours stops it.' },
+  { id: 'live', label: 'Music and screen', note: 'The keys follow sound or your screen, or play a GIF, while this page is open. Applying an effect or per-key colours stops it.' },
 ];
 const KEY = 'kbwd.lightMode';
 const loadMode = (): LightKind => {
