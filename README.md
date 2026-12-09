@@ -35,7 +35,7 @@ It's an unofficial project and isn't affiliated with AULA. It was built with AI 
 
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/lighting.svg" width="49%" alt="Lighting: every built-in effect, per-key colours, and music and screen lighting. USB and 2.4 GHz."></a>
-  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/screen.svg" width="49%" alt="Screen: put any GIF or picture on the 135×240 screen, with a frame editor and 138 original animations. USB only."></a>
+  <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/screen.svg" width="49%" alt="Screen: put any GIF or picture on the 135×240 screen, with a frame editor and 158 original animations. USB only."></a>
 </p>
 <p align="center">
   <a href="https://tahmidxp96.github.io/aula-s75-pro-web-driver/"><img src=".github/assets/readme/keymap.svg" width="49%" alt="Keymap: remap any key on the base layer or the Fn layer. USB, and 2.4 GHz as experimental."></a>
@@ -138,6 +138,16 @@ For AULA's factory animation (139 frames) there are three presets:
 | Light | 40 | 633 | Slightly choppier |
 
 You can also download the result as a keyboard-ready GIF instead of uploading it.
+
+### Faces
+
+The library's **Faces** group has 42 original characters made for the screen. Each one loops seamlessly with springy, squash-and-stretch motion.
+
+<p align="center"><img src=".github/assets/readme/faces-classic.gif" width="100%" alt="22 animated faces: Professor Fizz, Nervous Apprentice, Alien Tourist, Butler Bot, Old Hunter, Swamp Witch, Dwarf Smith, Sir Clank, Wood Spirit, Mr. Badger, Jazz Cat, Detective Owl, Captain Squawk, Sleepy Sloth, Coral Blob, Grumpy Puffer, Starfish Surfer, Shy Octopus, Pixel Hero, Boss Skull, Moody Cactus and Mech Pilot"></p>
+
+<p align="center"><img src=".github/assets/readme/faces-archetypes.gif" width="100%" alt="20 animated faces inspired by game and film archetypes: Stoic Ranger, Grinning Trickster, Boot-Up Bot, Visor Sergeant, The Old Don, Night Mask, Wandering Ronin, Frost Berserker, Fiery Chef, Lost Astronaut, Shambler, Sheet Ghost, Ember Whelp, City Kaiju, Star Wizard, Dusty Gunslinger, Neon Netrunner, Ace Pilot, Kung Fu Goat Master and Count Nocturne"></p>
+
+The second set takes its moods from games and films, such as the stoic hero, the trickster, the booting robot and the kaiju. Every character is an original design.
 
 ### GIPHY search
 
