@@ -16,7 +16,7 @@ Before you start: note your current lighting, keymap and macros. **Fn + Esc** re
 | Macros | USB | Record a short macro, bind it to a key, press the key. Try each play mode (once, repeat, toggle, while held). | to check |
 | Settings | USB and 2.4 GHz | Toggle each item on **Settings** (Windows-key lock, Alt+F4, Alt+Tab, Fn switch, sleep time, debounce) and check the keyboard follows. | to check |
 | Clock | USB and 2.4 GHz | On **Settings**, click **Sync Clock Now**; check the time on the keyboard's screen. | to check |
-| 12-hour clock (byte 9 of the clock packet) | USB | On **Settings**, turn on **12-hour clock on the keyboard**, click **Sync Clock Now** in the afternoon. Does the screen show 12-hour time (e.g. 9:05, not 21:05)? Then turn it off and sync again. | to check, unconfirmed guess |
+| 12-hour clock (byte 9 of the clock packet = 1) | USB | Tried as a 12-hour format flag. | no effect: the screen stays 24-hour (December 2026) |
 | Screen upload | USB | Upload a short GIF on **Screen**, then **Factory restore**. | to check |
 | Per-key colours | USB | **Lighting → Per-key colours**: paint a few keys, click Apply to keyboard. Unplug and replug: do the colours stay? | to check |
 | Per-key colours | 2.4 GHz | Same, over the receiver. | to check |
