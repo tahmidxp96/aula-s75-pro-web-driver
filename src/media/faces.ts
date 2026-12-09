@@ -9,7 +9,7 @@
 // archetypeFaces.ts.
 import {
   TAU, MONO, W, H, rnd, clamp, pos, wrap, wave, spring, pop, kick, keys, blink, rig, part,
-  rr, sq, sqc, bg, poly, line, curve, circle, spark, glow, text, eye, finish, type Face,
+  rr, sq, sqc, bg, vgrad, poly, line, curve, circle, spark, glow, text, eye, finish, type Face,
 } from './faceKit';
 import type { Sample } from './samples';
 import { ARCHETYPE_FACES } from './archetypeFaces';
@@ -545,24 +545,31 @@ const FACES: Face[] = [
     for (let i = 0; i < 8; i++) { const u = wrap(t * 2 + i / 8); g.globalAlpha = 1 - u; sq(g, 10 + rnd(i) * 110 + Math.sin(u * TAU + i) * 6, 80 - u * 70, 4, 4, 2, '#fb923c'); g.globalAlpha = 1; }
   }],
 
-  ['face-slime-buddy', 'Slime Buddy', 60, 60, (g, t) => {
-    const hop = pop(t, .3, .44, .44, .62, .4, 4), h = pos(hop), land = kick(t, .5, .25, 2.5);
-    const s = .03 * wave(t, 2) + Math.min(0, hop) * .25 + h * .1 - land * .1;
-    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#86efac'); gr.addColorStop(1, '#16a34a'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    rig(g, { s, dy: -h * 10, py: H, over: 1.06 }, () => {
-      sq(g, 12 + wave(t, 2) * 3, 14, 52, 24, 12, 'rgba(255,255,255,.4)'); sq(g, 70 - wave(t, 2) * 3, 20, 16, 12, 6, 'rgba(255,255,255,.3)');
-      for (let i = 0; i < 5; i++) { const u = wrap(t + i / 5); sq(g, 16 + rnd(i) * 100 + Math.sin(u * TAU * 2) * 4, H - u * (H + 20), 8 + rnd(i + 3) * 8, 8 + rnd(i + 3) * 8, 8, `rgba(220,252,231,${Math.sin(u * Math.PI) * .5})`); }
-      const lag = wave(t, 2, -.08) * 5 - land * 8, o = blink(t, .8) * (1 + h * .2);
-      const ey = 100 + lag;
-      sq(g, 24, ey - 22 * o, 26, Math.max(4, 44 * o), 12, '#052e16'); sq(g, 85, ey - 22 * o, 26, Math.max(4, 44 * o), 12, '#052e16');
-      if (o > .5) { sq(g, 30, ey - 14, 8, 10, 4, '#fff'); sq(g, 91, ey - 14, 8, 10, 4, '#fff'); sq(g, 40, ey + 8, 4, 4, 2, 'rgba(255,255,255,.6)'); sq(g, 101, ey + 8, 4, 4, 2, 'rgba(255,255,255,.6)'); }
-      sq(g, 14, 140 + lag * .6, 26, 14, 7, 'rgba(244,114,182,.5)'); sq(g, 95, 140 + lag * .6, 26, 14, 7, 'rgba(244,114,182,.5)');
-      const sm = 32 + h * 14 + lag * .5;
-      g.beginPath(); g.moveTo(44, 158 + lag * .5); g.quadraticCurveTo(67.5, 158 + sm, 91, 158 + lag * .5); g.strokeStyle = '#052e16'; g.lineWidth = 6; g.lineCap = 'round'; g.stroke();
-      if (h > .3) { g.beginPath(); g.moveTo(50, 162); g.quadraticCurveTo(67.5, 158 + sm - 4, 85, 162); g.closePath(); g.fillStyle = '#052e16'; g.fill(); sq(g, 60, 170 + h * 6, 15, 6, 3, '#f472b6'); }
-      for (let i = 0; i < 6; i++) sq(g, 6 + i * 22 + wave(t, 2, i * .1) * 2, 228 + wave(t, 4, i * .2) * 3, 20, 20, 10, '#15803d');
+  ['face-moody-cactus', 'Moody Cactus', 60, 70, (g, t) => {
+    vgrad(g, '#fde68a', '#fb923c');
+    circle(g, 104, 36, 18, 'rgba(255,255,255,.5)');
+    const bloom = pop(t, .32, .46, .68, .8, .3, 4), b = pos(bloom), sway = wave(t, 1) * .03 + kick(t, .32, .3, 2) * .05;
+    rig(g, { s: .012 * wave(t, 2) + b * .03, rot: sway, py: H * .86 }, () => {
+      const tip = (k: number) => wave(t, 1, -k * .08) * (2 + k * 2);
+      sq(g, 22 + tip(1), 40, 91, 180, 44, '#16a34a'); sq(g, 28 + tip(1), 48, 24, 150, 12, 'rgba(255,255,255,.18)');
+      for (let i = 0; i < 4; i++) line(g, [[38 + i * 20 + tip(1), 52], [38 + i * 20, 196]], 'rgba(20,83,45,.4)', 3);
+      for (let i = 0; i < 16; i++) { const x = 30 + (i % 4) * 25 + tip(1), y = 60 + Math.floor(i / 4) * 36 + (i % 2) * 6; line(g, [[x, y], [x - 4, y - 5]], '#fefce8', 1.5); line(g, [[x, y], [x + 4, y - 5]], '#fefce8', 1.5); }
+      for (const [s, y] of [[-1, 130], [1, 112]] as [number, number][]) { const k = kick(t, .32, .4, 2) * 6 * s; sq(g, 67 + s * 46 - 11 + k, y, 22, 40, 11, '#15803d'); sq(g, 67 + s * 54 - 9 + k * 1.4, y - 26, 18, 34, 9, '#16a34a'); }
+      const o = blink(t, .12) * (.6 + b * .5), look = keys(t, [[0, -4], [.22, 4], [.5, 0], [.88, -4]], .08, 7);
+      poly(g, [[34, 98 + b * 6], [58, 92 - b * 4], [58, 98 - b * 4], [34, 104 + b * 6]], '#14532d'); poly(g, [[101, 98 + b * 6], [77, 92 - b * 4], [77, 98 - b * 4], [101, 104 + b * 6]], '#14532d');
+      eye(g, 46, 116, 24, o, '#713f12', look, 0, '#fff', 1 + b * .3); eye(g, 89, 116, 24, o, '#713f12', look, 0, '#fff', 1 + b * .3);
+      sq(g, 28, 132, 18, 8, 4, `rgba(244,114,182,${.25 + b * .5})`); sq(g, 89, 132, 18, 8, 4, `rgba(244,114,182,${.25 + b * .5})`);
+      const sm = b * 10; g.beginPath(); g.moveTo(54, 150); g.quadraticCurveTo(67, 150 + 2 - 6 + sm * 1.4, 81, 150); g.strokeStyle = '#14532d'; g.lineWidth = 4; g.lineCap = 'round'; g.stroke();
+      part(g, 67, 40, { s: kick(t, .4, .3, 2.5) * .2, rot: wave(t, 2, -.1) * .1 }, () => {
+        const r = 6 + b * 14;
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; sqc(g, 67 + Math.cos(a) * r, 46 + Math.sin(a) * r, 8 + b * 10, 8 + b * 10, 5 + b * 4, i % 2 ? '#f472b6' : '#ec4899'); }
+        circle(g, 67, 46, 4 + b * 4, '#facc15');
+      });
+      poly(g, [[14, 196], [121, 196], [110, 248], [25, 248]], '#c2410c'); sq(g, 8, 188, 119, 16, 4, '#ea580c'); sq(g, 14, 191, 40, 4, 2, 'rgba(255,255,255,.3)');
+      for (let i = 0; i < 3; i++) sq(g, 36 + i * 24, 216, 12, 6, 3, '#9a3412');
     });
-    finish(g, .1);
+    if (b > .2) for (let i = 0; i < 5; i++) { const u = wrap(t * 2 + i / 5); g.globalAlpha = b * Math.sin(u * Math.PI); spark(g, 30 + rnd(i) * 80 + Math.sin(u * TAU + i) * 6, 50 - u * 40, 4, '#fdf2f8'); g.globalAlpha = 1; }
+    finish(g);
   }],
 
   ['face-mech-pilot', 'Mech Pilot', 60, 60, (g, t) => {
