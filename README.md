@@ -139,15 +139,11 @@ For AULA's factory animation (139 frames) there are three presets:
 
 You can also download the result as a keyboard-ready GIF instead of uploading it.
 
-### Faces
+### Screen library
 
-The library's **Faces** group has 42 original characters made for the screen. Each one loops seamlessly with springy, squash-and-stretch motion.
+The library has 158 original animations made for the screen. Below, the top two rows scroll through all 42 faces, and the bottom two through the games, films, code, calm and abstract animations, in random order. The faces loop seamlessly with springy, squash-and-stretch motion. The second set of faces takes its moods from games and films, such as the stoic hero, the trickster, the booting robot and the kaiju. Every character is an original design.
 
-<p align="center"><img src=".github/assets/readme/faces-classic.gif" width="100%" alt="22 animated faces: Professor Fizz, Nervous Apprentice, Alien Tourist, Butler Bot, Old Hunter, Swamp Witch, Dwarf Smith, Sir Clank, Wood Spirit, Mr. Badger, Jazz Cat, Detective Owl, Captain Squawk, Sleepy Sloth, Coral Blob, Grumpy Puffer, Starfish Surfer, Shy Octopus, Pixel Hero, Boss Skull, Moody Cactus and Mech Pilot"></p>
-
-<p align="center"><img src=".github/assets/readme/faces-archetypes.gif" width="100%" alt="20 animated faces inspired by game and film archetypes: Stoic Ranger, Grinning Trickster, Boot-Up Bot, Visor Sergeant, The Old Don, Night Mask, Wandering Ronin, Frost Berserker, Fiery Chef, Lost Astronaut, Shambler, Sheet Ghost, Ember Whelp, City Kaiju, Star Wizard, Dusty Gunslinger, Neon Netrunner, Ace Pilot, Kung Fu Goat Master and Count Nocturne"></p>
-
-The second set takes its moods from games and films, such as the stoic hero, the trickster, the booting robot and the kaiju. Every character is an original design.
+<p align="center"><img src=".github/assets/readme/screen-library.webp" width="100%" alt="Four scrolling rows of the screen library's animations, alternating direction: two rows of animated faces, then two rows of games, films, code, calm and abstract animations"></p>
 
 ### GIPHY search
 
