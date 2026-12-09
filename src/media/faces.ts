@@ -9,7 +9,7 @@
 // archetypeFaces.ts.
 import {
   TAU, MONO, W, H, rnd, clamp, pos, wrap, wave, spring, pop, kick, keys, blink, rig, part,
-  rr, sq, sqc, bg, vgrad, poly, line, curve, circle, spark, glow, text, eye, finish, type Face,
+  rr, sq, sqc, bg, vgrad, poly, line, curve, circle, ring, spark, glow, text, eye, finish, type Face,
 } from './faceKit';
 import type { Sample } from './samples';
 import { ARCHETYPE_FACES } from './archetypeFaces';
@@ -474,15 +474,15 @@ const FACES: Face[] = [
   }],
 
   ['face-shy-octopus', 'Shy Octopus', 72, 60, (g, t) => {
-    bg(g, '#0b0a1f');
-    for (let i = 0; i < 12; i++) sq(g, rnd(i) * W, rnd(i + 5) * H, 2, 2, 1, `rgba(165,180,252,${.3 + .3 * wave(t, 2, rnd(i))})`);
-    const peek = pop(t, .02, .24, .64, .74, .1, 4), y0 = 240 - peek * 240, ink = pop(t, .7, .76, .84, .98, 0, 9);
-    const look = keys(t, [[0, 0], [.3, 6], [.4, -6], [.5, 0]], .05, 8), blush = .5 + .3 * wave(t, 4);
+    vgrad(g, '#1e3a8a', '#0c1445');
+    for (let i = 0; i < 8; i++) { const u = wrap(t + rnd(i)); ring(g, rnd(i + 3) * W + Math.sin(u * TAU * 2 + i) * 4, H - u * (H + 10), 2 + rnd(i) * 3, 'rgba(191,219,254,.6)', 1.5); }
+    const hide = pop(t, .46, .58, .7, .86, .25, 4), y0 = hide * 70 + wave(t, 2) * 3, ink = pop(t, .5, .56, .62, .8, 0, 6);
+    const look = keys(t, [[0, 0], [.28, 6], [.38, -6], [.46, 0]], .05, 8), blush = .5 + .3 * wave(t, 4) * (1 - clamp(hide)) + .4 * clamp(hide);
     g.save(); g.translate(0, y0);
-    part(g, W / 2, 140, { s: kick(t, .24, .2, 2) * .06 - Math.min(0, peek) * .5 }, () => {
-      bg(g, '#a855f7'); g.fillStyle = '#7e22ce'; g.fillRect(0, H, W, 90); sq(g, 0, 0, W, 50, 0, '#c084fc'); sq(g, 14, 10, 40, 22, 11, 'rgba(255,255,255,.25)'); sq(g, 62, 18, 12, 8, 4, 'rgba(255,255,255,.2)');
+    part(g, W / 2, 140, { s: kick(t, .86, .2, 2) * .08 + Math.min(0, hide) * .3 }, () => {
+      bg(g, '#a855f7'); g.fillStyle = '#7e22ce'; g.fillRect(0, H, W, 90); sq(g, 0, -12, W, 62, 0, '#c084fc'); sq(g, 14, 10, 40, 22, 11, 'rgba(255,255,255,.25)'); sq(g, 62, 18, 12, 8, 4, 'rgba(255,255,255,.2)');
       for (let i = 0; i < 6; i++) sq(g, 14 + rnd(i) * 100, 50 + rnd(i + 3) * 20, 6, 6, 3, '#9333ea');
-      const o = blink(t, .56) * (1 + pos(kick(t, .24, .1, 1)) * .3);
+      const o = blink(t, .2) * (1 + pos(kick(t, .86, .12, 1)) * .3);
       eye(g, 38, 96, 36, o, '#1e1b4b', look, -3, '#fff', 1.2); eye(g, 97, 96, 36, o, '#1e1b4b', look, -3, '#fff', 1.2);
       sq(g, 16, 124, 22, 12, 6, `rgba(244,114,182,${blush})`); sq(g, 97, 124, 22, 12, 6, `rgba(244,114,182,${blush})`);
       sq(g, 58, 140, 19, 10 + 4 * wave(t, 3), 7, '#581c87');
@@ -494,7 +494,7 @@ const FACES: Face[] = [
       finish(g);
     });
     g.restore();
-    if (ink > 0) { const k = clamp(ink); for (let i = 0; i < 10; i++) { const s = 30 + rnd(i + 2) * 30 + pos(ink) * 20; sqc(g, rnd(i) * 130, 200 + rnd(i + 5) * 40 - pos(ink) * 80 - rnd(i + 7) * 40, s, s * .8, s * .45, `rgba(10,8,25,${k * .9})`); } }
+    if (ink > 0) { const k = clamp(ink), u = clamp(wrap(t - .5) / .3); for (let i = 0; i < 6; i++) { const r = 8 + rnd(i + 2) * 8 + u * 14; circle(g, 30 + rnd(i) * 80 + (rnd(i + 4) - .5) * u * 40, 236 - u * 50 - rnd(i + 7) * 20, r, `rgba(30,27,75,${k * .55})`); } }
   }],
 
   ['face-pixel-hero', 'Pixel Hero', 48, 80, (g, t) => {
