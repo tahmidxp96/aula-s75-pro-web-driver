@@ -19,13 +19,58 @@ type Ctor = new (o: { data: ArrayBuffer; type: string }) => ImgDecoder;
 
 type Progress = (stage: string, done: number, total: number) => void;
 
+/**
+ * The real type of an image file, read from its first bytes. A file's own type can be empty
+ * or wrong (a renamed file, or one dragged in from some apps), so the bytes win.
+ */
+export function sniffType(b: Uint8Array): string {
+  const at = (o: number, s: string) => [...s].every((c, i) => b[o + i] === c.charCodeAt(0));
+  if (at(0, 'GIF8')) return 'image/gif';
+  if (b[0] === 0x89 && at(1, 'PNG')) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return 'image/jpeg';
+  if (at(0, 'RIFF') && at(8, 'WEBP')) return 'image/webp';
+  if (at(0, 'BM')) return 'image/bmp';
+  if (at(4, 'ftyp')) {
+    const brand = String.fromCharCode(...b.slice(8, 12));
+    if (/^avi[fs]$/.test(brand)) return 'image/avif';
+    if (/^(heic|heix|heim|heis|hevc|hevx|mif1|msf1)$/.test(brand)) return 'image/heic';
+  }
+  return '';
+}
+
+/** Said when no decoder can read a file. HEIC is what iPhones and Macs save photos as by default. */
+export function unreadableMessage(type: string): string {
+  return type === 'image/heic'
+    ? 'it is a HEIC photo, which this browser can\'t open. Save it as JPEG or PNG first (on a Mac: open it in Preview, then File > Export > JPEG)'
+    : 'this browser can\'t open that file as a picture. Try a JPEG, PNG, GIF or WebP';
+}
+
+/** A still picture as a bitmap, trying each decoder the browser has. Null if none can read it. */
+async function still(input: Blob, type: string): Promise<ImageBitmap | null> {
+  const blob = type && type !== input.type ? new Blob([input], { type }) : input;
+  try { return await createImageBitmap(blob); } catch {}
+  // Some browsers decode more in an <img> than in createImageBitmap. Pages only (no DOM in a worker).
+  if (typeof Image === 'undefined' || typeof URL.createObjectURL !== 'function') return null;
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return await createImageBitmap(img);
+  } catch { return null; } finally { URL.revokeObjectURL(url); }
+}
+
 /** Yields source frames one at a time (bitmap must be closed by the caller). */
 export async function* frames(input: Blob, onProgress?: Progress): AsyncGenerator<{ bitmap: ImageBitmap; delayMs: number; total: number }> {
   const ImageDecoder = (globalThis as unknown as { ImageDecoder?: Ctor }).ImageDecoder;
-  const type = input.type || 'image/gif';
+  const type = sniffType(new Uint8Array(await input.slice(0, 32).arrayBuffer())) || input.type;
+  // Animated formats go through ImageDecoder for every frame. If it can't read the file
+  // (an unusual encoder, or a browser that limits it), fall back to reading one still frame.
   if (ImageDecoder && /gif|webp|png|avif/.test(type)) {
-    const dec = new ImageDecoder({ data: await input.arrayBuffer(), type });
+    let yielded = 0;
+    let dec: ImgDecoder | null = null;
     try {
+      dec = new ImageDecoder({ data: await input.arrayBuffer(), type });
       await dec.tracks.ready; await dec.completed;
       const total = dec.tracks.selectedTrack?.frameCount ?? 1;
       const n = Math.min(total, DECODE_LIMIT);
@@ -35,12 +80,17 @@ export async function* frames(input: Blob, onProgress?: Progress): AsyncGenerato
         const bitmap = await createImageBitmap(image);
         image.close();
         onProgress?.('Decoding', i + 1, n);
+        yielded++;
         yield { bitmap, delayMs, total };
       }
-    } finally { dec.close(); }
-    return;
+      return;
+    } catch (e) {
+      if (yielded) throw e;
+    } finally { dec?.close(); }
   }
-  yield { bitmap: await createImageBitmap(input), delayMs: 1000, total: 1 };
+  const bitmap = await still(input, type);
+  if (!bitmap) throw new Error(unreadableMessage(type));
+  yield { bitmap, delayMs: 1000, total: 1 };
 }
 
 function canvas(w: number, h: number) {

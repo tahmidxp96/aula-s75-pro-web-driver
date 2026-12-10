@@ -3,6 +3,7 @@ import { detectContent, placeImage, rotatedBox } from '../src/media/geometry';
 import { dedupe, fitDelays, normalizeDelay, resample, duration } from '../src/media/timeline';
 import { ditherRgb565 } from '../src/media/dither';
 import { encodeGif, lzw, toIndices } from '../src/media/gif';
+import { sniffType, unreadableMessage } from '../src/media/prepare';
 
 const px = (n: number, v: number) => new Uint8ClampedArray(n * 4).fill(v);
 const frame = (v: number, delayMs: number) => ({ rgba: px(64, v), delayMs });
@@ -114,5 +115,23 @@ describe('reduceFrames', () => {
   it('is a no-op under the limit', () => {
     const fr = [{ rgba: solid(1), delayMs: 40 }];
     expect(reduceFrames(fr, 5).frames).toBe(fr);
+  });
+});
+
+describe('sniffType (issue #10: pictures with an empty or wrong file type)', () => {
+  const bytes = (...p: (number | string)[]) => new Uint8Array(p.flatMap((x) => typeof x === 'string' ? [...x].map((c) => c.charCodeAt(0)) : [x]));
+  it('reads the real type from the first bytes', () => {
+    expect(sniffType(bytes('GIF89a'))).toBe('image/gif');
+    expect(sniffType(bytes(0x89, 'PNG', 13, 10))).toBe('image/png');
+    expect(sniffType(bytes(0xff, 0xd8, 0xff, 0xe0))).toBe('image/jpeg');
+    expect(sniffType(bytes('RIFF', 0, 0, 0, 0, 'WEBP'))).toBe('image/webp');
+    expect(sniffType(bytes(0, 0, 0, 24, 'ftypavif'))).toBe('image/avif');
+    expect(sniffType(bytes(0, 0, 0, 24, 'ftypheic'))).toBe('image/heic');
+    expect(sniffType(bytes(0, 0, 0, 24, 'ftypmif1'))).toBe('image/heic');
+    expect(sniffType(bytes('hello'))).toBe('');
+  });
+  it('explains HEIC photos', () => {
+    expect(unreadableMessage('image/heic')).toMatch(/HEIC.*JPEG/);
+    expect(unreadableMessage('')).toMatch(/JPEG, PNG, GIF or WebP/);
   });
 });
