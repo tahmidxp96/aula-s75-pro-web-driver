@@ -45,6 +45,8 @@ const PUBLIC_FILES = ['./', './index.html', './manifest.webmanifest', './third-p
 // Large files cached only once someone uses them (the 2.1 MB factory GIF), then carried
 // over from the old cache when a new version activates, so they download once.
 const ON_DEMAND = '/factory/';
+// How long opening the app waits for the network before using the saved copy.
+const NAV_TIMEOUT_MS = 3500;
 const serviceWorker = (): Plugin => ({
   name: 'service-worker', apply: 'build',
   generateBundle(_, bundle) {
@@ -76,8 +78,20 @@ self.addEventListener('fetch', (e) => {
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return; // GIPHY and pasted links go straight to the network
   if (req.mode === 'navigate' || url.pathname.endsWith('/version.json')) {
-    e.respondWith(fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return r; })
-      .catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+    const net = fetch(req).then((r) => { const copy = r.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); return r; });
+    const cached = () => caches.match(req).then((r) => r || caches.match('./index.html'));
+    if (req.mode !== 'navigate') { e.respondWith(net.catch(cached)); return; }
+    // Opening the app: use the network, but if it hasn't answered within ${NAV_TIMEOUT_MS / 1000} s (a very
+    // slow or flaky connection), open the saved copy instead. The network answer still
+    // refreshes the cache for next time. Offline still falls back straight away.
+    e.waitUntil(net.catch(() => {})); // let the cache refresh finish after a fallback
+    e.respondWith(new Promise((resolve, reject) => {
+      let done = false;
+      const fallback = () => cached().then((r) => { if (r && !done) { done = true; resolve(r); } });
+      const timer = setTimeout(fallback, ${NAV_TIMEOUT_MS});
+      net.then((r) => { clearTimeout(timer); if (!done) { done = true; resolve(r); } },
+        (err) => { clearTimeout(timer); cached().then((r) => { if (done) return; done = true; r ? resolve(r) : reject(err); }); });
+    }));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => {

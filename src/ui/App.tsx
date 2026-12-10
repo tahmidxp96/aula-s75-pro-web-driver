@@ -17,18 +17,11 @@ import { Board3D } from './Board3D';
 import { PageArt } from './PageArt';
 import { keyLight } from './keyLight';
 import { Log } from './Log';
-import { LightingPage } from './LightingPage';
 import { onDraftsChange, unsentTabs } from '../core/drafts';
-import { Keymap } from './Keymap';
-import { Macros } from './Macros';
-import { Settings } from './Settings';
-import { Backup } from './Backup';
 import { LockDarkCard } from './LockDarkCard';
 import { getLockDark, lockPermissionGranted, onLockDarkChange, watchLock } from './lockDark';
 import { Platform, PlatformHelp } from './Platform';
 import { getOS } from '../core/platform';
-import { Diagnostics } from './Diagnostics';
-import { Guide } from './Guide';
 import { Icon } from './icons';
 import { REPO } from './BuildInfo';
 import { PageTips, Tip, TipsToggle } from './tips';
@@ -41,6 +34,20 @@ import { SupportButton } from './Support';
 
 // The Screen page carries the GIF pipeline and 138 animations; load it only when opened.
 const Screen = lazyPage(() => import('./Screen').then((m) => m.Screen));
+// The other pages load on their own too, so the first screen only waits for the app shell.
+// Most need a connected keyboard; all are fetched once the page is idle (see preloadPages),
+// so by the time someone connects or switches tabs they open with no loading step.
+const LightingPage = lazyPage(() => import('./LightingPage').then((m) => m.LightingPage));
+const Keymap = lazyPage(() => import('./Keymap').then((m) => m.Keymap));
+const Macros = lazyPage(() => import('./Macros').then((m) => m.Macros));
+const Settings = lazyPage(() => import('./Settings').then((m) => m.Settings));
+const Backup = lazyPage(() => import('./Backup').then((m) => m.Backup));
+const Diagnostics = lazyPage(() => import('./Diagnostics').then((m) => m.Diagnostics));
+const Guide = lazyPage(() => import('./Guide').then((m) => m.Guide));
+/** Fetch every page's code in the background, one after another, so the first screen isn't slowed. */
+export async function preloadPages() {
+  for (const p of [LightingPage, Keymap, Macros, Settings, Backup, Diagnostics, Guide, Screen]) await p.preload();
+}
 import { fmtTime, getAutoClock, syncClock } from '../core/clock';
 
 const TABS = [
