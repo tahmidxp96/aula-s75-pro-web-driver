@@ -56,6 +56,7 @@ export function Backup({ transport, onChanged }: { transport: Transport; onChang
     <section class="card">
       <header class="row">
         <h2>Profiles, backup and reset</h2>
+        <span class="badge" title="New, and not yet checked on a real keyboard">experimental</span>
         <Tip label="About profiles">A profile is a saved copy of your keymap, macros, settings and lighting, kept in this browser. Load puts it in the editors so you can review it; Write sends all of it to the keyboard. The keyboard keeps one setup at a time.</Tip>
       </header>
 

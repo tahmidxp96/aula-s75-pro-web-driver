@@ -170,6 +170,7 @@ export function PerKey({ transport }: { transport: Transport }) {
         <button onClick={() => commit({})}>All off</button>
         <button onClick={undo} disabled={!history.current.length}>Undo</button>
         <button onClick={readBack} disabled={busy || dongle} title={dongle ? 'Needs the USB cable' : 'Copy the colours the keys show right now into the editor'}>Load from keyboard</button>
+        <span class="badge" title="Read command from open-aula and AulaToolkit, not yet checked with this app on a real keyboard">experimental</span>
         <Tip label="About Load from keyboard">Copies the colour each key shows at this moment into the editor (USB only). With an effect running you get one frame of it, and the colours come back as bright as the keys are, so lower brightness gives darker colours.</Tip>
       </div>
 
