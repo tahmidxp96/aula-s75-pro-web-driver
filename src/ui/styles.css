@@ -434,11 +434,14 @@ button.key:hover:not(:disabled) { border-color: var(--ink); }
 .deck.radial .key::before { animation: pulse var(--dur) ease-out infinite; animation-delay: calc(var(--r) * var(--dur) * -1); }
 .deck.sparkle .key::before { animation: sparkle var(--dur) steps(6, end) infinite; animation-delay: calc(var(--n) * var(--dur) * -1); }
 .deck.react .key::before { animation: react calc(var(--dur) * 2) ease-out infinite; animation-delay: calc(var(--n) * var(--dur) * -2); }
+/* Single off: every key lit, and a pressed key goes dark, then fades back in. */
+.deck.react-off .key::before { animation: react-off calc(var(--dur) * 2) ease-in infinite; animation-delay: calc(var(--n) * var(--dur) * -2); }
 .deck.spectrum .kb { animation: hue calc(var(--dur) * 2) linear infinite; }
 @keyframes breath { 50% { opacity: calc(var(--lb) * .08); } }
 @keyframes pulse { 0%, 100% { opacity: calc(var(--lb) * .12); } 50% { opacity: calc(var(--lb) * .9); } }
 @keyframes sparkle { 0%, 70% { opacity: calc(var(--lb) * .12); } 85% { opacity: var(--lb); } }
 @keyframes react { 0% { opacity: var(--lb); } 30%, 100% { opacity: 0; } }
+@keyframes react-off { 0% { opacity: 0; } 30%, 100% { opacity: calc(var(--lb) * .85); } }
 @keyframes hue { to { filter: hue-rotate(360deg); } }
 .deck-caption { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--secondary); margin: 0 0 4px; }
 
@@ -707,6 +710,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 .b3d.radial .b3d-k::before { animation: pulse var(--dur) ease-out infinite; animation-delay: calc(var(--r) * var(--dur) * -1); }
 .b3d.sparkle .b3d-k::before { animation: sparkle var(--dur) steps(6, end) infinite; animation-delay: calc(var(--n) * var(--dur) * -1); }
 .b3d.react .b3d-k::before { animation: react calc(var(--dur) * 2) ease-out infinite; animation-delay: calc(var(--n) * var(--dur) * -2); }
+.b3d.react-off .b3d-k::before { animation: react-off calc(var(--dur) * 2) ease-in infinite; animation-delay: calc(var(--n) * var(--dur) * -2); }
 .b3d-cap {
   position: absolute; inset: 5%; display: grid; place-items: start; padding: 8% 12%;
   border-radius: calc(var(--u) * .13); transform-style: preserve-3d; transform: translateZ(calc(var(--u) * .34));
@@ -760,7 +764,7 @@ kbd { display: inline-block; min-width: 1.6em; padding: 0 5px; border-radius: 5p
 /* Outside the sticky Lighting preview the card is the backdrop, so keep the aura above it. */
 .card:has(> .deck.live) { isolation: isolate; }
 .deck.breath::before { animation: aura-breath var(--dur) ease-in-out infinite; }
-.deck:is(.wave, .radial, .sparkle, .react)::before { animation: aura-pulse calc(var(--dur) * 1.5) ease-in-out infinite; }
+.deck:is(.wave, .radial, .sparkle, .react, .react-off)::before { animation: aura-pulse calc(var(--dur) * 1.5) ease-in-out infinite; }
 /* Spectrum: the aura turns through the hues. */
 .deck.spectrum { animation: b3d-hue calc(var(--dur) * 2) steps(108) infinite; }
 .deck.spectrum::before { background: hsl(from var(--lc) calc(h + var(--h)) s l); }

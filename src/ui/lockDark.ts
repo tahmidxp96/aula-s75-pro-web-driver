@@ -28,9 +28,31 @@ export async function askLockPermission(): Promise<boolean> {
   return (await C.requestPermission().catch(() => 'denied')) === 'granted';
 }
 
-export async function lockPermissionGranted(): Promise<boolean> {
+/** The site's idle-detection permission, or null when the browser won't say. */
+export async function lockPermissionState(): Promise<PermissionState | null> {
   const st = await navigator.permissions?.query({ name: 'idle-detection' as PermissionName }).catch(() => null);
-  return st?.state === 'granted';
+  return st?.state ?? null;
+}
+
+export async function lockPermissionGranted(): Promise<boolean> {
+  return (await lockPermissionState()) === 'granted';
+}
+
+/** Brave says it is Brave only through this; its user agent reads as Chrome. */
+export const isBrave = () => !!(navigator as Navigator & { brave?: { isBrave?: unknown } }).brave?.isBrave;
+
+/** What to tell someone whose browser refused, or never asked. */
+export function lockBlockedHelp(brave = isBrave()): string {
+  return brave
+    ? 'Brave refused without asking. Brave can block sites from seeing when the computer is locked until you allow it. Open brave://settings/content/idleDetection (paste it into the address bar), add this site to the allowed list, reload this page and turn this on again. Or use Chrome or Edge.'
+    : 'The browser didn\'t allow it. Click the icon at the left of the address bar, open the site settings, allow "Your device use" for this site, reload this page and turn this on again.';
+}
+
+/** Why this browser can't do it at all. */
+export function lockUnsupportedHelp(brave = isBrave()): string {
+  return brave
+    ? 'This copy of Brave doesn\'t let pages see when the computer is locked (the Idle Detection API is turned off). Chrome and Edge can.'
+    : 'This browser can\'t tell when the computer is locked. Chrome and Edge can.';
 }
 
 /** Lighting payloads for the two states: off, and what was last applied from this browser. */

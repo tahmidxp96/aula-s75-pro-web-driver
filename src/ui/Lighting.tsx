@@ -17,12 +17,17 @@ import {
 // How each firmware effect is suggested on screen. An approximation: the point is to
 // see colour, brightness, speed and direction change before anything is sent.
 const FAMILY: Record<number, string> = {
-  0: 'off', 1: 'static', 2: 'react', 3: 'react', 4: 'sparkle', 5: 'sparkle', 6: 'spectrum', 7: 'breath', 8: 'spectrum',
+  0: 'off', 1: 'static', 2: 'react', 3: 'react-off', 4: 'sparkle', 5: 'sparkle', 6: 'spectrum', 7: 'breath', 8: 'spectrum',
   9: 'radial', 10: 'wave', 11: 'wave', 12: 'spectrum', 13: 'radial', 14: 'wave', 15: 'radial', 16: 'wave', 17: 'breath', 18: 'wave', 19: 'wave',
 };
 // The keyboard's built-in colours (Fn + Tab / knob → Light Color), so app and keyboard agree.
 const PRESETS: [string, string][] = [['#ff0000', 'Red'], ['#ff8000', 'Orange'], ['#ffff00', 'Yellow'], ['#00ff00', 'Green'],
   ['#00ffff', 'Cyan'], ['#0000ff', 'Blue'], ['#8000ff', 'Purple'], ['#ffffff', 'White']];
+/** Effects that only show something while you type, so they look like another effect at rest. */
+const TYPING_NOTE: Record<number, string> = {
+  2: 'Single on reacts to typing: the keys stay dark, and each key lights up when you press it, then fades out. Speed sets how fast it fades.',
+  3: 'Single off reacts to typing: every key stays lit, which looks just like Static until you type. Each key you press goes dark, then fades back in. Speed sets how fast it comes back; if the dark flash is too quick to notice, lower Speed.',
+};
 const hash = (n: number) => ((Math.sin(n * 12.9898) * 43758.5453) % 1 + 1) % 1;
 
 function Preview({ l }: { l: L }) {
@@ -123,6 +128,7 @@ export function Lighting({ transport }: { transport: Transport }) {
           </select>
         </label>
       </div>
+      {TYPING_NOTE[l.mode] && <p class="notice small" role="note">{TYPING_NOTE[l.mode]}</p>}
       <p class="muted small">Some effects ignore some settings. Static, for example, has no speed or direction.</p>
 
       <div class="row apply-bar">

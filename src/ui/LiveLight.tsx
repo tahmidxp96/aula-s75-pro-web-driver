@@ -362,7 +362,7 @@ export function LiveLight({ transport }: { transport: Transport }) {
                     const frames = await decodeForKeys(f, GRID_W, GRID_H);
                     setGif({ name: f.name, frames });
                     setMsg(frames.length >= KEY_FRAMES_MAX ? `Loaded the first ${KEY_FRAMES_MAX} frames.` : '');
-                  } catch (err) { setMsg(`Failed: couldn't read that picture (${(err as Error).message}).`); }
+                  } catch (err) { setMsg(`Failed: couldn't read ${f.name}: ${(err as Error).message}.`); }
                 }} /></label>
               {gif && <span class="muted small">{gif.name}, {gif.frames.length} frame{gif.frames.length === 1 ? '' : 's'}</span>}
             </div>
