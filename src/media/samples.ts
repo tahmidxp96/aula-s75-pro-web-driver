@@ -215,7 +215,9 @@ export const SAMPLES: Sample[] = [
       g.fillStyle = '#4ade80'; g.beginPath(); g.moveTo(x, y); g.arc(x, y + Math.sin(t * TAU + i) * 1.5, r, .3, TAU - .1); g.fill();
     });
     emo(g, '🌸', 100, 66, 12);
-    const a = t * TAU; emo(g, '🐟', W / 2 + Math.cos(a) * 34, 130 + Math.sin(a) * 50, 16, a + Math.PI / 2, 1, 1, .7);
+    // The fish emoji faces left, so it's mirrored to point right, then turned to the way it's swimming.
+    const a = t * TAU, heading = Math.atan2(Math.cos(a) * 50, -Math.sin(a) * 34);
+    emo(g, '🐟', W / 2 + Math.cos(a) * 34, 130 + Math.sin(a) * 50, 16, heading, -1, 1, .7);
   } },
   { id: 'cherry-blossom', name: 'Cherry Blossoms', group: 'calm', frames: 60, delayMs: 90, draw: (g, t) => {
     sky(g, '#fdf2f8', '#fbcfe8');

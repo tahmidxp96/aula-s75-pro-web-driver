@@ -210,6 +210,13 @@ On battery, the keyboard sleeps after a minute. The page tells you when it's wai
 </details>
 
 <details>
+<summary><b>The keyboard stops responding after a break and only a power cycle brings it back.</b></summary>
+<br>
+
+It went to sleep and didn't reconnect to the receiver. The page can't fix the reconnecting, which happens inside the keyboard, but it can ask the keyboard not to sleep: on **Settings**, set **Sleep after** to **Never** and click **Apply to keyboard**. Never uses more battery. If it still sleeps, apply it again over the USB cable.
+</details>
+
+<details>
 <summary><b>The screen upload is unavailable.</b></summary>
 <br>
 

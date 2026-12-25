@@ -27,6 +27,8 @@ export interface Draft<T> {
   load(): T;
   /** What was last sent to the keyboard from this browser, else the default. */
   sent(): T;
+  /** False until something has been sent from this browser, when sent() is only the default. */
+  everSent(): boolean;
   save(v: T): void;
   /** Call after a successful write: the sent copy becomes v, and the draft becomes draftV (default v). */
   markSent(v: T, draftV?: T): void;
@@ -47,6 +49,7 @@ export function draft<T>(tab: string, draftKey: string, sentKey: string, fallbac
   const d: Draft<T> = {
     load: () => read(draftKey) ?? read(sentKey) ?? fallback(),
     sent: () => read(sentKey) ?? fallback(),
+    everSent: () => read(sentKey) !== null,
     save: (v) => { write(draftKey, v); changed(); },
     markSent: (v, draftV = v) => { write(sentKey, v); write(draftKey, draftV); changed(); },
     dirty: () => JSON.stringify(d.load()) !== JSON.stringify(d.sent()),

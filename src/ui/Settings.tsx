@@ -2,16 +2,18 @@ import { Tip } from './tips';
 import { Status } from './Status';
 import { useEffect, useState } from 'preact/hooks';
 import type { Transport } from '../transport/types';
-import { runUsb } from '../protocol/s75pro/session';
-import { DEFAULT_SETTINGS, SLEEP_OPTIONS, dongleSettingsFrame, usbSettingsPackets, type Settings as S } from '../protocol/s75pro/settings';
+import { writeSettings } from '../core/settingsWrite';
+import { SPECS } from '../devices/s75pro-manual';
+import { DEFAULT_SETTINGS, SLEEP_OPTIONS, type Settings as S } from '../protocol/s75pro/settings';
 import { settingsStore as store } from './storage';
 
 
 export function Settings({ transport }: { transport: Transport }) {
   const [s, setS] = useState<S>(store.load);
   const [sent, setSent] = useState<S>(store.sent);
+  const [everSent, setEverSent] = useState(store.everSent);
   const [msg, setMsg] = useState('');
-  useEffect(() => { store.save(s); setMsg((m) => (m === 'Applied.' ? '' : m)); }, [s]);
+  useEffect(() => { store.save(s); setMsg((m) => (m === 'Applied.' || m.startsWith('Sent,') ? '' : m)); }, [s]);
   const dirty = JSON.stringify(s) !== JSON.stringify(sent);
   const [busy, setBusy] = useState(false);
   const set = (p: Partial<S>) => setS((x) => ({ ...x, ...p }));
@@ -19,9 +21,9 @@ export function Settings({ transport }: { transport: Transport }) {
   const apply = async () => {
     setBusy(true); setMsg('Sending…');
     try {
-      if (transport.kind === 'dongle') await transport.request(dongleSettingsFrame(s), { replyOptional: true });
-      else await runUsb(transport, usbSettingsPackets(s));
-      store.markSent(s); setSent(s); setMsg('Applied.');
+      const confirmed = await writeSettings(transport, s);
+      store.markSent(s); setSent(s); setEverSent(true);
+      setMsg(confirmed ? 'Applied.' : "Sent, but the keyboard didn't confirm it. If nothing changed, apply again over the USB cable.");
     } catch (e) { setMsg('Failed: ' + (e as Error).message); }
     finally { setBusy(false); }
   };
@@ -50,6 +52,8 @@ export function Settings({ transport }: { transport: Transport }) {
           <select value={s.sleep} onChange={(e) => set({ sleep: Number((e.target as HTMLSelectElement).value) })}>
             {SLEEP_OPTIONS.map((o, i) => <option key={o} value={i}>{o}</option>)}
           </select>
+          <span class="muted small">{everSent ? 'Only matters on battery. Never uses more of it.'
+            : `Not set from this browser yet, so the keyboard keeps its own time (${SPECS.idleSleepSeconds / 60} minute from the factory) until you click Apply.`}</span>
         </label>
         <label class="field"><span>Key response <b>{s.response}</b>/5</span>
           <input type="range" min={1} max={5} value={s.response} onInput={(e) => set({ response: Number((e.target as HTMLInputElement).value) })} />
@@ -60,7 +64,7 @@ export function Settings({ transport }: { transport: Transport }) {
         <button onClick={() => setS(DEFAULT_SETTINGS)}>Reset form</button>
         {dirty && <button onClick={() => setS(sent)} title="Go back to what you last applied">Undo changes</button>}
         <span class="spacer" />
-        <Status msg={msg} fallback={dirty ? 'Not sent yet' : ''} />
+        <Status msg={msg} fallback={dirty || !everSent ? 'Not sent yet' : ''} />
         <button class="primary big" onClick={apply} disabled={busy}>Apply to keyboard</button>
       </div>
     </section>
