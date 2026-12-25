@@ -3,12 +3,13 @@
 import type { Transport } from '../transport/types';
 import { runUsb } from '../protocol/s75pro/session';
 import { DEFAULT_LIGHTING, dongleLightingFrame, usbLightingPackets, type Lighting } from '../protocol/s75pro/lighting';
-import { DEFAULT_SETTINGS, dongleSettingsFrame, usbSettingsPackets, type Settings } from '../protocol/s75pro/settings';
+import { DEFAULT_SETTINGS, type Settings } from '../protocol/s75pro/settings';
 import { donglePerKeyFrames, usbPerKeyPackets } from '../protocol/s75pro/perkey';
 import type { Layer } from '../protocol/s75pro/keymap';
 import type { Macro } from '../protocol/s75pro/macros';
 import { writeKeymap } from '../core/keymapWrite';
 import { writeMacros } from '../core/macroWrite';
+import { writeSettings } from '../core/settingsWrite';
 import { stopLive } from '../core/live';
 import { lightOn, setLightOn } from '../core/lightOn';
 import { keymapStore, lightingStore, macroStore, perKeyStore, settingsStore, type PerKeySaved, type SavedKeymap } from './storage';
@@ -67,8 +68,7 @@ export async function writeSetup(t: Transport, s: Setup, onStep: Progress = () =
   }
 
   onStep('Settings');
-  if (dongle) await t.request(dongleSettingsFrame(s.settings), { replyOptional: true });
-  else await runUsb(t, usbSettingsPackets(s.settings));
+  await writeSettings(t, s.settings);
   settingsStore.markSent(s.settings, settingsStore.load());
   done.push('settings');
 

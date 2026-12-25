@@ -100,7 +100,7 @@ export function Guide() {
           <h2>Good to know</h2>
           <ul class="steps-list">
             <li><b>Factory reset:</b> <kbd>Fn</kbd> + <kbd>Esc</kbd> restores the default lighting. Pairings stay.</li>
-            <li><b>Sleep:</b> on battery the keyboard sleeps after {SPECS.idleSleepSeconds / 60} minute without use. Press any key to wake it.</li>
+            <li><b>Sleep:</b> on battery the keyboard sleeps after {SPECS.idleSleepSeconds / 60} minute without use. Press any key to wake it. Change the time under Settings, Sleep after.</li>
             <li><b>Battery:</b> {SPECS.batteryMah} mAh, about {SPECS.hoursLit} h with lighting, {SPECS.hoursDark} h without.</li>
             <li><b>Polling:</b> {SPECS.pollingHz.usb} Hz wired and 2.4 GHz, {SPECS.pollingHz.bluetooth} Hz Bluetooth.</li>
             <li><b>Knob:</b> turn for volume or the screen menu; press to confirm. Hold <kbd>Fn</kbd> and long-press it to switch modes.</li>
